@@ -133,6 +133,89 @@ def _full_descriptor(model, img, mode, rows=16):
 
 
 @torch.no_grad()
+def stride_map(model, img, mode="circular", stride=2, rows=16, coarse_out=False):
+    """Full-resolution output from descriptors computed on every `stride`-th pixel.
+
+    `coarse_out=False`: interpolate the descriptor field, keep the per-pixel network, so only the
+    finest octave's true per-pixel detail is lost.  `coarse_out=True`: run the network on the coarse
+    lattice as well and upsample the three maps, which is where the 4x speed is.
+    """
+    model.eval()
+    H, W = img.shape[-2:]
+    pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
+    field, (ny, nx) = D.coarse_field(pyr, H, W, mode, stride)
+    st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    colour = bool(getattr(model, "needs_colour", False))
+
+    def finish(d):
+        if colour:
+            d = torch.cat([d, D.colour_feats(d)], 1)
+        if st is not None:
+            d = torch.cat([d, st.expand(len(d), -1)], 1)
+        return d
+
+    if coarse_out:
+        d = finish(field.reshape(-1, field.shape[-1]))
+        outs = []
+        for s in range(0, len(d), 8192):
+            outs.append(model.predict(d[s : s + 8192]))
+        y = torch.cat(outs, 0).reshape(ny, nx, 3)
+        return D.upscale_map(y, H, W)
+
+    out = torch.zeros(3, H, W)
+    for y0 in range(0, H, rows):
+        y1 = min(H, y0 + rows)
+        ys = torch.arange(y0, y1).repeat_interleave(W)
+        xs = torch.arange(0, W).repeat(y1 - y0)
+        d = finish(D.blend_coarse(field, ys, xs, H, W, mode, stride))
+        out[:, y0:y1] = model.predict(d).reshape(y1 - y0, W, 3).permute(2, 0, 1)
+    return out
+
+
+@torch.no_grad()
+def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16):
+    """Predict on every `stride`-th pixel with *exact* descriptors, then blend to full resolution.
+
+    Only the output resolution drops; every descriptor is the real one, so nothing the network was
+    trained on is shifted.  The descriptor field is never materialised: coarse rows are computed in
+    blocks and only the 3-channel coarse prediction is kept, so memory stays flat.
+    """
+    model.eval()
+    H, W = img.shape[-2:]
+    pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
+    st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    colour = bool(getattr(model, "needs_colour", False))
+    ny = (H + stride - 1) // stride + 1
+    nx = (W + stride - 1) // stride + 1
+    ys_nodes = torch.arange(ny) * stride
+    xs_nodes = torch.arange(nx) * stride
+    coarse = torch.zeros(ny, nx, 3)
+    for b0 in range(0, ny, block):
+        b1 = min(ny, b0 + block)
+        gy, gx = torch.meshgrid(ys_nodes[b0:b1], xs_nodes, indexing="ij")
+        gy, gx = gy.reshape(-1), gx.reshape(-1)
+        d = D.sample_exact(pyr, gy, gx, H, W, mode, torch.full((len(gy),), 0.5))
+        if colour:
+            d = torch.cat([d, D.colour_feats(d)], 1)
+        if st is not None:
+            d = torch.cat([d, st.expand(len(d), -1)], 1)
+        outs = []
+        for s in range(0, len(d), 8192):
+            outs.append(model.predict(d[s : s + 8192]))
+        coarse[b0:b1] = torch.cat(outs, 0).reshape(b1 - b0, nx, 3)
+
+    out = torch.zeros(3, H, W)
+    for y0 in range(0, H, rows):
+        y1 = min(H, y0 + rows)
+        ys = torch.arange(y0, y1).repeat_interleave(W)
+        xs = torch.arange(0, W).repeat(y1 - y0)
+        out[:, y0:y1] = D.blend_coarse(coarse, ys, xs, H, W, mode, stride).reshape(
+            y1 - y0, W, 3
+        ).permute(2, 0, 1)
+    return out
+
+
+@torch.no_grad()
 def full_map(model, img, mode="circular", tile=512, rows=16, reset_global=True):
     """Resolution-exact full-image prediction for any registered model."""
     if getattr(model, "descriptor_model", False):

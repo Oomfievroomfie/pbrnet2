@@ -176,6 +176,55 @@ def sample_exact(pyr, ys, xs, H, W, mode, hint=None, ext: int = EXT) -> torch.Te
 
 
 # ---------------------------------------------------------------- derived colour features
+def coarse_field(pyr, H, W, mode, stride, hint=0.5):
+    """Descriptor evaluated on a lattice of every `stride`-th pixel.
+
+    Nodes sit at coordinate k*stride, taken modulo H/W (circular) or clamped (replicate), so the
+    lattice wraps with the image instead of assuming the size is a multiple of the stride - a
+    688x567 texture is not divisible by 2.  Returns [ny, nx, 672] and the node coordinates.
+    """
+    ny = (H + stride - 1) // stride + 1
+    nx = (W + stride - 1) // stride + 1
+    ys = torch.arange(ny) * stride
+    xs = torch.arange(nx) * stride
+    gy, gx = torch.meshgrid(ys, xs, indexing="ij")
+    gy, gx = gy.reshape(-1), gx.reshape(-1)
+    d = sample_exact(pyr, gy, gx, H, W, mode, torch.full((len(gy),), float(hint)))
+    return d.reshape(ny, nx, -1), (ny, nx)
+
+
+def blend_coarse(coarse, ys, xs, H, W, mode, stride):
+    """Bilinear blend of the coarse lattice at arbitrary pixel coordinates.
+
+    Node k*stride carries the exact descriptor, so the fractional weight is the *physical*
+    distance to the next node divided by the stride; wrapping is handled by the lattice itself.
+    """
+    ny, nx = coarse.shape[0], coarse.shape[1]
+    ky = torch.div(ys, stride, rounding_mode="floor")
+    kx = torch.div(xs, stride, rounding_mode="floor")
+    fy = (ys - ky * stride).to(coarse.dtype) / stride
+    fx = (xs - kx * stride).to(coarse.dtype) / stride
+    ky1 = (ky + 1).clamp(max=ny - 1)
+    kx1 = (kx + 1).clamp(max=nx - 1)
+    a = coarse[ky, kx]
+    b = coarse[ky, kx1]
+    c = coarse[ky1, kx]
+    d = coarse[ky1, kx1]
+    fx = fx[:, None]
+    fy = fy[:, None]
+    top = a + (b - a) * fx
+    bot = c + (d - c) * fx
+    return top + (bot - top) * fy
+
+
+def upscale_map(y, H, W):
+    """[ny, nx, C] -> [C, H, W] bilinear, for a prediction made on a coarse lattice."""
+    t = y.permute(2, 0, 1)[None].float()
+    return torch.nn.functional.interpolate(
+        t, size=(H, W), mode="bilinear", align_corners=True
+    )[0]
+
+
 def _level_bases():
     bases, b = [], 0
     for n in GRIDS:
