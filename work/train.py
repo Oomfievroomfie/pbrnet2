@@ -82,13 +82,15 @@ BLUR = gauss_kernel()
 class PoolBatcher:
     """Draws augmented (descriptor, target) batches from the precomputed baseline pool."""
 
-    def __init__(self, train_sets, bs, seed=0, cfg=None, stats=False, colour=False, stathead=None):
+    def __init__(self, train_sets, bs, seed=0, cfg=None, stats=False, colour=False, stathead=None,
+                 texture=False):
         cfg = cfg or {}
         self.stats = stats
         self.colour = colour
         self.cumw = None
         self.expo = cfg.get("expo", False)
         self.stathead = stathead
+        self.texture = texture
         self.training_dropout = cfg.get("stat_dropout", 0.0)
         self.last_stat_pred = None
         self.last_stat_tgt = None
@@ -150,6 +152,7 @@ class PoolBatcher:
         if m.any():
             tint = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 1, 3)).astype(np.float32)
             rgb[m] *= tint
+        tex_src = rgb.copy() if self.texture else None
         # blurred fine 9x9 patch
         m = self.rng.random(n) < self.blur_p
         if m.any():
@@ -176,6 +179,8 @@ class PoolBatcher:
         if self.stats:
             d = torch.cat([d, torch.from_numpy(self.gstats[self.setidx[sel]])], 1)
         ms = torch.from_numpy(self.msmooth[np.sort(sel)].astype(np.float32)) if self.msmooth is not None else None
+        if self.texture:
+            d = torch.cat([d, D.texture_feats_rgb(torch.from_numpy(tex_src))], 1)
         if self.stathead is not None:
             si = torch.from_numpy(self.setidx[sel].astype(np.int64))
             th = self.thumbs32[si.numpy()]
@@ -213,17 +218,18 @@ def train(args):
             train_sets,
             args.bs_pixels,
             args.seed,
-            cfg=dict(blur_p=0.5, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
+            cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
                      stat_dropout=getattr(model, "stat_dropout", 0.0)),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
+            texture=getattr(model, "needs_texture", False),
         ) if not args.expo else PoolBatcher(
             train_sets,
             args.bs_pixels,
             args.seed,
-            cfg=dict(blur_p=0.5, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
+            cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
                      stat_dropout=getattr(model, "stat_dropout", 0.0)),
             stats=getattr(model, "needs_stats", False),
@@ -347,6 +353,8 @@ def get_parser():
     p.add_argument("--gdim", type=int, default=None)
     p.add_argument("--weighted", action="store_true", help="mix-aware per-set sampling weights")
     p.add_argument("--expo", action="store_true", help="global gain/gamma jitter (illumination)")
+    p.add_argument("--blur_p", type=float, default=0.5,
+                   help="probability of Gaussian-blurring the fine 9x9 patch augmentation")
     p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")
     p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
     p.add_argument("--smooth_metal", type=float, default=0.0,

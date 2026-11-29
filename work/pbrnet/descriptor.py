@@ -211,6 +211,30 @@ def colour_feats(desc):
         out.append(torch.stack([c.amax(1) - c.amin(1), r - b, g - b], 1))
     return torch.cat(out, 1)
 
+N_TEXTURE = 27  # per-octave MAD per channel, scaled
+
+
+def texture_feats_rgb(rgb, scale=2.0):
+    """(N, 223, 3) sampled colour grid -> (N, 27) per-octave MAD, per channel."""
+    out = []
+    for base, n in zip(BASES, GRIDS):
+        v = rgb[:, base : base + n * n, :]
+        out.append((v - v.mean(1, keepdim=True)).abs().mean(1))
+    return torch.cat(out, 1) * scale
+
+
+def texture_feats(desc, scale=2.0):
+    """(N, 672) descriptor -> (N, 27) per-octave mean absolute deviation, per channel.
+
+    The label statistics say this is the cue that separates metal from non-metal: correlation with
+    "has metal" is -0.204, metal materials average 0.0141 fine energy against 0.0217, and every
+    false-metal offender sits above every real metal material.  The descriptor contains the samples,
+    but a deviation is not a linear function of them, so the first layer has to discover it and in
+    24 k steps evidently does not.
+    """
+    return texture_feats_rgb(desc[:, 3:].reshape(desc.shape[0], 223, 3), scale)
+
+
 def permutations():
     """Index arrays over the 669 RGB slots for the 8 dihedral transforms.
 

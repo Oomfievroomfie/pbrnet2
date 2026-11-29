@@ -1,0 +1,30 @@
+=== .\.venv\Scripts\python.exe train.py --tag r16_tex_gate_mixw --model descrtex --budget 25e6 --loss mse --weighted --gate_lambda 1.0
+  weighted sampling: weights 1.00..4.00 over 672000 rows
+r16_tex_gate_mixw: params=178,692 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  15.1s loss=0.2160 monMAE=0.1661 monMSE=0.05106 macMAE=0.1661 macMSE=0.05106
+  step   1952 px=  2.00M t=  30.3s loss=0.2075 monMAE=0.1365 monMSE=0.03786 macMAE=0.1365 macMSE=0.03786
+  step   2928 px=  3.00M t=  45.3s loss=0.1729 monMAE=0.1092 monMSE=0.03134 macMAE=0.1092 macMSE=0.03134
+  step   3904 px=  4.00M t=  60.2s loss=0.1698 monMAE=0.1000 monMSE=0.02758 macMAE=0.1000 macMSE=0.02758
+  step   4880 px=  5.00M t=  75.2s loss=0.1589 monMAE=0.0958 monMSE=0.02869 macMAE=0.0958 macMSE=0.02869
+  step   5856 px=  6.00M t=  90.3s loss=0.1556 monMAE=0.0927 monMSE=0.03001 macMAE=0.0927 macMSE=0.03001
+  step   6832 px=  7.00M t= 105.3s loss=0.1439 monMAE=0.0923 monMSE=0.03091 macMAE=0.0923 macMSE=0.03091
+  step   7808 px=  8.00M t= 120.4s loss=0.1492 monMAE=0.0906 monMSE=0.03104 macMAE=0.0906 macMSE=0.03104
+  step   8784 px=  8.99M t= 135.4s loss=0.1271 monMAE=0.0900 monMSE=0.03183 macMAE=0.0900 macMSE=0.03184
+  step   9760 px=  9.99M t= 150.3s loss=0.1306 monMAE=0.0917 monMSE=0.03213 macMAE=0.0917 macMSE=0.03213
+  step  10736 px= 10.99M t= 165.2s loss=0.1205 monMAE=0.0861 monMSE=0.03146 macMAE=0.0861 macMSE=0.03146
+  step  11712 px= 11.99M t= 180.2s loss=0.1246 monMAE=0.0878 monMSE=0.03180 macMAE=0.0878 macMSE=0.03180
+  step  12688 px= 12.99M t= 195.4s loss=0.1154 monMAE=0.0881 monMSE=0.03203 macMAE=0.0881 macMSE=0.03203
+  step  13664 px= 13.99M t= 210.4s loss=0.1238 monMAE=0.0851 monMSE=0.03123 macMAE=0.0851 macMSE=0.03123
+  step  14640 px= 14.99M t= 225.5s loss=0.1266 monMAE=0.0842 monMSE=0.03095 macMAE=0.0842 macMSE=0.03095
+  step  15616 px= 15.99M t= 240.6s loss=0.1160 monMAE=0.0827 monMSE=0.03044 macMAE=0.0827 macMSE=0.03045
+  step  16592 px= 16.99M t= 255.8s loss=0.1234 monMAE=0.0845 monMSE=0.03087 macMAE=0.0845 macMSE=0.03087
+  step  17568 px= 17.99M t= 271.2s loss=0.1127 monMAE=0.0828 monMSE=0.03040 macMAE=0.0828 macMSE=0.03040
+  step  18544 px= 18.99M t= 286.7s loss=0.1219 monMAE=0.0815 monMSE=0.03004 macMAE=0.0815 macMSE=0.03004
+  step  19520 px= 19.99M t= 302.0s loss=0.1100 monMAE=0.0822 monMSE=0.03020 macMAE=0.0822 macMSE=0.03020
+  step  20496 px= 20.99M t= 317.2s loss=0.1161 monMAE=0.0813 monMSE=0.03010 macMAE=0.0813 macMSE=0.03010
+  step  21472 px= 21.99M t= 332.7s loss=0.1074 monMAE=0.0815 monMSE=0.03007 macMAE=0.0815 macMSE=0.03007
+  step  22448 px= 22.99M t= 348.2s loss=0.1190 monMAE=0.0806 monMSE=0.02992 macMAE=0.0806 macMSE=0.02992
+  step  23424 px= 23.99M t= 363.7s loss=0.1050 monMAE=0.0802 monMSE=0.03005 macMAE=0.0802 macMSE=0.03005
+  step  24400 px= 24.99M t= 379.2s loss=0.1245 monMAE=0.0801 monMSE=0.02982 macMAE=0.0801 macMSE=0.02982
+  step  24414 px= 25.00M t= 379.8s loss=0.1176 monMAE=0.0806 monMSE=0.02987 macMAE=0.0806 macMSE=0.02987
+done r16_tex_gate_mixw wall=380.1s best_mon_mse=0.02758@3904

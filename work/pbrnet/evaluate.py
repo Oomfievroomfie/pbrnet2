@@ -92,7 +92,7 @@ def _setstats(mode):
     return tab
 
 
-def _descriptors(points, mode, stats=False, colour=False):
+def _descriptors(points, mode, stats=False, colour=False, texture=False):
     """Baseline inputs for a point set, cached on disk."""
     key = hashlib.sha1(
         json.dumps([[p["entry"]["set"], p["y0"], p["x0"], p["size"], len(p["ys"]), int(p["ys"].sum())] for p in points]).encode()
@@ -105,6 +105,8 @@ def _descriptors(points, mode, stats=False, colour=False):
         out = np.asarray(arr672, dtype=np.float32)
         if colour:
             out = np.concatenate([out, D.colour_feats(torch.from_numpy(out)).numpy()], 1)
+        if texture:
+            out = np.concatenate([out, D.texture_feats(torch.from_numpy(out[:, :672])).numpy()], 1)
         if stats:
             out = np.concatenate([out, np.load(sf)], 1)
         return out
@@ -218,7 +220,7 @@ def evaluate(model, spec_name, splits, mode="circular", points=None):
     tgt = np.concatenate([p["tgt"] for p in pts], 0)
     preds = []
     if is_base:
-        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False))
+        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False), getattr(model, "needs_texture", False))
         if hasattr(model, "stats"):
             # one thumbnail per set -> 9 predicted output statistics, reused for that set's rows
             thumbs = {e["set"]: DT.load_thumbs(e)[0] for e in DT.load_sets()}

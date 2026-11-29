@@ -318,6 +318,33 @@ class DescrGateStat(DescrNetColour):
         return torch.cat([base[:, :2], base[:, 2:3] * s], 1)
 
 
+class DescrTexGateNet(DescrGateNet):
+    """Descrgate plus 27 explicit per-octave fine-texture (MAD) features.
+
+    Input layout: descriptor+chroma (699), texture MADs (27), per-material stats (54) = 780.
+    The trunk reads the first 726, the gate the last 54.
+    """
+
+    needs_colour = True
+    needs_stats = True
+    needs_texture = True
+    gate_dim = 54
+    trunk_dim = 726
+
+    def __init__(self, hidden=(192, 128, 64, 64)):
+        super().__init__(hidden)
+        first = self.trunk[0]
+        self.trunk[0] = nn.Linear(self.trunk_dim, first.out_features)
+        self.in_dim = self.trunk_dim
+
+    def forward(self, x, thumb=None):
+        base = DescrNetColour.forward(self, x[:, : self.trunk_dim], thumb)
+        if x.shape[1] <= self.trunk_dim:
+            return base
+        s = torch.sigmoid(self.g2(torch.relu(self.g1(x[:, self.trunk_dim :]))))
+        return torch.cat([base[:, :2], base[:, 2:3] * s], 1)
+
+
 class DescrGlobalNet(DescriptorMLP):
     """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
 
@@ -505,6 +532,7 @@ REGISTRY = {
     "descrgate": DescrGateNet,
     "descrstat": DescrStatNet,
     "descrgas": DescrGateStat,
+    "descrtex": DescrTexGateNet,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,
