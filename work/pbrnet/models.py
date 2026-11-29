@@ -345,6 +345,68 @@ class DescrTexGateNet(DescrGateNet):
         return torch.cat([base[:, :2], base[:, 2:3] * s], 1)
 
 
+class DescrConvNet(DescrNet):
+    """Descrcolour plus a learned 3x3 conv stack over the finest 9x9 sampled grid."""
+
+    needs_colour = True
+    hid = 12
+    n_feat = 4 * hid
+    in_dim = 672 + 27 + n_feat
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden)
+        self.hid = hid
+        self.c1 = nn.Conv2d(3, hid, 3, padding=0, bias=False)
+        self.b1 = nn.BatchNorm2d(hid)
+        self.c2 = nn.Conv2d(hid, hid, 3, padding=0, bias=False)
+        self.b2 = nn.BatchNorm2d(hid)
+
+    def _local(self, desc):
+        g = desc[:, 3 : 3 + 243].reshape(-1, 81, 3).permute(0, 2, 1).reshape(-1, 3, 9, 9)
+        h1 = F.relu(self.b1(self.c1(g)), inplace=True)          # 9x9 -> 7x7
+        h2 = F.relu(self.b2(self.c2(h1)), inplace=True)         # 7x7 -> 5x5
+        c1 = h1[:, :, 3, 3]
+        c2 = h2[:, :, 2, 2]
+        tex = (h1 - c1[:, :, None, None]).abs().mean((2, 3))
+        gavg = h1.mean((2, 3))
+        return torch.cat([c1, c2, tex, gavg], 1)
+
+    def forward(self, x, thumb=None):
+        if not hasattr(self, "c1"):
+            return super().forward(x, thumb)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = 0.5  # no target-derived hint, same as the parent model
+        z = torch.cat([desc, chroma, self._local(desc)], 1)
+        return torch.sigmoid(self.out(self.trunk(z)))
+
+
+class DescrConvGateNet(DescrConvNet):
+    """Learned local operator over the 9x9 sampled grid, plus the image-level metalness gate.
+
+    Input layout: descriptor + chroma (699), per-material octave statistics (54).  The trunk and the
+    local operator read the first 699; the gate reads the last 54.
+    """
+
+    needs_stats = True
+    gate_dim = 54
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        self.g1 = nn.Linear(self.gate_dim, 32)
+        self.g2 = nn.Linear(32, 1)
+        nn.init.zeros_(self.g2.weight)
+        nn.init.constant_(self.g2.bias, 2.0)
+
+    def gate(self, x):
+        return torch.sigmoid(self.g2(torch.relu(self.g1(x[:, 699:]))))
+
+    def forward(self, x, thumb=None):
+        base = super().forward(x[:, :699], thumb)
+        if x.shape[1] <= 699:
+            return base
+        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+
+
 class DescrGlobalNet(DescriptorMLP):
     """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
 
@@ -533,6 +595,8 @@ REGISTRY = {
     "descrstat": DescrStatNet,
     "descrgas": DescrGateStat,
     "descrtex": DescrTexGateNet,
+    "descrconv": DescrConvNet,
+    "descrconvgate": DescrConvGateNet,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,
