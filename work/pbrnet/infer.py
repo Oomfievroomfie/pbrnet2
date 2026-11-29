@@ -133,17 +133,19 @@ def _full_descriptor(model, img, mode, rows=16):
 
 
 @torch.no_grad()
-def stride_map(model, img, mode="circular", stride=2, rows=16, coarse_out=False):
-    """Full-resolution output from descriptors computed on every `stride`-th pixel.
+def blended_input_map(model, img, mode="circular", stride=2, rows=16, coarse_out=False):
+    """Reduced-rate prediction where the blended quantity is the model's *input*, not its output.
 
-    `coarse_out=False`: interpolate the descriptor field, keep the per-pixel network, so only the
-    finest octave's true per-pixel detail is lost.  `coarse_out=True`: run the network on the coarse
-    lattice as well and upsample the three maps, which is where the 4x speed is.
+    Kept as the record of a measured dead end (section 8.11): with ``coarse_out=False`` the network
+    still runs per pixel on blended raw samples, which is 8-12 % faster and moves the output by more
+    than the model's own error on some textures.  With ``coarse_out=True`` it is the same reduced-rate
+    prediction as ``coarse_map`` but builds a 672-channel field first, so it uses far more memory for
+    the same answer.  Use ``coarse_map``.
     """
     model.eval()
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
-    field, (ny, nx) = D.coarse_field(pyr, H, W, mode, stride)
+    field, (ny, nx) = D.sampled_field(pyr, H, W, mode, stride)
     st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
     colour = bool(getattr(model, "needs_colour", False))
 
@@ -167,18 +169,19 @@ def stride_map(model, img, mode="circular", stride=2, rows=16, coarse_out=False)
         y1 = min(H, y0 + rows)
         ys = torch.arange(y0, y1).repeat_interleave(W)
         xs = torch.arange(0, W).repeat(y1 - y0)
-        d = finish(D.blend_coarse(field, ys, xs, H, W, mode, stride))
+        d = finish(D.blend_sampled(field, ys, xs, H, W, mode, stride))
         out[:, y0:y1] = model.predict(d).reshape(y1 - y0, W, 3).permute(2, 0, 1)
     return out
 
 
 @torch.no_grad()
 def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16):
-    """Predict on every `stride`-th pixel with *exact* descriptors, then blend to full resolution.
+    """Predict every `stride`-th pixel, then blend the three maps to full resolution.
 
-    Only the output resolution drops; every descriptor is the real one, so nothing the network was
-    trained on is shifted.  The descriptor field is never materialised: coarse rows are computed in
-    blocks and only the 3-channel coarse prediction is kept, so memory stays flat.
+    This is a prediction at a reduced rate - a quarter as many pixels at stride 2 - not a cheaper
+    feature.  Each predicted pixel still reads its own full-resolution neighbourhood; only the set of
+    pixels receiving a prediction is thinned.  Nothing large is materialised: rows of input numbers are
+    computed in blocks and only the 3-channel prediction is kept, so memory stays flat in the rate.
     """
     model.eval()
     H, W = img.shape[-2:]
@@ -209,7 +212,7 @@ def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16):
         y1 = min(H, y0 + rows)
         ys = torch.arange(y0, y1).repeat_interleave(W)
         xs = torch.arange(0, W).repeat(y1 - y0)
-        out[:, y0:y1] = D.blend_coarse(coarse, ys, xs, H, W, mode, stride).reshape(
+        out[:, y0:y1] = D.blend_sampled(coarse, ys, xs, H, W, mode, stride).reshape(
             y1 - y0, W, 3
         ).permute(2, 0, 1)
     return out

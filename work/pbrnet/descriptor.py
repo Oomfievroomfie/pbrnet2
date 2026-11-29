@@ -176,12 +176,14 @@ def sample_exact(pyr, ys, xs, H, W, mode, hint=None, ext: int = EXT) -> torch.Te
 
 
 # ---------------------------------------------------------------- derived colour features
-def coarse_field(pyr, H, W, mode, stride, hint=0.5):
-    """Descriptor evaluated on a lattice of every `stride`-th pixel.
+def sampled_field(pyr, H, W, mode, stride, hint=0.5):
+    """The 672 input numbers at every `stride`-th pixel.
 
-    Nodes sit at coordinate k*stride, taken modulo H/W (circular) or clamped (replicate), so the
-    lattice wraps with the image instead of assuming the size is a multiple of the stride - a
-    688x567 texture is not divisible by 2.  Returns [ny, nx, 672] and the node coordinates.
+    These numbers are raw colour samples in a neighbourhood, not a compressed feature, so this is
+    simply the model's input evaluated at a reduced set of pixels.  Positions sit at coordinate
+    k*stride taken modulo H/W (circular) or clamped (replicate), so the sampling wraps with the image
+    instead of assuming a size divisible by the stride - a 688x567 texture is not divisible by 2.
+    Returns [ny, nx, 672].
     """
     ny = (H + stride - 1) // stride + 1
     nx = (W + stride - 1) // stride + 1
@@ -193,23 +195,23 @@ def coarse_field(pyr, H, W, mode, stride, hint=0.5):
     return d.reshape(ny, nx, -1), (ny, nx)
 
 
-def blend_coarse(coarse, ys, xs, H, W, mode, stride):
-    """Bilinear blend of the coarse lattice at arbitrary pixel coordinates.
+def blend_sampled(field, ys, xs, H, W, mode, stride):
+    """Bilinear blend of a field sampled every `stride`-th pixel, at arbitrary pixel coordinates.
 
-    Node k*stride carries the exact descriptor, so the fractional weight is the *physical*
-    distance to the next node divided by the stride; wrapping is handled by the lattice itself.
+    The fractional weight is the physical distance to the next sample divided by the stride, so the
+    blend is anchored to where the samples actually are and handles wrapping by itself.
     """
-    ny, nx = coarse.shape[0], coarse.shape[1]
+    ny, nx = field.shape[0], field.shape[1]
     ky = torch.div(ys, stride, rounding_mode="floor")
     kx = torch.div(xs, stride, rounding_mode="floor")
-    fy = (ys - ky * stride).to(coarse.dtype) / stride
-    fx = (xs - kx * stride).to(coarse.dtype) / stride
+    fy = (ys - ky * stride).to(field.dtype) / stride
+    fx = (xs - kx * stride).to(field.dtype) / stride
     ky1 = (ky + 1).clamp(max=ny - 1)
     kx1 = (kx + 1).clamp(max=nx - 1)
-    a = coarse[ky, kx]
-    b = coarse[ky, kx1]
-    c = coarse[ky1, kx]
-    d = coarse[ky1, kx1]
+    a = field[ky, kx]
+    b = field[ky, kx1]
+    c = field[ky1, kx]
+    d = field[ky1, kx1]
     fx = fx[:, None]
     fy = fy[:, None]
     top = a + (b - a) * fx
@@ -218,7 +220,7 @@ def blend_coarse(coarse, ys, xs, H, W, mode, stride):
 
 
 def upscale_map(y, H, W):
-    """[ny, nx, C] -> [C, H, W] bilinear, for a prediction made on a coarse lattice."""
+    """[ny, nx, C] -> [C, H, W] bilinear, for a prediction made at a reduced rate."""
     t = y.permute(2, 0, 1)[None].float()
     return torch.nn.functional.interpolate(
         t, size=(H, W), mode="bilinear", align_corners=True

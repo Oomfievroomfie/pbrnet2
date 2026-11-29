@@ -62,7 +62,7 @@ def set_predictions(model, entry, ps, mode, strides):
                 for p in ps:
                     ys = torch.as_tensor(p["ys"])
                     xs = torch.as_tensor(p["xs"])
-                    buf.append(D.blend_coarse(coarse, ys, xs, H, W, mode, stride))
+                    buf.append(D.blend_sampled(coarse, ys, xs, H, W, mode, stride))
             out[stride] = torch.cat(buf, 0).numpy()
     return out
 

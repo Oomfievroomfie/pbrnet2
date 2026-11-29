@@ -31,7 +31,7 @@ for tex in texs:
     for co in (False, True):
         for s in (2, 4):
             t0 = time.perf_counter()
-            y = INF.stride_map(model, img, "circular", stride=s, coarse_out=co)
+            y = INF.blended_input_map(model, img, "circular", stride=s, coarse_out=co)
             t = time.perf_counter() - t0
             d = (y - y0).abs().mean((1, 2)).numpy()
             m = (y - gt).abs().mean((1, 2)).numpy()

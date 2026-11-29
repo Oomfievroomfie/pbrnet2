@@ -29,9 +29,9 @@ for name, fn in (("exact", lambda im: INF.full_map(model, im, "circular")),
 from pbrnet import descriptor as D
 H = W = 512
 pyr = D.build_pyramid(D.extend_img(img[None], "circular"), "circular")
-field, (ny, nx) = D.coarse_field(pyr, H, W, "circular", 2)
+field, (ny, nx) = D.sampled_field(pyr, H, W, "circular", 2)
 pyr2 = D.build_pyramid(D.extend_img(torch.roll(img, roll, dims=2)[None], "circular"), "circular")
-field2, _ = D.coarse_field(pyr2, H, W, "circular", 2)
+field2, _ = D.sampled_field(pyr2, H, W, "circular", 2)
 print("lattice nodes", ny, nx, "-> shifting by", roll // 2, "nodes")
 shifted = torch.roll(field, roll // 2, dims=0)
 d = (shifted - field2).abs().amax((0, 2))

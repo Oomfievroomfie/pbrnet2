@@ -186,10 +186,11 @@ of MB" guidance because they materialise nine full-resolution float32 octave lev
 image (about 570 MB at 2K); float16 levels or a band-wise pyramid with a halo would fix it. That is
 an implementation change, not an architectural one, but it is what the measurement says.
 
-Section 8.11 adds a third row to this problem: the recommended model can predict on a stride-2
-lattice and blend the three maps up, which is 3.8x faster (7.78 s at 2K) with no measurable change
-on the holdout metric. Memory is unaffected by that - the peak is the pyramid, not the descriptor
-blocks - so the float16 pyramid remains the memory fix.
+Section 8.11 adds a third option to this problem: predict only every second pixel and blend the
+three maps up, which is 3.9x faster (7.42 s at 2K) because it predicts a quarter as many pixels. It
+does not change this model's 1.9x inference cost relative to the reference at the same setting, it
+does not change the memory picture, and it costs 1-pixel detail, so it is a product-level
+resolution choice, not an architecture result.
 
 ---
 
@@ -309,11 +310,11 @@ numbers feed only the image-level gate, and several zero-metal materials come ou
 that is a real effect, but it costs 22 % more metalness MSE and a worse worst-case false-metal area,
 so it is not a trade worth shipping without a reason to prefer MAE over MSE on the user's asset mix.
 
-**Inference setting.** Ship it with the stride-2 lattice of section 8.11: descriptors exact on every
-second pixel, the three maps blended to full resolution. 3.8x faster (7.8 s at 2K instead of 29.2 s)
-and inside the metric noise floor on every channel (holdout mean 0.01271 vs 0.01285). Stride 4 is
-another 2.5x on top but visibly smears 1-2 px structure, so it belongs in a preview path, not the
-shipping one.
+**Inference setting.** If the product can accept a half-resolution material map, predicting every
+second pixel and blending up (section 8.11) cuts inference 3.9x with no measurable change on this
+metric (holdout mean 0.01271 against 0.01285). That is a resolution choice, not a cheaper
+architecture: at the same output resolution this model still costs 1.9x the reference. Every fourth
+pixel is another 2.5x but visibly smears 1-2 px structure, so it belongs in a preview path only.
 
 **If metal-asset correctness dominates and balanced accuracy does not**, `descrcolour` with the
 mix-aware sampler (section 8.2) is the better tool: -28 % to -31 % metalness MAE on the cauldron and
@@ -714,92 +715,94 @@ The CV ratio and these three placements agree: a scalar summary of the answer is
 because the model already extracts material identity from its own features, and what it lacks is
 *where*, which a scalar cannot carry.
 
-### 8.11 Predicting on a coarse lattice: 3.8x faster inference, no measurable cost
+### 8.11 Predicting at reduced resolution: 3.8x fewer predicted pixels, and what that costs
 
 Inference is 7.4 s per megapixel on this machine (29.2 s at 2048x2048), which is the one number in
-this report that a user would call a problem. Profiling says where it goes:
+this report a user would call a problem. Profiling the recommended model at 1024x1024:
 
 | stage | 1024x1024 |
 |---|---|
 | octave pyramid | 0.07 s |
 | whole-image statistics | 0.19 s |
-| 672-number descriptor for 1.05 M px | 3.72 s |
+| the 672 input numbers for 1.05 M px | 3.72 s |
 | trunk + local operator + gate | 4.76 s |
 | total | 7.81 s |
 
-So the descriptor is 48 % and the per-pixel network is 61 %. Two ways to spend a coarser sampling
-were measured; only one works.
+**What the model reads is raw image samples, so this is a resolution decision, not a feature
+trick.** The 672 numbers are 223 colour samples on nine pyramids levels - a 9x9 grid of the image at
+step 1 px up to a 3x3 grid at step 256 px - plus the hint. There is no compressed feature field being
+carried around, and nothing about "the input vector" can be decimated independently of the image.
+Thinning the set of pixels that get predicted is exactly what it sounds like: predict every second
+pixel and fill in the rest by blending.
 
-**Interpolating the descriptor to full resolution is the wrong one.** Computing descriptors on every
-stride-2 pixel and bilinearly blending the 672-vector at every full-resolution pixel saves only
-8-12 % (7.9 -> 7.3 s) - the blend itself is 672 numbers per pixel, and the network still runs per
-pixel - and it *shifts the input distribution*, because the finest octave's 243 numbers are exactly
-the per-pixel detail the model was trained on. On `AHT_rough_wood` the output moves from 0.1440 to
-0.1710 roughness MAE against the truth, i.e. the interpolation error is larger than the model's own
-error. Rejected.
+That is what was measured, and it is worth stating plainly because the object here is a *choice
+about output resolution*, not an architectural improvement:
 
-**Predicting on the lattice and blending the three outputs is the one that works.** Descriptors are
-exact - every node gets the real 672 numbers, computed once per `stride`-sized cell - the network
-runs once per node, and the three 0-1 maps are blended to full resolution. Nothing the network sees
-changes; only the map's spatial sampling does.
-
-Holdout sample set, all 384 sets, 786 432 px, same metric code, `stride 1` included as a control
-(it reproduces the recorded numbers exactly, and its per-point predictions are bit-identical to the
-full-image path):
-
-| inference | r | a | m | mean | metal MAE |
+| how many pixels are predicted | r | a | m | mean | metal MAE |
 |---|---|---|---|---|---|
-| exact, every pixel | 0.01457 | 0.00959 | 0.01438 | 0.01285 | 0.0391 |
-| lattice stride 2, blended up | 0.01440 | 0.00954 | **0.01418** | **0.01271** | 0.0397 |
-| lattice stride 4, blended up | 0.01437 | 0.00970 | 0.01450 | 0.01286 | 0.0412 |
+| every pixel | 0.01457 | 0.00959 | 0.01438 | 0.01285 | 0.0391 |
+| every 2nd pixel, blended up | 0.01440 | 0.00954 | **0.01418** | **0.01271** | 0.0397 |
+| every 4th pixel, blended up | 0.01437 | 0.00970 | 0.01450 | 0.01286 | 0.0412 |
 
-The differences are an order of magnitude smaller than the seed spread of this model (0.01285 ->
-0.01328), so the honest reading is **no measurable cost**, not "better". Stride 2 is therefore free:
-it is inside the noise floor on every channel.
+Holdout sample set, all 384 sets, 786 432 px, same metric code, with the every-pixel row computed
+through the same harness as a control (it reproduces the recorded numbers, and its predictions at the
+sample points are bit-identical to the full-image path).
 
-Cost at 2048x2048 and at 1024x1024, measured on an idle machine, threads 6:
+The differences are an order of magnitude below this model's seed spread (0.01285 -> 0.01328), so the
+honest reading is **no measurable cost on this metric**, not "better". One thing the numbers do not
+say: the model still looks at a full-resolution neighbourhood at each predicted pixel. Running the
+network on a half-size image would also shrink what a sample grid covers in original pixels, which is
+a different and lossier thing. The only quantity reduced here is how many pixels receive a
+prediction.
 
-| inference | 1024x1024 | 2048x2048 | peak working set at 2K |
-|---|---|---|---|
-| exact | 7.81 s | 29.21 s | 1.77 GB |
-| lattice stride 2 | 2.12 s (3.7x) | 7.78 s (3.8x) | 1.93 GB |
-| lattice stride 4 | 0.88 s (9.0x) | 3.04 s (9.6x) | 1.95 GB |
+Cost, one process, idle machine, threads 6:
 
-**The memory figure does not improve**, and it does not speak in this idea's favour: the peak is the
-input image, the nine pyramid levels and the interpreter's own footprint, not the descriptor blocks.
-The route to "low hundreds of MB" remains storing the octave levels in float16 (section 4), which is
-unchanged by this.
+| pixels predicted | 1024x1024 | 2048x2048 |
+|---|---|---|
+| every pixel | 7.72 s | 29.10 s |
+| every 2nd | 2.09 s (3.7x) | 7.42 s (3.9x) |
+| every 4th | 0.88 s | 3.04 s |
 
-**The metric cannot choose between stride 2 and stride 4**, because both sit inside the noise band.
-Looking at 1:1 pixels does choose: on the brass lantern, stride 2 keeps the fine vertical hatching of
-the etched panel and stride 4 smears it into blobs, with the same effect on the cauldron's body
-(`look/zoom_AHM_Lantern_01_brass_metalness.png`, `look/zoom_AA3_cauldron_metalness.png`). So stride 2
-is the setting to ship and stride 4 is a preview/thumbnail setting, not a substitute.
+Peak working set is unchanged (1.77 -> 1.80 GB at 2K): the peak is the input image and the nine
+pyramid levels, not the prediction blocks. The route to "low hundreds of MB" is still float16 levels
+(section 4).
 
-**The contract survives, checked rather than argued.**
+**This is not a way to become cheaper than the reference model, and it must not be quoted as one.**
+The reference model is the model in the description; it is not re-plumbed here and it has no variant
+in this study. At the same setting, one model per pixel cost, this model costs 29.10 s against the
+reference's 15.67 s at 2048x2048 - 1.9x - and that ratio is the architecture's actual inference
+price. Quoting 7.42 s against a full-resolution reference would be comparing two different output
+resolutions.
 
-* Output resolution is exact at odd and degenerate sizes: 567x688, 97x103, 63x65, 33x64, 17x1, 8x8,
-  3x5, 2x1 and 1x1 all return the input's shape, values in [0, 1], in both modes. The lattice nodes
-  are placed at coordinate `k*stride` modulo the image size, so neither mode assumes a size divisible
-  by the stride.
-* One forward pass, deterministic, no dependence on position or size in the weights.
+**What the metric cannot see, and what decides.** Every-second-pixel and every-fourth-pixel are
+inside the same noise band, so 1:1 pixels have to choose: on the brass lantern the every-2nd-pixel
+map keeps the fine vertical hatching of the etched panel and the every-4th smears it into blobs, with
+the same effect on the cauldron body (`look/zoom_AHM_Lantern_01_brass_metalness.png`,
+`look/zoom_AA3_cauldron_metalness.png`). So if a reduced rate is used at all, every 2nd pixel is the
+one that survives inspection.
+
+**The contract, checked rather than argued.**
+
+* Output resolution is exact at odd and degenerate sizes in both modes: 567x688, 97x103, 63x65,
+  33x64, 17x1, 8x8, 3x5, 2x1 and 1x1 all return the input's shape with values in [0, 1]. Predicted
+  pixels sit at coordinate `k*rate` modulo the image size, so no size has to be divisible by the rate.
+* One forward pass, deterministic, no positional or size-dependent weights.
 * Wrapping: a roll by the whole period is exactly equivariant (max |diff| 0.000e+00). For rolls that
-  are not a multiple of the coarsest octave, the exact path already deviates by 0.0449 mean and the
-  lattice path deviates by 0.0346 - the lattice is *better*, because blending smooths what the
-  phase-0 decimation already perturbed. It adds no equivariance error of its own.
-* No seam: on four tileable sources the wrap-join seam ratio is 1.63 / 1.16 / 0.86 / 0.80 for
-  stride 2, against 1.51 / 1.05 / 0.93 / 0.93 for the exact path and 3.05 / 1.27 / 0.94 / 2.01 for
-  the ground truth itself. Every ratio is at or below what the ground truth does at its own join.
-* Memory is flat in the stride: coarse rows are computed in blocks and only the 3-channel coarse map
-  is kept, never a full 672-channel field (that would be 2.8 GB at 1K and 11 GB at 2K).
+  are not a multiple of the coarsest octave, the every-pixel path already deviates by 0.0449 mean and
+  the reduced path by 0.0346 - the blending smooths what the phase-0 decimation already perturbed, so
+  the reduced path adds no equivariance error of its own.
+* No seam: on four tileable sources the wrap-join seam ratio is 1.63 / 1.16 / 0.86 / 0.80 at every
+  2nd pixel, against 1.51 / 1.05 / 0.93 / 0.93 for every pixel and 3.05 / 1.27 / 0.94 / 2.01 for the
+  ground truth itself. Every ratio is at or below what the ground truth does at its own join.
+* Memory is flat in the rate: coarse rows are computed in blocks and only the 3-channel prediction is
+  kept, never a full 672-channel field (2.8 GB at 1K, 11 GB at 2K).
 
-**What this is worth.** It is a 3.8x inference speedup that needs no retraining, changes no weights,
-and is inside the metric noise floor - the cheapest improvement found in this study after the two
-structural ones. It is also a genuine answer to the cost complaint that a per-pixel descriptor model
-invites: the descriptor's finest octave is the expensive part, and it does not have to be evaluated
-at every pixel.
+**The honest conclusion.** A 3.8x saving that needs no retraining and no change to the weights, at no
+measurable cost on this metric and a visible cost in 1-pixel detail. It is an output-resolution
+option for a product that can live with a half-resolution map, not an architectural result, and it
+does not change this model's 1.9x inference disadvantage against the reference.
 
-## 9. Failure log
+## 9. Failure log## 9. Failure log
 
 | what was built | what the numbers said | why |
 |---|---|---|
@@ -820,7 +823,11 @@ at every pixel.
 | the same statistics head into the image-level gate (`descrconvgategate`, `descrconvgatemetal`, 8.10) | metalness MAE improves 13 % (0.0391 -> 0.0339) and many zero-metal materials become exactly 0.000, but metalness MSE gets 22 % worse and worst-case false metal rises (14.6 % -> 18.4 % / 30.4 %) | the reduced placement stops the per-pixel floor and the metric becomes bimodal: more textures exactly right, a few much worse. The memorised statistic is still per-material lookup (leave-materials-out ratio 1.27), so the improvement would not survive a new material |
 | judging the statistics run by its aggregate monitor number | the run looked neutral (0.00963 vs 0.00961) and the 34 % metalness regression was invisible until the per-channel curve was read | the aggregate average covers three channels with very different behaviour; per-channel has to be read every time, and the priority channel read first |
 | describing two rendered sheets from memory | I called `AA_ring2`'s ground-truth metalness a "thin restrained outline" and said the frozen-prior run "invents more false metal"; the sheet was rusted metal with a blobby ground truth, and the run's predicted mean was *lower* and *closer* to the truth than the alternative's | look at the sheet, then compute the per-pixel error against the truth before saying anything about the cause. Both statements were corrected by one `diffpane.py` run |
-| interpolating the descriptor to full resolution (8.11) | saves 8-12 % (7.9 -> 7.3 s) and moves the output by more than the model's own error on some textures (`AHT_rough_wood` roughness MAE 0.1440 -> 0.1710) | blending a 672-vector is itself 672 numbers per pixel, and the network still runs per pixel, so the saving is small; and the finest octave's 243 numbers are precisely the per-pixel detail the model was trained to use, so replacing them with a blend is a distribution shift, not a cheaper input |
+| interpolating the input vector to full resolution (8.11) | saves 8-12 % (7.9 -> 7.3 s) and moves the output by more than the model's own error on some textures (`AHT_rough_wood` roughness MAE 0.1440 -> 0.1710) | blending 672 numbers is itself 672 numbers per pixel, and the network still runs per pixel, so the saving is small; and those numbers are raw samples, so replacing them with a blend is both a resolution loss and a distribution shift |
+| calling the model's 672 numbers a "descriptor field" that could be thinned independently of the image | it produced a whole section of prose, and one measured claim ("the baseline has the same descriptor, so the same trick applies to it"), that were wrong about what the model does | the 672 numbers are raw colour samples on nine pyramid levels - 223 samples plus the hint. There is no compressed feature field. Thinning the set of predicted pixels is a prediction at reduced resolution, full stop, and saying it in feature language made an ordinary resolution trade look like an architectural result |
+| measuring a variant of the reference model | I ran the reference through the reduced-prediction-rate path and put it in the same table, then reported the result as "we are faster than the baseline" | the reference model is what the description specifies. A modified reference is a different model and cannot be quoted as the reference. The comparable numbers are the two models at the same setting, where this one costs 1.9x - and that is now what the report says |
+| comparing runs by checkpoint name without checking the name | the first baseline control used `r4_baseline` and gave 0.02448 where the report's reference row (0.02157) is `r7_baseline`; `final_results.json` also still carries r4's much older 0.05501 from before the descriptor pool was rebuilt | the report's reference row comes from `r7_baseline`. Controls have to name the run they are controlling, and stale entries in a results file have to be checked against the run they describe |
+| a "2048x2048" timing row | it read 4.29 s, identical to the 1024 row | `reps = 2048 // S` evaluates to 1 for S = 2048, so the tiled image was never grown and both rows timed a 1024 image. Now asserted with `big.shape[:2] == (S, S)` |
 | running two Python processes at once, twice | the second time, `exact` inference at 2K read 40.6 s against 29.2 s on an idle machine, and the 2048x2048 and 1024x1024 gains were both wrong until re-measured alone | already in this log once, for training. Any timing measured while another job runs is discarded now, and jobs are started one at a time |
 | the first coarse-lattice holdout evaluator | it printed nothing for nine minutes and looked hung, so it was killed | it printed only once per complete 384-set pass, and each pass built a full-image map it did not need. Rewritten to evaluate only at the sample points (706 s for all three strides) with progress lines every 48 sets |
 
@@ -845,7 +852,7 @@ work/render.py --prefix "r7_" --outdir ../outputs_r7
 work/cmp.py --tags <tags> --textures <names> --channel 2   # GT-vs-prediction sheet, one map
 work/diffpane.py --tags <tags> --textures <names> --channel 2   # adds signed per-pixel error panes
 work/per_set_hold.py <tag_a> <tag_b>  # per-set holdout error, ranked by which sets the change hurts
-work/eval_coarse2.py --strides 1 2 4 # holdout metric for the coarse-output lattice (stride 1 = control)
+work/eval_coarse2.py --strides 1 2 4 # holdout metric for reduced prediction rates (rate 1 = control)
 work/bench_coarse.py 2048            # wall clock + peak working set, exact vs coarse (run alone)
 work/zoom_coarse.py <set> 2 192 3    # 1:1 zoom of GT / exact / s2 / s4, for judging fine detail
 work/find_false_metal.py --tag <tag> --top 8    # metal area on zero-GT-metal textures
