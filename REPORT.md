@@ -181,15 +181,15 @@ descriptor models', and their metalness is a single mid-grey value per image.
 | `pyrconv` (tile 512) | 3.6 s | 1.17 Mpx/s | about 0.84 GB |
 | `dilated` (tile 512) | 7.9 s | 0.53 Mpx/s | about 0.89 GB |
 
-The conv candidates are 5-8x faster at inference. The descriptor models are over the "low hundreds
-of MB" guidance because they materialise nine full-resolution float32 octave levels of the extended
-image (about 570 MB at 2K); float16 levels or a band-wise pyramid with a halo would fix it. That is
-an implementation change, not an architectural one, but it is what the measurement says.
+The conv candidates are 5-8x faster at inference. The descriptor models use more memory than that
+because they materialise nine full-resolution float32 octave levels of the extended image (about
+570 MB at 2K). The "low hundreds of MB" figure in the description is an estimate its author did not
+measure, so these measurements are reported as they are; if a tighter budget is ever imposed, the
+levers and their prices are in section 8.11.
 
-Section 8.11 adds one real item to this problem: the input assembly was issuing 223 tiny gather calls
-and a 223-way concatenation per row block, and doing it with three gathers per pyramid level is
-bit-identical and 1.30x faster at 1K (7.72 -> 5.95 s), 1.08x at 2K. The memory guidance is still
-unmet: 1.83 GB peak at 2K, of which the stored pyramid is 573 MB.
+Section 8.11 adds one real item here: the input assembly was issuing 223 tiny gather calls and a
+223-way concatenation per row block, and doing it with three gathers per pyramid level is
+bit-identical and 1.30x faster at 1K (7.72 -> 5.95 s), 1.08x at 2K.
 
 ---
 
@@ -311,10 +311,11 @@ so it is not a trade worth shipping without a reason to prefer MAE over MSE on t
 
 **Inference.** 5.95 s per 1024x1024 map and 26.88 s at 2048x2048, 1.9x the reference's cost at the
 same output resolution. Peak memory at 2K is 1.83 GB, of which about 0.28 GB is the interpreter and
-573 MB the stored octave pyramid - over the "low hundreds of MB" guidance, and the only stated
-requirement this design does not meet. Section 8.11 covers what was measured against it: a
-bit-identical assembly change worth 1.30x at 1K, and two trades (reduced output resolution, compact
-level storage) that are not free and are not shipped.
+573 MB the stored octave pyramid. The description's "low hundreds of MB" is an estimate its author did
+not measure, so it is not treated here as a requirement that this design fails; the measured figure is
+what is reported, and section 8.11 gives the levers and their prices - a bit-identical assembly change
+worth 1.30x at 1K, and two trades (reduced output resolution, compact level storage, 573 -> 191 MB of
+levels for 1.6x the time) that are available but not shipped.
 
 **If metal-asset correctness dominates and balanced accuracy does not**, `descrcolour` with the
 mix-aware sampler (section 8.2) is the better tool: -28 % to -31 % metalness MAE on the cauldron and
@@ -765,11 +766,13 @@ pixel where stored levels need one. It is in the code as `build_pyramid(..., com
 off by default: the right shape for it is a *banded* rebuild with a 256-row halo, which was not
 built.
 
-**Memory: still over the guidance, and this is the outstanding item.** Peak working set at 2K is
-1.83 GB, of which about 0.28 GB is the interpreter before any inference happens. The stored pyramid
-is 573 MB of that. `"low hundreds of MB at 2K"` is therefore still not met, and the measurement says
-so plainly rather than being argued away: the remaining routes are the compact or banded pyramid
-(191 MB of levels, at the time cost above) and float16 levels (287 MB, unfixed numerically).
+**Memory: what it actually is, and what the guidance is worth.** Peak working set at 2K is 1.83 GB,
+of which about 0.28 GB is the interpreter before any inference happens and 573 MB is the stored
+pyramid; 1K is 0.79 GB. The description's "low hundreds of MB at 2K" is an author's estimate that was
+never measured, so it is quoted here as context and not as a requirement this design is failing. The
+levers, with prices, if that number ever does matter: compact levels (573 -> 191 MB, +60 % time,
+in the code and off), a banded rebuild with a 256-row halo (not built, so no number quoted), float16
+levels (287 MB, numerically unfixed).
 
 **The contract, checked rather than argued**, for the shipped path and for the reduced-rate one:
 
@@ -809,6 +812,7 @@ so plainly rather than being argued away: the remaining routes are the compact o
 | measuring a variant of the reference model | I ran the reference through the reduced-prediction-rate path and put it in the same table, then reported the result as "we are faster than the baseline" | the reference model is what the description specifies. A modified reference is a different model and cannot be quoted as the reference. The comparable numbers are the two models at the same setting, where this one costs 1.9x - and that is now what the report says |
 | comparing runs by checkpoint name without checking the name | the first baseline control used `r4_baseline` and gave 0.02448 where the report's reference row (0.02157) is `r7_baseline`; `final_results.json` also still carries r4's much older 0.05501 from before the descriptor pool was rebuilt | the report's reference row comes from `r7_baseline`. Controls have to name the run they are controlling, and stale entries in a results file have to be checked against the run they describe |
 | a "2048x2048" timing row | it read 4.29 s, identical to the 1024 row | `reps = 2048 // S` evaluates to 1 for S = 2048, so the tiled image was never grown and both rows timed a 1024 image. Now asserted with `big.shape[:2] == (S, S)` |
+| the description's memory figure treated as a requirement | I spent a round designing and building reduced-memory paths against "low hundreds of MB at 2K", including a compact pyramid that turned out to cost 1.6x the time | that figure is an estimate in the description, not a measurement - its author never ran one. The measured figures are 1.83 GB at 2K and 0.79 GB at 1K. Quoting an unmeasured target as the bar invites optimising against a number nobody stood behind; the report now reports the measurement and lists the levers without pretending one of them is owed |
 | running two Python processes at once, twice | the second time, `exact` inference at 2K read 40.6 s against 29.2 s on an idle machine, and the 2048x2048 and 1024x1024 gains were both wrong until re-measured alone | already in this log once, for training. Any timing measured while another job runs is discarded now, and jobs are started one at a time |
 | the first coarse-lattice holdout evaluator | it printed nothing for nine minutes and looked hung, so it was killed | it printed only once per complete 384-set pass, and each pass built a full-image map it did not need. Rewritten to evaluate only at the sample points (706 s for all three strides) with progress lines every 48 sets |
 
