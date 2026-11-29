@@ -101,23 +101,24 @@ def _descriptors(points, mode, stats=False, colour=False):
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{key}.npy"
     sf = CACHE / f"{key}_stats.npy"
-    if f.exists() and (not stats or sf.exists()):
-        pass
-        arr = np.load(f, mmap_mode="r")
-        if stats:
-            arr = np.concatenate([np.asarray(arr, dtype=np.float32), np.load(sf)], 1)
+    def _assemble(arr672):
+        out = np.asarray(arr672, dtype=np.float32)
         if colour:
-            arr = np.concatenate([np.asarray(arr, dtype=np.float32), D.colour_feats(torch.from_numpy(np.asarray(arr, dtype=np.float32))).numpy()], 1)
-        return arr
+            out = np.concatenate([out, D.colour_feats(torch.from_numpy(out)).numpy()], 1)
+        if stats:
+            out = np.concatenate([out, np.load(sf)], 1)
+        return out
+
+    if f.exists() and (not stats or sf.exists()):
+        return _assemble(np.load(f, mmap_mode="r"))
     # NOTE: `points` is one entry per crop (each carrying `npx` pixels), and
     # `_points` emits them grouped by set in increasing order, so concatenating per-set
     # chunks reproduces the point order exactly.
     chunks = []
-    stats_rows = []
     byset = {}
     for i, p in enumerate(points):
         byset.setdefault(p["entry"]["set"], []).append(i)
-    for s, idxs in byset.items():
+    for sname, idxs in byset.items():
         alb, *_ = DT.load_arrays(points[idxs[0]]["entry"])
         img = torch.from_numpy(alb.astype(np.float32) / 255.0).permute(2, 0, 1)
         H, W = img.shape[-2:]
@@ -141,8 +142,7 @@ def _descriptors(points, mode, stats=False, colour=False):
         tab = _setstats(mode)
         st = np.stack([tab[p["entry"]["set"]] for p in points for _ in range(len(p["ys"]))], 0).astype(np.float32)
         np.save(sf, st)
-        return np.concatenate([arr.astype(np.float32), st], 1)
-    return np.load(f, mmap_mode="r")
+    return _assemble(arr)
 
 
 def _desc_key(points, mode):
@@ -219,6 +219,19 @@ def evaluate(model, spec_name, splits, mode="circular", points=None):
     preds = []
     if is_base:
         desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False))
+        if hasattr(model, "stats"):
+            # one thumbnail per set -> 9 predicted output statistics, reused for that set's rows
+            thumbs = {e["set"]: DT.load_thumbs(e)[0] for e in DT.load_sets()}
+            per_set = {}
+            for p in pts:
+                n = p["entry"]["set"]
+                if n not in per_set:
+                    th = torch.from_numpy(thumbs[n]).permute(2, 0, 1)[None].float()
+                    th = torch.nn.functional.adaptive_avg_pool2d(th, 32)
+                    with torch.no_grad():
+                        per_set[n] = model.stats(th).numpy()[0]
+            extra = np.stack([per_set[p["entry"]["set"]] for p in pts for _ in range(len(p["ys"]))], 0)
+            desc = np.concatenate([np.asarray(desc, dtype=np.float32), extra], 1)
         model.eval()
         outs = []
         with torch.no_grad():

@@ -82,11 +82,20 @@ BLUR = gauss_kernel()
 class PoolBatcher:
     """Draws augmented (descriptor, target) batches from the precomputed baseline pool."""
 
-    def __init__(self, train_sets, bs, seed=0, cfg=None, stats=False, colour=False):
+    def __init__(self, train_sets, bs, seed=0, cfg=None, stats=False, colour=False, stathead=None):
         cfg = cfg or {}
         self.stats = stats
         self.colour = colour
         self.cumw = None
+        self.expo = cfg.get("expo", False)
+        self.stathead = stathead
+        self.training_dropout = cfg.get("stat_dropout", 0.0)
+        self.last_stat_pred = None
+        self.last_stat_tgt = None
+        if stathead is not None:
+            o = np.load(ROOT / "data" / "out_stats.npy").astype(np.float32)
+            self.out_stats = torch.from_numpy(o)
+            self.stat_prior = torch.from_numpy(o.mean(0, keepdims=True).astype(np.float32))
         meta = json.loads((POOL / "meta.json").read_text())
         names = {s["set"] for s in train_sets}
         self.idx = np.concatenate(
@@ -96,8 +105,23 @@ class PoolBatcher:
         self.tgt = np.load(POOL / "tgt.npy")
         self.setidx = np.load(POOL / "set.npy")
         self.gstats = np.load(ROOT / "data" / "gstats.npy")
+        if stathead is not None:
+            raw = torch.from_numpy(np.stack([t[0] for t in (DT.load_thumbs(e) for e in DT.load_sets())])).float()
+            self.thumbs32 = torch.nn.functional.adaptive_avg_pool2d(raw.permute(0, 3, 1, 2), 32)
         msp = POOL / "metal_smooth.npy"
         self.msmooth = np.load(msp) if msp.exists() else None
+        # per-material "contains metal" label, derived from the pool's own targets
+        self.last_gate = None
+        if cfg.get("gate"):
+            tgt_all = np.load(POOL / "tgt.npy", mmap_mode="r")
+            nset = int(self.setidx.max()) + 1
+            sums = np.zeros(nset)
+            counts = np.zeros(nset)
+            for s0 in range(0, len(self.setidx), 65536):
+                si = self.setidx[s0 : s0 + 65536]
+                np.add.at(sums, si, np.asarray(tgt_all[s0 : s0 + 65536, 2], dtype=np.float64))
+                np.add.at(counts, si, 1.0)
+            self.has_metal = (sums / np.maximum(counts, 1) > 0.01).astype(np.float32)
         self.bs = bs
         self.rng = np.random.default_rng(seed)
         self.perms = [p.astype(np.int64) for _, p in D.permutations()]
@@ -134,6 +158,16 @@ class PoolBatcher:
             sub = F.conv2d(F.pad(sub, (2, 2, 0, 0), mode="replicate"), k[None, None, None, :].expand(3, 1, 1, 5), groups=3)
             sub = F.conv2d(F.pad(sub, (0, 0, 2, 2), mode="replicate"), k[None, None, :, None].expand(3, 1, 5, 1), groups=3)
             rgb[m, :81] = sub.permute(0, 2, 3, 1).reshape(-1, 81, 3).numpy()
+        # photometric jitter: global gain and gamma, applied identically to all channels
+        if self.expo:
+            g = self.rng.random(n) < 0.5
+            if g.any():
+                gain = self.rng.uniform(0.55, 1.5, size=(int(g.sum()), 1, 1)).astype(np.float32)
+                rgb[g] = rgb[g] * gain
+            g = self.rng.random(n) < 0.5
+            if g.any():
+                gam = self.rng.uniform(0.7, 1.45, size=(int(g.sum()), 1, 1)).astype(np.float32)
+                rgb[g] = np.clip(rgb[g], 0.0, None) ** gam
         # hint dropout
         hint[self.rng.random(n) < self.hint_p] = 0.5
         d = torch.from_numpy(np.concatenate([hint, rgb.reshape(n, -1)], 1))
@@ -142,6 +176,18 @@ class PoolBatcher:
         if self.stats:
             d = torch.cat([d, torch.from_numpy(self.gstats[self.setidx[sel]])], 1)
         ms = torch.from_numpy(self.msmooth[np.sort(sel)].astype(np.float32)) if self.msmooth is not None else None
+        if self.stathead is not None:
+            si = torch.from_numpy(self.setidx[sel].astype(np.int64))
+            th = self.thumbs32[si.numpy()]
+            with torch.no_grad():
+                s9 = self.stathead(th)
+            if self.training_dropout and float(torch.rand(1)) < self.training_dropout:
+                s9 = self.stat_prior.expand_as(s9)
+            self.last_stat_pred = s9
+            self.last_stat_tgt = self.out_stats[si]
+            d = torch.cat([d, s9], 1)
+        if getattr(self, "has_metal", None) is not None:
+            self.last_gate = torch.from_numpy(self.has_metal[self.setidx[sel]]).view(-1, 1)
         return d, torch.from_numpy(t), ms
 
 
@@ -167,9 +213,22 @@ def train(args):
             train_sets,
             args.bs_pixels,
             args.seed,
-            cfg=dict(blur_p=0.5, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0, dihedral=True),
+            cfg=dict(blur_p=0.5, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
+                     dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
+                     stat_dropout=getattr(model, "stat_dropout", 0.0)),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
+            stathead=(model.stats if hasattr(model, "stats") else None),
+        ) if not args.expo else PoolBatcher(
+            train_sets,
+            args.bs_pixels,
+            args.seed,
+            cfg=dict(blur_p=0.5, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
+                     dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
+                     stat_dropout=getattr(model, "stat_dropout", 0.0)),
+            stats=getattr(model, "needs_stats", False),
+            colour=getattr(model, "needs_colour", False),
+            stathead=(model.stats if hasattr(model, "stats") else None),
         )
         if wtab:
             w = set_weight_vector(DT.load_sets(), wtab)[batcher.setidx]
@@ -221,6 +280,10 @@ def train(args):
         opt.zero_grad(set_to_none=True)
         out = model(x) if getattr(model, "descriptor_model", False) else model(x, th)
         l = lossf(out, y)
+        if args.stat_lambda and getattr(batcher, "last_stat_pred", None) is not None:
+            l = l + args.stat_lambda * F.mse_loss(batcher.last_stat_pred, batcher.last_stat_tgt)
+        if args.gate_lambda and getattr(batcher, "last_gate", None) is not None:
+            l = l + args.gate_lambda * F.mse_loss(model.gate(x), batcher.last_gate)
         if args.smooth_metal and ms is not None:
             # coarse-scale metalness target: asks for metalness to be constant over ~4 and ~8 px
             l = l + args.smooth_metal * (
@@ -283,6 +346,9 @@ def get_parser():
     p.add_argument("--note", default="")
     p.add_argument("--gdim", type=int, default=None)
     p.add_argument("--weighted", action="store_true", help="mix-aware per-set sampling weights")
+    p.add_argument("--expo", action="store_true", help="global gain/gamma jitter (illumination)")
+    p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")
+    p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
     p.add_argument("--smooth_metal", type=float, default=0.0,
                    help="weight of the coarse-scale metalness target term")
     return p

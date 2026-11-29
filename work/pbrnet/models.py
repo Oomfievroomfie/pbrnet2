@@ -200,6 +200,74 @@ class DescrNetColour(DescrNet):
         super().__init__(hidden)
 
 
+class DescrGateNet(DescrNetColour):
+    """Descrcolour with the metalness channel gated by a per-material scalar.
+
+    Input layout is [descriptor+chroma (699), per-material octave stats (54)]; the trunk sees the
+    first 699, the gate sees the last 54.  The gate starts near 0.9 so the metalness field is
+    essentially unchanged at initialisation.
+    """
+
+    needs_colour = True
+    needs_stats = True
+    gate_dim = 54
+    trunk_dim = 699
+
+    def __init__(self, hidden=(192, 128, 64, 64)):
+        super().__init__(hidden)
+        self.g1 = nn.Linear(self.gate_dim, 32)
+        self.g2 = nn.Linear(32, 1)
+        nn.init.zeros_(self.g2.weight)
+        nn.init.constant_(self.g2.bias, 2.0)
+
+    def gate(self, x):
+        return torch.sigmoid(self.g2(torch.relu(self.g1(x[:, self.trunk_dim :]))))
+
+    def forward(self, x, thumb=None):
+        base = super().forward(x[:, : self.trunk_dim], thumb)
+        s = self.gate(x) if x.shape[1] > self.trunk_dim else torch.ones(base.shape[0], 1)
+        return torch.cat([base[:, :2], base[:, 2:3] * s], 1)
+
+
+class DescrStatNet(DescrNetColour):
+    """Descrcolour + 9 predicted per-material output statistics (mean, std, MAD per map).
+
+    Input layout is [descriptor+chroma (699), predicted stats (9)].  `stat_dropout` replaces the
+    predicted statistics with the dataset-mean prior for that fraction of samples, so the trunk
+    cannot depend on them; that is the guard against memorising per-material statistics.
+    """
+
+    needs_colour = True
+    stat_dim = 9
+    trunk_dim = 699
+    stat_dropout = 0.15
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden)
+        # the first layer really consumes the 9 statistics: widen its input
+        first = self.trunk[0]
+        self.trunk[0] = nn.Linear(self.in_dim + self.stat_dim, first.out_features)
+        self.in_dim = self.in_dim + self.stat_dim
+        self.sc = nn.ModuleList([
+            nn.Conv2d(3, hid, 3, stride=2, padding=1, bias=False),
+            nn.Conv2d(hid, hid + 4, 3, stride=2, padding=1, bias=False),
+            nn.Conv2d(hid + 4, 24, 3, stride=2, padding=1, bias=False),
+        ])
+        self.sb = nn.ModuleList([nn.BatchNorm2d(hid), nn.BatchNorm2d(hid + 4), nn.BatchNorm2d(24)])
+        self.shead = nn.Linear(4 * 4 * 24, self.stat_dim)
+        self.register_buffer("stat_prior", torch.zeros(1, self.stat_dim))
+
+    def stats(self, thumb):
+        """thumb: [B,3,32,32] -> [B,9] predicted (mean, std, MAD) per output map."""
+        h = thumb
+        for c, b in zip(self.sc, self.sb):
+            h = F.relu(b(c(h)), inplace=True)
+        return self.shead(h.flatten(1))
+
+    def forward(self, x, thumb=None):
+        return super().forward(x, thumb)
+
+
 class DescrGlobalNet(DescriptorMLP):
     """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
 
@@ -384,6 +452,8 @@ REGISTRY = {
     "descrnet": DescrNet,
     "descrglobal": DescrGlobalNet,
     "descrcolour": DescrNetColour,
+    "descrgate": DescrGateNet,
+    "descrstat": DescrStatNet,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,

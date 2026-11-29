@@ -1,0 +1,59 @@
+=== .\.venv\Scripts\python.exe train.py --tag r12_gate_mixw --model descrgate --budget 25e6 --loss mse --weighted --gate_lambda 1.0
+  weighted sampling: weights 1.00..4.00 over 672000 rows
+r12_gate_mixw: params=173,508 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  12.2s loss=0.2133 monMAE=0.1089 monMSE=0.03033 macMAE=0.1089 macMSE=0.03033
+  step   1952 px=  2.00M t=  24.7s loss=0.1925 monMAE=0.1093 monMSE=0.02959 macMAE=0.1093 macMSE=0.02959
+  step   2928 px=  3.00M t=  36.9s loss=0.1624 monMAE=0.0970 monMSE=0.02738 macMAE=0.0970 macMSE=0.02738
+  step   3904 px=  4.00M t=  49.3s loss=0.1583 monMAE=0.0918 monMSE=0.02449 macMAE=0.0918 macMSE=0.02449
+  step   4880 px=  5.00M t=  62.1s loss=0.1514 monMAE=0.0851 monMSE=0.02079 macMAE=0.0851 macMSE=0.02079
+  step   5856 px=  6.00M t=  74.3s loss=0.1558 monMAE=0.0854 monMSE=0.01995 macMAE=0.0854 macMSE=0.01995
+  step   6832 px=  7.00M t=  86.3s loss=0.1495 monMAE=0.0831 monMSE=0.02026 macMAE=0.0831 macMSE=0.02026
+  step   7808 px=  8.00M t=  98.4s loss=0.1587 monMAE=0.0759 monMSE=0.01714 macMAE=0.0759 macMSE=0.01714
+  step   8784 px=  8.99M t= 110.6s loss=0.1223 monMAE=0.0734 monMSE=0.01497 macMAE=0.0734 macMSE=0.01497
+  step   9760 px=  9.99M t= 122.9s loss=0.1224 monMAE=0.0741 monMSE=0.01456 macMAE=0.0741 macMSE=0.01456
+  step  10736 px= 10.99M t= 135.3s loss=0.1065 monMAE=0.0712 monMSE=0.01336 macMAE=0.0712 macMSE=0.01336
+  step  11712 px= 11.99M t= 147.6s loss=0.1024 monMAE=0.0688 monMSE=0.01308 macMAE=0.0688 macMSE=0.01308
+  step  12688 px= 12.99M t= 160.0s loss=0.0941 monMAE=0.0699 monMSE=0.01253 macMAE=0.0699 macMSE=0.01253
+  step  13664 px= 13.99M t= 172.2s loss=0.0972 monMAE=0.0661 monMSE=0.01245 macMAE=0.0661 macMSE=0.01245
+  step  14640 px= 14.99M t= 184.4s loss=0.0958 monMAE=0.0660 monMSE=0.01156 macMAE=0.0660 macMSE=0.01156
+  step  15616 px= 15.99M t= 197.2s loss=0.0882 monMAE=0.0658 monMSE=0.01188 macMAE=0.0658 macMSE=0.01188
+  step  16592 px= 16.99M t= 209.9s loss=0.0909 monMAE=0.0664 monMSE=0.01189 macMAE=0.0664 macMSE=0.01189
+  step  17568 px= 17.99M t= 222.4s loss=0.0809 monMAE=0.0641 monMSE=0.01125 macMAE=0.0641 macMSE=0.01125
+  step  18544 px= 18.99M t= 234.7s loss=0.0846 monMAE=0.0633 monMSE=0.01088 macMAE=0.0633 macMSE=0.01088
+  step  19520 px= 19.99M t= 247.0s loss=0.0810 monMAE=0.0647 monMSE=0.01136 macMAE=0.0647 macMSE=0.01136
+  step  20496 px= 20.99M t= 259.2s loss=0.0862 monMAE=0.0620 monMSE=0.01077 macMAE=0.0620 macMSE=0.01077
+  step  21472 px= 21.99M t= 271.4s loss=0.0765 monMAE=0.0645 monMSE=0.01137 macMAE=0.0645 macMSE=0.01137
+  step  22448 px= 22.99M t= 283.7s loss=0.0887 monMAE=0.0617 monMSE=0.01059 macMAE=0.0617 macMSE=0.01059
+  step  23424 px= 23.99M t= 296.0s loss=0.0758 monMAE=0.0615 monMSE=0.01080 macMAE=0.0615 macMSE=0.01080
+  step  24400 px= 24.99M t= 308.4s loss=0.0927 monMAE=0.0618 monMSE=0.01073 macMAE=0.0618 macMSE=0.01073
+  step  24414 px= 25.00M t= 308.7s loss=0.0873 monMAE=0.0615 monMSE=0.01061 macMAE=0.0615 macMSE=0.01061
+done r12_gate_mixw wall=309.0s best_mon_mse=0.01059@22448
+=== .\.venv\Scripts\python.exe train.py --tag r12_gate --model descrgate --budget 25e6 --loss mse --gate_lambda 1.0
+r12_gate: params=173,508 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  12.1s loss=0.1631 monMAE=0.1030 monMSE=0.03200 macMAE=0.1030 macMSE=0.03200
+  step   1952 px=  2.00M t=  24.8s loss=0.1465 monMAE=0.1010 monMSE=0.03199 macMAE=0.1010 macMSE=0.03199
+  step   2928 px=  3.00M t=  37.4s loss=0.1404 monMAE=0.0960 monMSE=0.03051 macMAE=0.0960 macMSE=0.03051
+  step   3904 px=  4.00M t=  49.8s loss=0.1289 monMAE=0.0912 monMSE=0.02956 macMAE=0.0912 macMSE=0.02956
+  step   4880 px=  5.00M t=  62.2s loss=0.1153 monMAE=0.0929 monMSE=0.02888 macMAE=0.0929 macMSE=0.02888
+  step   5856 px=  6.00M t=  74.7s loss=0.1101 monMAE=0.0896 monMSE=0.02923 macMAE=0.0896 macMSE=0.02923
+  step   6832 px=  7.00M t=  87.0s loss=0.1040 monMAE=0.0855 monMSE=0.02808 macMAE=0.0855 macMSE=0.02808
+  step   7808 px=  8.00M t=  99.3s loss=0.1101 monMAE=0.0884 monMSE=0.02839 macMAE=0.0884 macMSE=0.02839
+  step   8784 px=  8.99M t= 111.6s loss=0.1198 monMAE=0.0820 monMSE=0.02606 macMAE=0.0820 macMSE=0.02606
+  step   9760 px=  9.99M t= 123.8s loss=0.1143 monMAE=0.0819 monMSE=0.02632 macMAE=0.0819 macMSE=0.02632
+  step  10736 px= 10.99M t= 136.1s loss=0.1072 monMAE=0.0847 monMSE=0.02770 macMAE=0.0847 macMSE=0.02770
+  step  11712 px= 11.99M t= 148.6s loss=0.1012 monMAE=0.0815 monMSE=0.02678 macMAE=0.0815 macMSE=0.02679
+  step  12688 px= 12.99M t= 161.1s loss=0.0905 monMAE=0.0776 monMSE=0.02611 macMAE=0.0776 macMSE=0.02611
+  step  13664 px= 13.99M t= 173.5s loss=0.0930 monMAE=0.0791 monMSE=0.02624 macMAE=0.0791 macMSE=0.02624
+  step  14640 px= 14.99M t= 185.8s loss=0.0962 monMAE=0.0789 monMSE=0.02585 macMAE=0.0789 macMSE=0.02585
+  step  15616 px= 15.99M t= 198.1s loss=0.0889 monMAE=0.0754 monMSE=0.02500 macMAE=0.0754 macMSE=0.02500
+  step  16592 px= 16.99M t= 210.4s loss=0.0898 monMAE=0.0762 monMSE=0.02543 macMAE=0.0762 macMSE=0.02543
+  step  17568 px= 17.99M t= 223.1s loss=0.0873 monMAE=0.0733 monMSE=0.02492 macMAE=0.0733 macMSE=0.02493
+  step  18544 px= 18.99M t= 235.7s loss=0.1005 monMAE=0.0744 monMSE=0.02529 macMAE=0.0744 macMSE=0.02529
+  step  19520 px= 19.99M t= 248.1s loss=0.0809 monMAE=0.0730 monMSE=0.02473 macMAE=0.0730 macMSE=0.02473
+  step  20496 px= 20.99M t= 260.4s loss=0.0852 monMAE=0.0726 monMSE=0.02461 macMAE=0.0726 macMSE=0.02461
+  step  21472 px= 21.99M t= 272.5s loss=0.0972 monMAE=0.0730 monMSE=0.02478 macMAE=0.0730 macMSE=0.02478
+  step  22448 px= 22.99M t= 284.6s loss=0.0887 monMAE=0.0725 monMSE=0.02457 macMAE=0.0725 macMSE=0.02457
+  step  23424 px= 23.99M t= 297.2s loss=0.0748 monMAE=0.0721 monMSE=0.02447 macMAE=0.0721 macMSE=0.02447
+  step  24400 px= 24.99M t= 309.8s loss=0.0764 monMAE=0.0724 monMSE=0.02464 macMAE=0.0724 macMSE=0.02464
+  step  24414 px= 25.00M t= 310.2s loss=0.0920 monMAE=0.0727 monMSE=0.02462 macMAE=0.0727 macMSE=0.02462
+done r12_gate wall=310.4s best_mon_mse=0.02447@23424
