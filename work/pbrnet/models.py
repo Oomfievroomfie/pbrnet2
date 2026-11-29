@@ -13,6 +13,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .stathead import StatHead
+
 
 def padxy(x, p, mode):
     if p == 0:
@@ -248,21 +250,12 @@ class DescrStatNet(DescrNetColour):
         first = self.trunk[0]
         self.trunk[0] = nn.Linear(self.in_dim + self.stat_dim, first.out_features)
         self.in_dim = self.in_dim + self.stat_dim
-        self.sc = nn.ModuleList([
-            nn.Conv2d(3, hid, 3, stride=2, padding=1, bias=False),
-            nn.Conv2d(hid, hid + 4, 3, stride=2, padding=1, bias=False),
-            nn.Conv2d(hid + 4, 24, 3, stride=2, padding=1, bias=False),
-        ])
-        self.sb = nn.ModuleList([nn.BatchNorm2d(hid), nn.BatchNorm2d(hid + 4), nn.BatchNorm2d(24)])
-        self.shead = nn.Linear(4 * 4 * 24, self.stat_dim)
+        self.stathead = StatHead(hid=hid, out_dim=self.stat_dim)
         self.register_buffer("stat_prior", torch.zeros(1, self.stat_dim))
 
     def stats(self, thumb):
         """thumb: [B,3,32,32] -> [B,9] predicted (mean, std, MAD) per output map."""
-        h = thumb
-        for c, b in zip(self.sc, self.sb):
-            h = F.relu(b(c(h)), inplace=True)
-        return self.shead(h.flatten(1))
+        return self.stathead(thumb)
 
     def forward(self, x, thumb=None):
         return super().forward(x, thumb)
@@ -286,13 +279,7 @@ class DescrGateStat(DescrNetColour):
 
     def __init__(self, hidden=(192, 128, 64, 64), hid=12):
         super().__init__(hidden)
-        self.sc = nn.ModuleList([
-            nn.Conv2d(3, hid, 3, stride=2, padding=1, bias=False),
-            nn.Conv2d(hid, hid + 4, 3, stride=2, padding=1, bias=False),
-            nn.Conv2d(hid + 4, 24, 3, stride=2, padding=1, bias=False),
-        ])
-        self.sb = nn.ModuleList([nn.BatchNorm2d(hid), nn.BatchNorm2d(hid + 4), nn.BatchNorm2d(24)])
-        self.shead = nn.Linear(4 * 4 * 24, self.stat_dim)
+        self.stathead = StatHead(hid=hid, out_dim=self.stat_dim)
         self.register_buffer("stat_prior", torch.zeros(1, self.stat_dim))
         first = self.trunk[0]
         self.trunk[0] = nn.Linear(self.in_dim + self.stat_dim, first.out_features)
@@ -303,10 +290,7 @@ class DescrGateStat(DescrNetColour):
         nn.init.constant_(self.g2.bias, 2.0)
 
     def stats(self, thumb):
-        h = thumb
-        for c, b in zip(self.sc, self.sb):
-            h = F.relu(b(c(h)), inplace=True)
-        return self.shead(h.flatten(1))
+        return self.stathead(thumb)
 
     def gate(self, x):
         return torch.sigmoid(self.g2(torch.relu(self.g1(x[:, self.chroma_end : self.pre_end]))))
@@ -405,6 +389,97 @@ class DescrConvGateNet(DescrConvNet):
         if x.shape[1] <= 699:
             return base
         return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+
+
+class DescrConvGateStat(DescrConvGateNet):
+    """The best design plus a frozen, pre-trained statistics head on the 32x32 thumbnail.
+
+    Input layout: descriptor+chroma (699), per-material octave statistics (54, gate only),
+    frozen-head statistics (9).  The trunk/local operator read 699 + 9; the gate reads 699:753.
+    """
+
+    stat_dim = 9
+    stat_dropout = 0.0
+    pre_end = 753
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        self.stathead = StatHead(hid=hid, out_dim=self.stat_dim)
+        self.register_buffer("stat_prior", torch.zeros(1, self.stat_dim))
+        first = self.trunk[0]
+        self.trunk[0] = nn.Linear(self.in_dim + self.stat_dim, first.out_features)
+        self.in_dim = self.in_dim + self.stat_dim
+
+    def stats(self, thumb):
+        return self.stathead(thumb)
+
+    def gate(self, x):
+        return torch.sigmoid(self.g2(torch.relu(self.g1(x[:, 699 : self.pre_end]))))
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] <= self.pre_end:
+            return super().forward(x, thumb)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = 0.5
+        z = torch.cat([desc, chroma, self._local(desc), x[:, self.pre_end :]], 1)
+        base = torch.sigmoid(self.out(self.trunk(z)))
+        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+
+
+class DescrConvGateStatClass(DescrConvGateNet):
+    """Best design where the frozen-head statistics feed the *image-level gate*, not the per-pixel
+    features.
+
+    A per-material scalar cannot say where the metal is, so as a per-pixel input it only moves the
+    whole map's level (measured: metalness holdout MSE +34%).  The gate is an image-level decision
+    -- "does this texture use metalness at all" -- which is exactly what the statistic describes.
+    Input layout: descriptor+chroma (699), per-material octave statistics (54), frozen-head (9).
+    The trunk reads the first 699; the gate reads all 63 image-level numbers.
+    """
+
+    stat_dim = 9
+    stat_dropout = 0.0
+    pre_end = 753
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        self.stathead = StatHead(hid=hid, out_dim=self.stat_dim)
+        self.register_buffer("stat_prior", torch.zeros(1, self.stat_dim))
+        self.g1 = nn.Linear(self.gate_dim + self.stat_dim, 32)
+        self.g2 = nn.Linear(32, 1)
+        nn.init.zeros_(self.g2.weight)
+        nn.init.constant_(self.g2.bias, 2.0)
+
+    def stats(self, thumb):
+        return self.stathead(thumb)
+
+    def gate(self, x):
+        return torch.sigmoid(self.g2(torch.relu(self.g1(x[:, 699:]))))
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] <= self.pre_end:
+            return super().forward(x, thumb)
+        base = DescrConvNet.forward(self, x[:, :699], thumb)
+        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+
+
+class DescrConvGateStatMetal(DescrConvGateStatClass):
+    """Gate-only prior using just the three memorised *metalness* statistics.
+
+    Nine near-unique numbers per material act as a material ID and the gate can overfit through
+    them; three numbers about the one channel the gate decides about are the minimum that still
+    carries the prior's meaning.
+    """
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        self.g1 = nn.Linear(self.gate_dim + 3, 32)
+        nn.init.kaiming_uniform_(self.g1.weight, a=5 ** 0.5)
+
+    def gate(self, x):
+        return torch.sigmoid(
+            self.g2(torch.relu(self.g1(torch.cat([x[:, 699 : self.pre_end], x[:, self.pre_end + 6 :]], 1))))
+        )
 
 
 class DescrGlobalNet(DescriptorMLP):
@@ -597,6 +672,9 @@ REGISTRY = {
     "descrtex": DescrTexGateNet,
     "descrconv": DescrConvNet,
     "descrconvgate": DescrConvGateNet,
+    "descrconvgs": DescrConvGateStat,
+    "descrconvgategate": DescrConvGateStatClass,
+    "descrconvgatemetal": DescrConvGateStatMetal,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,

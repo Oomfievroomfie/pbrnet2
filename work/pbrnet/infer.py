@@ -122,6 +122,12 @@ def _full_descriptor(model, img, mode, rows=16):
             d = torch.cat([d, D.colour_feats(d)], 1)
         if st is not None:
             d = torch.cat([d, st.expand(len(ys), -1)], 1)
+        if hasattr(model, "stathead"):
+            # whole-image 32x32 thumbnail -> frozen per-material output statistics
+            th = torch.nn.functional.adaptive_avg_pool2d(img[None], 32)
+            with torch.no_grad():
+                s9 = model.stats(th)
+            d = torch.cat([d, s9.expand(len(ys), -1)], 1)
         out[:, y0:y1] = model.predict(d).reshape(y1 - y0, W, 3).permute(2, 0, 1)
     return out
 

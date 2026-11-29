@@ -210,6 +210,17 @@ def train(args):
     if args.gdim is not None and args.model != "baseline":
         kw["gdim"] = args.gdim
     model = M.build(args.model, **kw)
+    if args.stat_ckpt:
+        import torch as _t
+
+        ckp = Path(args.stat_ckpt); ckp = ckp if ckp.is_absolute() else (ROOT / ckp); ck = _t.load(ckp)
+        sd = ck["state_dict"] if isinstance(ck, dict) and "state_dict" in ck else ck
+        missing = model.stathead.load_state_dict(sd)
+        for p_ in model.stathead.parameters():
+            p_.requires_grad_(False)
+        model.stathead.eval()
+        print(f"  loaded frozen statistics head from {args.stat_ckpt} "
+              f"(its own full-set MSE {ck.get('train_mse', float('nan')):.6f}) {missing}")
     model.train()
 
     wtab = load_set_weights() if args.weighted else {}
@@ -357,6 +368,7 @@ def get_parser():
                    help="probability of Gaussian-blurring the fine 9x9 patch augmentation")
     p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")
     p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
+    p.add_argument("--stat_ckpt", default=None, help="frozen pre-trained statistics head to condition on")
     p.add_argument("--smooth_metal", type=float, default=0.0,
                    help="weight of the coarse-scale metalness target term")
     return p

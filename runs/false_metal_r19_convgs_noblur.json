@@ -1,0 +1,2130 @@
+[
+ {
+  "set": "AHM_painted_wooden_stool",
+  "gt": 0.0,
+  "pred_mean": 0.3957897126674652,
+  "metal_area": 0.4052734375,
+  "mse": 0.2702823579311371
+ },
+ {
+  "set": "AHM_kite_shield_body",
+  "gt": 0.0,
+  "pred_mean": 0.34633320569992065,
+  "metal_area": 0.3310546875,
+  "mse": 0.2096196562051773
+ },
+ {
+  "set": "Bricks047#1K",
+  "gt": 0.0,
+  "pred_mean": 0.20623591542243958,
+  "metal_area": 0.19140625,
+  "mse": 0.15314354002475739
+ },
+ {
+  "set": "AA4_shoe9",
+  "gt": 0.0,
+  "pred_mean": 0.17984101176261902,
+  "metal_area": 0.17138671875,
+  "mse": 0.12525063753128052
+ },
+ {
+  "set": "Snow012#1K",
+  "gt": 0.0,
+  "pred_mean": 0.16824990510940552,
+  "metal_area": 0.14794921875,
+  "mse": 0.08671984076499939
+ },
+ {
+  "set": "AA7_statue",
+  "gt": 0.0,
+  "pred_mean": 0.1125565618276596,
+  "metal_area": 0.13232421875,
+  "mse": 0.05185031145811081
+ },
+ {
+  "set": "AC_junk2",
+  "gt": 0.0,
+  "pred_mean": 0.09646348655223846,
+  "metal_area": 0.123046875,
+  "mse": 0.04750867187976837
+ },
+ {
+  "set": "PavingStones115A#1K",
+  "gt": 0.0,
+  "pred_mean": 0.11957605928182602,
+  "metal_area": 0.11865234375,
+  "mse": 0.0596616193652153
+ },
+ {
+  "set": "Bricks040#1K",
+  "gt": 0.0,
+  "pred_mean": 0.13740286231040955,
+  "metal_area": 0.0927734375,
+  "mse": 0.05141187459230423
+ },
+ {
+  "set": "AC_junk",
+  "gt": 0.0,
+  "pred_mean": 0.11021891236305237,
+  "metal_area": 0.087890625,
+  "mse": 0.049674153327941895
+ },
+ {
+  "set": "AA4_shoe10",
+  "gt": 0.0,
+  "pred_mean": 0.09365639835596085,
+  "metal_area": 0.08251953125,
+  "mse": 0.0533096045255661
+ },
+ {
+  "set": "AA_tub",
+  "gt": 0.0,
+  "pred_mean": 0.07079742848873138,
+  "metal_area": 0.0712890625,
+  "mse": 0.05292952060699463
+ },
+ {
+  "set": "AA4_shoe8",
+  "gt": 0.0,
+  "pred_mean": 0.05552258715033531,
+  "metal_area": 0.0595703125,
+  "mse": 0.02886880561709404
+ },
+ {
+  "set": "Door002#1K",
+  "gt": 0.0,
+  "pred_mean": 0.06042616069316864,
+  "metal_area": 0.041015625,
+  "mse": 0.032386962324380875
+ },
+ {
+  "set": "Bricks054#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0879819393157959,
+  "metal_area": 0.037109375,
+  "mse": 0.029888588935136795
+ },
+ {
+  "set": "AF_fur",
+  "gt": 0.0,
+  "pred_mean": 0.07324779033660889,
+  "metal_area": 0.03369140625,
+  "mse": 0.02709663286805153
+ },
+ {
+  "set": "AA5_book",
+  "gt": 0.0,
+  "pred_mean": 0.04640098288655281,
+  "metal_area": 0.03271484375,
+  "mse": 0.017194679006934166
+ },
+ {
+  "set": "AHT_snow_04",
+  "gt": 0.0,
+  "pred_mean": 0.04081098735332489,
+  "metal_area": 0.03173828125,
+  "mse": 0.01824389398097992
+ },
+ {
+  "set": "AA4_shoe",
+  "gt": 0.0,
+  "pred_mean": 0.03904969245195389,
+  "metal_area": 0.0302734375,
+  "mse": 0.021017780527472496
+ },
+ {
+  "set": "AA5_book2",
+  "gt": 0.0,
+  "pred_mean": 0.04152126610279083,
+  "metal_area": 0.01953125,
+  "mse": 0.01341583114117384
+ },
+ {
+  "set": "PaintedPlaster008#1K",
+  "gt": 0.0,
+  "pred_mean": 0.04953891783952713,
+  "metal_area": 0.01953125,
+  "mse": 0.015972133725881577
+ },
+ {
+  "set": "AA_tub3",
+  "gt": 0.0001627604360692203,
+  "pred_mean": 0.027774091809988022,
+  "metal_area": 0.017578125,
+  "mse": 0.013587970286607742
+ },
+ {
+  "set": "AHM_pot_enamel_01",
+  "gt": 0.0,
+  "pred_mean": 0.020985666662454605,
+  "metal_area": 0.0126953125,
+  "mse": 0.007156659848988056
+ },
+ {
+  "set": "AHT_rock_wall_13",
+  "gt": 0.0,
+  "pred_mean": 0.0347360260784626,
+  "metal_area": 0.01123046875,
+  "mse": 0.008581921458244324
+ },
+ {
+  "set": "Rocks013#1K",
+  "gt": 0.0,
+  "pred_mean": 0.02463192120194435,
+  "metal_area": 0.0107421875,
+  "mse": 0.008356309495866299
+ },
+ {
+  "set": "AHT_wood_inlaid_stone_wall",
+  "gt": 0.0,
+  "pred_mean": 0.01775425113737583,
+  "metal_area": 0.0087890625,
+  "mse": 0.0064982036128640175
+ },
+ {
+  "set": "PavingStones045#1K",
+  "gt": 0.0,
+  "pred_mean": 0.028352316468954086,
+  "metal_area": 0.0078125,
+  "mse": 0.007741101086139679
+ },
+ {
+  "set": "Bricks040#1K2",
+  "gt": 0.0,
+  "pred_mean": 0.024343468248844147,
+  "metal_area": 0.0048828125,
+  "mse": 0.006027797237038612
+ },
+ {
+  "set": "AZ_stone wall 3",
+  "gt": 0.0,
+  "pred_mean": 0.011227142997086048,
+  "metal_area": 0.00244140625,
+  "mse": 0.0028669144958257675
+ },
+ {
+  "set": "AHM_wooden_hammer_01",
+  "gt": 0.0004250919446349144,
+  "pred_mean": 0.0036884299479424953,
+  "metal_area": 0.001953125,
+  "mse": 0.00120879418682307
+ },
+ {
+  "set": "AHT_large_sandstone_blocks",
+  "gt": 0.0,
+  "pred_mean": 0.012223911471664906,
+  "metal_area": 0.001953125,
+  "mse": 0.002746808109804988
+ },
+ {
+  "set": "AHM_wine_barrel_01",
+  "gt": 0.0024356620851904154,
+  "pred_mean": 0.002945448737591505,
+  "metal_area": 0.00048828125,
+  "mse": 0.000351897906512022
+ },
+ {
+  "set": "AA4_shoe2",
+  "gt": 0.0,
+  "pred_mean": 0.011822332628071308,
+  "metal_area": 0.0,
+  "mse": 0.0010761469602584839
+ },
+ {
+  "set": "AA4_shoe3",
+  "gt": 0.0,
+  "pred_mean": 2.260728713607274e-12,
+  "metal_area": 0.0,
+  "mse": 4.520244173724485e-22
+ },
+ {
+  "set": "AA4_shoe4",
+  "gt": 0.0,
+  "pred_mean": 2.3875218750808724e-13,
+  "metal_area": 0.0,
+  "mse": 5.517572427876205e-24
+ },
+ {
+  "set": "AA4_shoe5",
+  "gt": 0.0,
+  "pred_mean": 0.002213046420365572,
+  "metal_area": 0.0,
+  "mse": 0.00012067079660482705
+ },
+ {
+  "set": "AA4_shoe6",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "AA4_shoe7",
+  "gt": 0.0,
+  "pred_mean": 4.575588605920666e-12,
+  "metal_area": 0.0,
+  "mse": 1.3691560747792162e-22
+ },
+ {
+  "set": "AA5_book3",
+  "gt": 0.0,
+  "pred_mean": 6.365224180626683e-06,
+  "metal_area": 0.0,
+  "mse": 6.735850766048657e-10
+ },
+ {
+  "set": "AC_junk3",
+  "gt": 0.0,
+  "pred_mean": 0.01231771893799305,
+  "metal_area": 0.0,
+  "mse": 0.001861683209426701
+ },
+ {
+  "set": "AF_bear",
+  "gt": 0.0,
+  "pred_mean": 0.035712726414203644,
+  "metal_area": 0.0,
+  "mse": 0.005318307317793369
+ },
+ {
+  "set": "AF_fur2",
+  "gt": 0.0,
+  "pred_mean": 0.010724233463406563,
+  "metal_area": 0.0,
+  "mse": 0.0007190016913227737
+ },
+ {
+  "set": "AHM_CheeseBox_01",
+  "gt": 0.006477864924818277,
+  "pred_mean": 1.3868126338259837e-16,
+  "metal_area": 0.0,
+  "mse": 0.00012465909821912646
+ },
+ {
+  "set": "AHM_chinese_stool",
+  "gt": 0.0024758733343333006,
+  "pred_mean": 2.680016848444211e-07,
+  "metal_area": 0.0,
+  "mse": 2.2623877157457173e-05
+ },
+ {
+  "set": "AHM_old_tyre",
+  "gt": 0.0,
+  "pred_mean": 4.720277968489656e-23,
+  "metal_area": 0.0,
+  "mse": 3.040817667584853e-43
+ },
+ {
+  "set": "AHM_quiver_tree_02",
+  "gt": 0.0,
+  "pred_mean": 0.04279457405209541,
+  "metal_area": 0.0,
+  "mse": 0.0036726207472383976
+ },
+ {
+  "set": "AHM_sofa_02",
+  "gt": 0.0,
+  "pred_mean": 1.3965652961618625e-26,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "AHM_wicker_basket_02",
+  "gt": 0.0,
+  "pred_mean": 1.4406683311596336e-13,
+  "metal_area": 0.0,
+  "mse": 1.4029425278383549e-25
+ },
+ {
+  "set": "AHM_wooden_bucket_01",
+  "gt": 0.004697074182331562,
+  "pred_mean": 0.0031043991912156343,
+  "metal_area": 0.0,
+  "mse": 0.00010125750122824684
+ },
+ {
+  "set": "AHT_brick_floor",
+  "gt": 0.0,
+  "pred_mean": 5.59680857215028e-10,
+  "metal_area": 0.0,
+  "mse": 1.8178273342698046e-17
+ },
+ {
+  "set": "AHT_coast_land_rocks_01",
+  "gt": 0.0,
+  "pred_mean": 6.6794780195778e-07,
+  "metal_area": 0.0,
+  "mse": 1.0768942161620831e-11
+ },
+ {
+  "set": "AHT_forrest_sand_01",
+  "gt": 0.0,
+  "pred_mean": 1.2429275386693917e-07,
+  "metal_area": 0.0,
+  "mse": 4.519206189823599e-13
+ },
+ {
+  "set": "AHT_large_pebbles",
+  "gt": 0.0,
+  "pred_mean": 4.8996334293390936e-20,
+  "metal_area": 0.0,
+  "mse": 7.489466652935205e-38
+ },
+ {
+  "set": "AHT_medieval_blocks_02",
+  "gt": 0.0,
+  "pred_mean": 2.7970497740170686e-07,
+  "metal_area": 0.0,
+  "mse": 7.790067961359337e-13
+ },
+ {
+  "set": "AHT_muddy_tracks",
+  "gt": 0.0,
+  "pred_mean": 5.065074681338849e-22,
+  "metal_area": 0.0,
+  "mse": 4.217908377617699e-43
+ },
+ {
+  "set": "AHT_patterned_brick_wall_02",
+  "gt": 0.0,
+  "pred_mean": 0.036462657153606415,
+  "metal_area": 0.0,
+  "mse": 0.0053047072142362595
+ },
+ {
+  "set": "AHT_patterned_cobblestone_02",
+  "gt": 0.0,
+  "pred_mean": 1.5830169104447123e-06,
+  "metal_area": 0.0,
+  "mse": 1.1308452091407517e-10
+ },
+ {
+  "set": "AHT_peeling_painted_wall",
+  "gt": 0.0,
+  "pred_mean": 1.5008886157948043e-17,
+  "metal_area": 0.0,
+  "mse": 1.8558806197170034e-32
+ },
+ {
+  "set": "AHT_plaster_brick_01",
+  "gt": 0.0,
+  "pred_mean": 2.8553376552054033e-08,
+  "metal_area": 0.0,
+  "mse": 3.436979840272178e-14
+ },
+ {
+  "set": "AHT_rabdentse_ruins_wall",
+  "gt": 0.0,
+  "pred_mean": 6.258193963049052e-10,
+  "metal_area": 0.0,
+  "mse": 6.325477854743523e-18
+ },
+ {
+  "set": "AHT_raked_dirt",
+  "gt": 0.0,
+  "pred_mean": 3.009961211167366e-21,
+  "metal_area": 0.0,
+  "mse": 9.550129294066493e-41
+ },
+ {
+  "set": "AHT_rocky_terrain",
+  "gt": 0.0,
+  "pred_mean": 0.00027882150607183576,
+  "metal_area": 0.0,
+  "mse": 1.4348420336318668e-06
+ },
+ {
+  "set": "AHT_roof_07",
+  "gt": 0.0,
+  "pred_mean": 0.032219063490629196,
+  "metal_area": 0.0,
+  "mse": 0.006132820155471563
+ },
+ {
+  "set": "AHT_rough_wood",
+  "gt": 0.0,
+  "pred_mean": 0.006831248290836811,
+  "metal_area": 0.0,
+  "mse": 0.0005869940505363047
+ },
+ {
+  "set": "AHT_sandstone_brick_wall_01",
+  "gt": 0.0,
+  "pred_mean": 0.0007836322765797377,
+  "metal_area": 0.0,
+  "mse": 4.793957941728877e-06
+ },
+ {
+  "set": "AHT_slate_floor",
+  "gt": 0.0,
+  "pred_mean": 3.9526994365608915e-31,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "AHT_snow_05",
+  "gt": 0.0,
+  "pred_mean": 0.01173408143222332,
+  "metal_area": 0.0,
+  "mse": 0.0009657510090619326
+ },
+ {
+  "set": "AHT_volcanic_herringbone_01",
+  "gt": 0.0,
+  "pred_mean": 0.001305604469962418,
+  "metal_area": 0.0,
+  "mse": 1.2408208931447007e-05
+ },
+ {
+  "set": "AHT_wooden_gate",
+  "gt": 0.0,
+  "pred_mean": 3.927580306882332e-14,
+  "metal_area": 0.0,
+  "mse": 6.768016359125566e-25
+ },
+ {
+  "set": "AHT_yellow_plaster_02",
+  "gt": 0.0,
+  "pred_mean": 1.068706446205358e-20,
+  "metal_area": 0.0,
+  "mse": 7.578334198945757e-40
+ },
+ {
+  "set": "AZ_paneling",
+  "gt": 0.0,
+  "pred_mean": 0.029652293771505356,
+  "metal_area": 0.0,
+  "mse": 0.00523225124925375
+ },
+ {
+  "set": "AZ_paving 1",
+  "gt": 0.0,
+  "pred_mean": 0.04498988389968872,
+  "metal_area": 0.0,
+  "mse": 0.00877035316079855
+ },
+ {
+  "set": "AZ_paving 6",
+  "gt": 0.0,
+  "pred_mean": 0.0003623608499765396,
+  "metal_area": 0.0,
+  "mse": 2.888691597036086e-06
+ },
+ {
+  "set": "AZ_planks",
+  "gt": 0.0,
+  "pred_mean": 9.580332971381722e-07,
+  "metal_area": 0.0,
+  "mse": 7.304711696631827e-11
+ },
+ {
+  "set": "AZ_rock 1",
+  "gt": 0.0,
+  "pred_mean": 0.0003987542586401105,
+  "metal_area": 0.0,
+  "mse": 7.601650395372417e-06
+ },
+ {
+  "set": "AZ_stone 3",
+  "gt": 0.0,
+  "pred_mean": 0.0016798591241240501,
+  "metal_area": 0.0,
+  "mse": 6.136883894214407e-05
+ },
+ {
+  "set": "AZ_stone wall 10",
+  "gt": 0.0,
+  "pred_mean": 0.00425977585837245,
+  "metal_area": 0.0,
+  "mse": 0.00025088005349971354
+ },
+ {
+  "set": "AZ_stone wall 11",
+  "gt": 0.0,
+  "pred_mean": 0.0001654907246120274,
+  "metal_area": 0.0,
+  "mse": 1.5928962966427207e-06
+ },
+ {
+  "set": "AZ_stone wall 2",
+  "gt": 0.0,
+  "pred_mean": 1.3687302271137014e-05,
+  "metal_area": 0.0,
+  "mse": 2.7965865179169214e-09
+ },
+ {
+  "set": "AZ_stone wall 4",
+  "gt": 0.0,
+  "pred_mean": 7.973576430231333e-05,
+  "metal_area": 0.0,
+  "mse": 5.665156095346902e-07
+ },
+ {
+  "set": "AZ_stone wall 8",
+  "gt": 0.0,
+  "pred_mean": 1.2885206160717644e-05,
+  "metal_area": 0.0,
+  "mse": 2.5488491317560147e-09
+ },
+ {
+  "set": "AZ_stone wall 9",
+  "gt": 0.0,
+  "pred_mean": 0.001720768166705966,
+  "metal_area": 0.0,
+  "mse": 5.196341953705996e-05
+ },
+ {
+  "set": "AZ_thatch 1",
+  "gt": 0.0,
+  "pred_mean": 1.998938330416422e-07,
+  "metal_area": 0.0,
+  "mse": 5.688581983936958e-12
+ },
+ {
+  "set": "AZ_tile roof 1",
+  "gt": 0.0,
+  "pred_mean": 1.3875819604436401e-05,
+  "metal_area": 0.0,
+  "mse": 3.4593337083776987e-09
+ },
+ {
+  "set": "AZ_tile roof 2",
+  "gt": 0.0,
+  "pred_mean": 2.987830612255493e-06,
+  "metal_area": 0.0,
+  "mse": 4.787797935890126e-10
+ },
+ {
+  "set": "AZ_wood floor 1",
+  "gt": 0.0,
+  "pred_mean": 0.0004408863023854792,
+  "metal_area": 0.0,
+  "mse": 2.0905949895677622e-06
+ },
+ {
+  "set": "AZ_wood floor 2",
+  "gt": 0.0,
+  "pred_mean": 0.0017252634279429913,
+  "metal_area": 0.0,
+  "mse": 4.709359200205654e-05
+ },
+ {
+  "set": "Asphalt016#1K",
+  "gt": 0.0,
+  "pred_mean": 6.699174635166338e-12,
+  "metal_area": 0.0,
+  "mse": 5.771089691972589e-21
+ },
+ {
+  "set": "Asphalt029B#1K",
+  "gt": 0.0,
+  "pred_mean": 2.345122793873111e-13,
+  "metal_area": 0.0,
+  "mse": 1.2376774007897173e-24
+ },
+ {
+  "set": "Bamboo001B#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1682863517814935e-39,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Bamboo002B#1K",
+  "gt": 0.0,
+  "pred_mean": 4.2014970476920916e-30,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Bark001#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0004967731656506658,
+  "metal_area": 0.0,
+  "mse": 4.3194331738050096e-06
+ },
+ {
+  "set": "Bark004#1K",
+  "gt": 0.0,
+  "pred_mean": 0.00011737947352230549,
+  "metal_area": 0.0,
+  "mse": 6.600853339477908e-07
+ },
+ {
+  "set": "Bark005#1K",
+  "gt": 0.0,
+  "pred_mean": 7.334920770264187e-15,
+  "metal_area": 0.0,
+  "mse": 5.777402721242886e-28
+ },
+ {
+  "set": "Bark006#1K",
+  "gt": 0.0,
+  "pred_mean": 1.0076787475554738e-06,
+  "metal_area": 0.0,
+  "mse": 2.5549498280930116e-11
+ },
+ {
+  "set": "Bark007#1K",
+  "gt": 0.0,
+  "pred_mean": 2.029744058888745e-18,
+  "metal_area": 0.0,
+  "mse": 3.118032193676719e-33
+ },
+ {
+  "set": "Bark009#1K",
+  "gt": 0.0,
+  "pred_mean": 7.564696569153609e-18,
+  "metal_area": 0.0,
+  "mse": 1.1503373941822482e-33
+ },
+ {
+  "set": "Bark013#1K",
+  "gt": 0.0,
+  "pred_mean": 3.7371380403614965e-22,
+  "metal_area": 0.0,
+  "mse": 7.321784476097169e-42
+ },
+ {
+  "set": "Bark014#1K",
+  "gt": 0.0,
+  "pred_mean": 1.4237175882669817e-09,
+  "metal_area": 0.0,
+  "mse": 1.1970539271477465e-17
+ },
+ {
+  "set": "Bark015#1K",
+  "gt": 0.0,
+  "pred_mean": 7.615200743197524e-17,
+  "metal_area": 0.0,
+  "mse": 1.4934564038637799e-31
+ },
+ {
+  "set": "Bricks024#1K",
+  "gt": 0.0,
+  "pred_mean": 1.0754073446908683e-14,
+  "metal_area": 0.0,
+  "mse": 6.885516328141621e-26
+ },
+ {
+  "set": "Bricks034#1K",
+  "gt": 0.0,
+  "pred_mean": 0.1699974536895752,
+  "metal_area": 0.0,
+  "mse": 0.04873578995466232
+ },
+ {
+  "set": "Bricks049#1K",
+  "gt": 0.0,
+  "pred_mean": 0.004344407469034195,
+  "metal_area": 0.0,
+  "mse": 0.00011650232772808522
+ },
+ {
+  "set": "Bricks073C#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0187508724629879,
+  "metal_area": 0.0,
+  "mse": 0.0029218692798167467
+ },
+ {
+  "set": "Bricks075B#1K",
+  "gt": 0.0,
+  "pred_mean": 1.427923751462501e-10,
+  "metal_area": 0.0,
+  "mse": 8.91915663893851e-19
+ },
+ {
+  "set": "Bricks076C#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0131530174985528,
+  "metal_area": 0.0,
+  "mse": 0.0013567307032644749
+ },
+ {
+  "set": "Bricks078#1K",
+  "gt": 0.0,
+  "pred_mean": 1.040662611045102e-17,
+  "metal_area": 0.0,
+  "mse": 3.1062549892442276e-32
+ },
+ {
+  "set": "Bricks095#1K",
+  "gt": 0.0,
+  "pred_mean": 4.5161882378614605e-28,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Bricks102#1K",
+  "gt": 0.0,
+  "pred_mean": 3.295884016552009e-05,
+  "metal_area": 0.0,
+  "mse": 1.858564324663803e-08
+ },
+ {
+  "set": "Carpet004#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0016747369663789868,
+  "metal_area": 0.0,
+  "mse": 7.006508531048894e-05
+ },
+ {
+  "set": "Carpet016#1K",
+  "gt": 0.0,
+  "pred_mean": 1.110455335488466e-28,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Chipboard007#1K",
+  "gt": 0.0,
+  "pred_mean": 1.7790253590796624e-31,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Clay003#1K",
+  "gt": 0.0,
+  "pred_mean": 3.565092681637135e-30,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Concrete004#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2276019845103292e-07,
+  "metal_area": 0.0,
+  "mse": 1.0666785515848001e-13
+ },
+ {
+  "set": "Concrete020#1K",
+  "gt": 0.0,
+  "pred_mean": 0.014794686809182167,
+  "metal_area": 0.0,
+  "mse": 0.0004205933946650475
+ },
+ {
+  "set": "Concrete041C#1K",
+  "gt": 3.255208503105678e-05,
+  "pred_mean": 0.00021903500601183623,
+  "metal_area": 0.0,
+  "mse": 5.187778242543573e-07
+ },
+ {
+  "set": "Concrete047B#1K",
+  "gt": 0.0,
+  "pred_mean": 5.27648501876931e-15,
+  "metal_area": 0.0,
+  "mse": 3.942633781878303e-28
+ },
+ {
+  "set": "CorrugatedSteel008A#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "CorrugatedSteel008C#1K",
+  "gt": 0.007140395697206259,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.001871268032118678
+ },
+ {
+  "set": "Fabric003#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1688107528028567e-26,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric005#1K",
+  "gt": 0.0,
+  "pred_mean": 4.145799054567029e-16,
+  "metal_area": 0.0,
+  "mse": 2.6900005201053382e-30
+ },
+ {
+  "set": "Fabric006#1K",
+  "gt": 0.0,
+  "pred_mean": 3.5760738988088736e-13,
+  "metal_area": 0.0,
+  "mse": 2.753101632951273e-25
+ },
+ {
+  "set": "Fabric020#1K",
+  "gt": 0.0,
+  "pred_mean": 4.3868026776273766e-38,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric021#1K",
+  "gt": 0.0,
+  "pred_mean": 3.7547792351583473e-41,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric022#1K",
+  "gt": 0.0,
+  "pred_mean": 5.319760810352505e-32,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric024#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric025#1K",
+  "gt": 0.0,
+  "pred_mean": 1.9730140935914835e-24,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric028#1K",
+  "gt": 0.0,
+  "pred_mean": 8.215262671529278e-12,
+  "metal_area": 0.0,
+  "mse": 1.178089545913618e-22
+ },
+ {
+  "set": "Fabric034#1K",
+  "gt": 0.0,
+  "pred_mean": 5.485181753250856e-10,
+  "metal_area": 0.0,
+  "mse": 1.811592377684625e-17
+ },
+ {
+  "set": "Fabric038#1K",
+  "gt": 0.0,
+  "pred_mean": 4.203895392974451e-45,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric056#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric058#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0017483907286077738,
+  "metal_area": 0.0,
+  "mse": 0.0002050737093668431
+ },
+ {
+  "set": "Fabric069#1K",
+  "gt": 0.0,
+  "pred_mean": 2.471864879779179e-29,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric072#1K",
+  "gt": 0.0,
+  "pred_mean": 6.342974947948864e-24,
+  "metal_area": 0.0,
+  "mse": 1.401298464324817e-45
+ },
+ {
+  "set": "Fabric075#1K",
+  "gt": 0.0,
+  "pred_mean": 3.574271337531214e-20,
+  "metal_area": 0.0,
+  "mse": 4.196961992380726e-37
+ },
+ {
+  "set": "Fabric077#1K",
+  "gt": 0.0,
+  "pred_mean": 3.2617216507601536e-15,
+  "metal_area": 0.0,
+  "mse": 1.3612528217414884e-28
+ },
+ {
+  "set": "Fabric079#1K",
+  "gt": 0.0,
+  "pred_mean": 0.001020126510411501,
+  "metal_area": 0.0,
+  "mse": 3.20982035191264e-05
+ },
+ {
+  "set": "Fabric080#1K",
+  "gt": 0.0,
+  "pred_mean": 0.006898451130837202,
+  "metal_area": 0.0,
+  "mse": 0.0006396377575583756
+ },
+ {
+  "set": "Fabric081A#1K",
+  "gt": 0.0,
+  "pred_mean": 2.858648867222627e-43,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Fabric081B#1K",
+  "gt": 0.0,
+  "pred_mean": 2.207758882377675e-07,
+  "metal_area": 0.0,
+  "mse": 4.4369176843868374e-13
+ },
+ {
+  "set": "GlazedTerracotta001#1K",
+  "gt": 0.0,
+  "pred_mean": 1.6528870018463783e-20,
+  "metal_area": 0.0,
+  "mse": 1.818766296324145e-39
+ },
+ {
+  "set": "Grass005#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Grass007#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Gravel022#1K",
+  "gt": 0.0,
+  "pred_mean": 0.019098889082670212,
+  "metal_area": 0.0,
+  "mse": 0.00360963586717844
+ },
+ {
+  "set": "Gravel024#1K",
+  "gt": 0.0,
+  "pred_mean": 1.0339757636756985e-06,
+  "metal_area": 0.0,
+  "mse": 2.0142767662156835e-11
+ },
+ {
+  "set": "Gravel026#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0015363791026175022,
+  "metal_area": 0.0,
+  "mse": 7.163028931245208e-05
+ },
+ {
+  "set": "Gravel027#1K",
+  "gt": 0.0,
+  "pred_mean": 5.366157898969444e-36,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Gravel029#1K",
+  "gt": 0.0,
+  "pred_mean": 0.01356920413672924,
+  "metal_area": 0.0,
+  "mse": 0.0029269112274050713
+ },
+ {
+  "set": "Ground003#1K",
+  "gt": 0.0,
+  "pred_mean": 7.818510594838267e-27,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Ground008#1K",
+  "gt": 0.0,
+  "pred_mean": 8.470420311823545e-07,
+  "metal_area": 0.0,
+  "mse": 7.198091081517255e-12
+ },
+ {
+  "set": "Ground011#1K",
+  "gt": 0.0,
+  "pred_mean": 0.003969096578657627,
+  "metal_area": 0.0,
+  "mse": 0.00013377379218582064
+ },
+ {
+  "set": "Ground013#1K",
+  "gt": 0.0,
+  "pred_mean": 4.788444489013666e-13,
+  "metal_area": 0.0,
+  "mse": 6.662903798948487e-24
+ },
+ {
+  "set": "Ground020#1K",
+  "gt": 0.0,
+  "pred_mean": 2.126470917573897e-06,
+  "metal_area": 0.0,
+  "mse": 2.368675811048604e-10
+ },
+ {
+  "set": "Ground028#1K",
+  "gt": 0.0,
+  "pred_mean": 5.941468828041252e-08,
+  "metal_area": 0.0,
+  "mse": 1.173232518081324e-13
+ },
+ {
+  "set": "Ground030#1K",
+  "gt": 0.0,
+  "pred_mean": 7.607497666756516e-15,
+  "metal_area": 0.0,
+  "mse": 2.678429600407008e-26
+ },
+ {
+  "set": "Ground033#1K",
+  "gt": 0.0,
+  "pred_mean": 7.1894850801023485e-34,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Ground036#1K",
+  "gt": 0.0,
+  "pred_mean": 3.4439533465047134e-06,
+  "metal_area": 0.0,
+  "mse": 2.87724066794226e-09
+ },
+ {
+  "set": "Ground037#1K",
+  "gt": 0.0,
+  "pred_mean": 9.567959778405026e-31,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Ground038#1K",
+  "gt": 0.0,
+  "pred_mean": 4.918058493785793e-06,
+  "metal_area": 0.0,
+  "mse": 1.3099522577775247e-09
+ },
+ {
+  "set": "Ground039#1K",
+  "gt": 0.0,
+  "pred_mean": 1.5622820745408994e-11,
+  "metal_area": 0.0,
+  "mse": 2.875691137718613e-20
+ },
+ {
+  "set": "Ground047#1K",
+  "gt": 0.0,
+  "pred_mean": 9.05572079545891e-08,
+  "metal_area": 0.0,
+  "mse": 9.920552877448752e-13
+ },
+ {
+  "set": "Ground048#1K",
+  "gt": 0.0,
+  "pred_mean": 1.8499459741860846e-08,
+  "metal_area": 0.0,
+  "mse": 1.670233097878296e-14
+ },
+ {
+  "set": "Ground049C#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2166685031417962e-13,
+  "metal_area": 0.0,
+  "mse": 1.1734215985715549e-25
+ },
+ {
+  "set": "Ground050#1K",
+  "gt": 0.0,
+  "pred_mean": 6.309927066022679e-19,
+  "metal_area": 0.0,
+  "mse": 2.730815721979219e-35
+ },
+ {
+  "set": "Ground051#1K",
+  "gt": 0.0,
+  "pred_mean": 4.821268522379625e-17,
+  "metal_area": 0.0,
+  "mse": 6.87032778440494e-32
+ },
+ {
+  "set": "Ground068#1K",
+  "gt": 0.0,
+  "pred_mean": 1.4961366699708402e-18,
+  "metal_area": 0.0,
+  "mse": 7.20479084306952e-35
+ },
+ {
+  "set": "Ground070#1K",
+  "gt": 0.0,
+  "pred_mean": 1.501236064739301e-16,
+  "metal_area": 0.0,
+  "mse": 4.199237277352071e-31
+ },
+ {
+  "set": "Ground071#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1754393734869357e-15,
+  "metal_area": 0.0,
+  "mse": 5.388783280757082e-28
+ },
+ {
+  "set": "Ground072#1K",
+  "gt": 0.0,
+  "pred_mean": 5.178369804357055e-14,
+  "metal_area": 0.0,
+  "mse": 9.643247711789926e-25
+ },
+ {
+  "set": "Ground074#1K",
+  "gt": 0.0,
+  "pred_mean": 2.1023259749336192e-21,
+  "metal_area": 0.0,
+  "mse": 2.5634933716818906e-40
+ },
+ {
+  "set": "Ground085#1K",
+  "gt": 0.0,
+  "pred_mean": 1.0629530589056913e-09,
+  "metal_area": 0.0,
+  "mse": 2.517577133864343e-17
+ },
+ {
+  "set": "Ground096C#1K",
+  "gt": 0.0,
+  "pred_mean": 2.176917736592888e-31,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Ground102#1K",
+  "gt": 0.0,
+  "pred_mean": 3.360737177289216e-24,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Ice003#1K",
+  "gt": 0.0,
+  "pred_mean": 8.46612747409381e-05,
+  "metal_area": 0.0,
+  "mse": 7.031908921817376e-08
+ },
+ {
+  "set": "Ivory001B#1K",
+  "gt": 0.0,
+  "pred_mean": 9.595344823459046e-37,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Lava003#1K",
+  "gt": 0.0,
+  "pred_mean": 1.8654236555448733e-06,
+  "metal_area": 0.0,
+  "mse": 2.669483731287947e-11
+ },
+ {
+  "set": "Leather002#1K",
+  "gt": 0.0,
+  "pred_mean": 4.118079426603691e-36,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Leather003#1K",
+  "gt": 0.0,
+  "pred_mean": 2.3208727570186206e-18,
+  "metal_area": 0.0,
+  "mse": 1.5863781270560854e-35
+ },
+ {
+  "set": "Leather004#1K",
+  "gt": 0.0,
+  "pred_mean": 1.7834511878454237e-27,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Leather008#1K",
+  "gt": 0.0,
+  "pred_mean": 4.4899536533193896e-08,
+  "metal_area": 0.0,
+  "mse": 8.687238516708832e-15
+ },
+ {
+  "set": "Leather018#1K",
+  "gt": 0.0,
+  "pred_mean": 7.240935182317218e-28,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Leather022#1K",
+  "gt": 0.0,
+  "pred_mean": 2.6270822026099905e-33,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Leather033C#1K",
+  "gt": 0.0,
+  "pred_mean": 0.00012622217764146626,
+  "metal_area": 0.0,
+  "mse": 9.922622723479435e-08
+ },
+ {
+  "set": "Leather034B#1K",
+  "gt": 0.0,
+  "pred_mean": 1.3898989042484232e-15,
+  "metal_area": 0.0,
+  "mse": 6.733134141306628e-29
+ },
+ {
+  "set": "Leather034C#1K",
+  "gt": 0.0,
+  "pred_mean": 3.5699639302269425e-29,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "MetalPlates011#1K",
+  "gt": 0.0020833334419876337,
+  "pred_mean": 9.308821075082463e-13,
+  "metal_area": 0.0,
+  "mse": 0.0004900158382952213
+ },
+ {
+  "set": "Moss001#1K",
+  "gt": 0.0,
+  "pred_mean": 2.2549674127958497e-08,
+  "metal_area": 0.0,
+  "mse": 4.173306258946699e-14
+ },
+ {
+  "set": "Paint002#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Paint002G#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Paint006#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "PaintedPlaster001#1K",
+  "gt": 0.0,
+  "pred_mean": 3.492197579290507e-14,
+  "metal_area": 0.0,
+  "mse": 4.154017111819441e-27
+ },
+ {
+  "set": "PaintedPlaster010#1K",
+  "gt": 0.0,
+  "pred_mean": 3.450037638685899e-06,
+  "metal_area": 0.0,
+  "mse": 1.0358514740405056e-10
+ },
+ {
+  "set": "PaintedPlaster014#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0007737705600447953,
+  "metal_area": 0.0,
+  "mse": 4.211661689623725e-06
+ },
+ {
+  "set": "PaintedPlaster016#1K",
+  "gt": 0.0,
+  "pred_mean": 0.06632937490940094,
+  "metal_area": 0.0,
+  "mse": 0.010616762563586235
+ },
+ {
+  "set": "PaintedWood006B#1K",
+  "gt": 0.0,
+  "pred_mean": 8.682910709524024e-28,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "PaintedWood009B#1K",
+  "gt": 0.0,
+  "pred_mean": 1.3709905433145764e-10,
+  "metal_area": 0.0,
+  "mse": 3.642581851220404e-19
+ },
+ {
+  "set": "Paper001#1K",
+  "gt": 0.0,
+  "pred_mean": 1.7307194108573758e-24,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "PavingStones004#1K",
+  "gt": 0.0,
+  "pred_mean": 2.0957820368039393e-08,
+  "metal_area": 0.0,
+  "mse": 9.318722754710594e-15
+ },
+ {
+  "set": "PavingStones005#1K",
+  "gt": 0.0,
+  "pred_mean": 2.3436896299244836e-06,
+  "metal_area": 0.0,
+  "mse": 2.1109634873450744e-10
+ },
+ {
+  "set": "PavingStones018#1K",
+  "gt": 0.0,
+  "pred_mean": 6.2346794393874916e-09,
+  "metal_area": 0.0,
+  "mse": 5.65558075530184e-16
+ },
+ {
+  "set": "PavingStones050#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0009257589699700475,
+  "metal_area": 0.0,
+  "mse": 2.4879973352653906e-05
+ },
+ {
+  "set": "PavingStones051#1K",
+  "gt": 0.0,
+  "pred_mean": 6.584121729247272e-05,
+  "metal_area": 0.0,
+  "mse": 1.0177637932429207e-07
+ },
+ {
+  "set": "PavingStones053#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2429929481527768e-11,
+  "metal_area": 0.0,
+  "mse": 5.121572773153033e-21
+ },
+ {
+  "set": "PavingStones054#1K",
+  "gt": 0.0,
+  "pred_mean": 1.3863428905292602e-14,
+  "metal_area": 0.0,
+  "mse": 3.8510086277390525e-27
+ },
+ {
+  "set": "PavingStones055#1K",
+  "gt": 0.0,
+  "pred_mean": 9.429551584005935e-10,
+  "metal_area": 0.0,
+  "mse": 6.783540285883032e-18
+ },
+ {
+  "set": "PavingStones057#1K",
+  "gt": 0.0,
+  "pred_mean": 4.7256828111130744e-05,
+  "metal_area": 0.0,
+  "mse": 7.001110802207222e-09
+ },
+ {
+  "set": "PavingStones084#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1127891956421582e-14,
+  "metal_area": 0.0,
+  "mse": 1.760499880698161e-27
+ },
+ {
+  "set": "PavingStones085#1K",
+  "gt": 0.0,
+  "pred_mean": 0.008608203381299973,
+  "metal_area": 0.0,
+  "mse": 0.000924734806176275
+ },
+ {
+  "set": "PavingStones086#1K",
+  "gt": 0.0,
+  "pred_mean": 5.6817236327333376e-05,
+  "metal_area": 0.0,
+  "mse": 5.916895418067725e-08
+ },
+ {
+  "set": "PavingStones089#1K",
+  "gt": 0.0,
+  "pred_mean": 6.849417363457061e-19,
+  "metal_area": 0.0,
+  "mse": 2.8466062203240965e-35
+ },
+ {
+  "set": "PavingStones094#1K",
+  "gt": 0.0,
+  "pred_mean": 1.4967839661039761e-06,
+  "metal_area": 0.0,
+  "mse": 1.9307005647006825e-11
+ },
+ {
+  "set": "PavingStones107#1K",
+  "gt": 0.0,
+  "pred_mean": 1.0359488442190923e-05,
+  "metal_area": 0.0,
+  "mse": 1.4087838451359858e-08
+ },
+ {
+  "set": "PavingStones113#1K",
+  "gt": 0.0,
+  "pred_mean": 5.230971803560175e-19,
+  "metal_area": 0.0,
+  "mse": 1.236738402886072e-36
+ },
+ {
+  "set": "PavingStones114#1K",
+  "gt": 0.0,
+  "pred_mean": 2.0824328927915303e-09,
+  "metal_area": 0.0,
+  "mse": 1.839408542625762e-16
+ },
+ {
+  "set": "PavingStones116#1K",
+  "gt": 0.0,
+  "pred_mean": 1.131065801018849e-07,
+  "metal_area": 0.0,
+  "mse": 5.573049617277337e-13
+ },
+ {
+  "set": "PavingStones121#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1171697451572982e-06,
+  "metal_area": 0.0,
+  "mse": 2.7104074193373684e-11
+ },
+ {
+  "set": "PavingStones122#1K",
+  "gt": 0.0,
+  "pred_mean": 4.4928793840881553e-07,
+  "metal_area": 0.0,
+  "mse": 1.5010102535906178e-12
+ },
+ {
+  "set": "PavingStones125B#1K",
+  "gt": 0.0,
+  "pred_mean": 3.8028671779592846e-16,
+  "metal_area": 0.0,
+  "mse": 3.7833257469350904e-30
+ },
+ {
+  "set": "PavingStones129#1K",
+  "gt": 0.0,
+  "pred_mean": 0.01989779993891716,
+  "metal_area": 0.0,
+  "mse": 0.0022375546395778656
+ },
+ {
+  "set": "PavingStones138#1K",
+  "gt": 0.0,
+  "pred_mean": 2.9952311464409576e-11,
+  "metal_area": 0.0,
+  "mse": 3.092640902228239e-20
+ },
+ {
+  "set": "PavingStones142#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0063496725633740425,
+  "metal_area": 0.0,
+  "mse": 0.0010876604355871677
+ },
+ {
+  "set": "PavingStones148#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0006264082621783018,
+  "metal_area": 0.0,
+  "mse": 2.1404371182143223e-06
+ },
+ {
+  "set": "PavingStones148#1K2",
+  "gt": 0.0,
+  "pred_mean": 0.0960586816072464,
+  "metal_area": 0.0,
+  "mse": 0.030350390821695328
+ },
+ {
+  "set": "PavingStones149#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1109605111414567e-05,
+  "metal_area": 0.0,
+  "mse": 1.0021108387547883e-09
+ },
+ {
+  "set": "PavingStones150#1K",
+  "gt": 0.0,
+  "pred_mean": 3.490409003492623e-11,
+  "metal_area": 0.0,
+  "mse": 2.634132749985535e-20
+ },
+ {
+  "set": "Planks002#1K",
+  "gt": 0.0,
+  "pred_mean": 2.283840616623678e-10,
+  "metal_area": 0.0,
+  "mse": 3.988366301529568e-18
+ },
+ {
+  "set": "Planks013#1K",
+  "gt": 0.0,
+  "pred_mean": 9.693592595283462e-09,
+  "metal_area": 0.0,
+  "mse": 1.842719329718783e-15
+ },
+ {
+  "set": "Planks023A#1K",
+  "gt": 0.00023935356875881553,
+  "pred_mean": 1.183088081000642e-15,
+  "metal_area": 0.0,
+  "mse": 5.0483889936003834e-05
+ },
+ {
+  "set": "Planks024C#1K",
+  "gt": 0.002048866357654333,
+  "pred_mean": 4.969592327988313e-31,
+  "metal_area": 0.0,
+  "mse": 0.001197075704112649
+ },
+ {
+  "set": "Planks025B#1K",
+  "gt": 6.701899837935343e-05,
+  "pred_mean": 2.2965706792359464e-23,
+  "metal_area": 0.0,
+  "mse": 8.688065463502426e-06
+ },
+ {
+  "set": "Planks027A#1K",
+  "gt": 0.0004442402278073132,
+  "pred_mean": 2.1911925052187087e-10,
+  "metal_area": 0.0,
+  "mse": 0.00016330859216395766
+ },
+ {
+  "set": "Planks027B#1K",
+  "gt": 0.001198682701215148,
+  "pred_mean": 1.4896056654833956e-06,
+  "metal_area": 0.0,
+  "mse": 0.0007001056801527739
+ },
+ {
+  "set": "Planks031C#1K",
+  "gt": 0.0,
+  "pred_mean": 2.3025936761672874e-14,
+  "metal_area": 0.0,
+  "mse": 9.874525551389194e-27
+ },
+ {
+  "set": "Planks037A#1K",
+  "gt": 0.0020067403092980385,
+  "pred_mean": 2.0169949044301916e-11,
+  "metal_area": 0.0,
+  "mse": 0.001040975796058774
+ },
+ {
+  "set": "Plaster003#1K",
+  "gt": 0.0,
+  "pred_mean": 3.1533356835711008e-21,
+  "metal_area": 0.0,
+  "mse": 8.416857187013084e-39
+ },
+ {
+  "set": "Plastic005#1K",
+  "gt": 0.0,
+  "pred_mean": 3.0767612070570997e-15,
+  "metal_area": 0.0,
+  "mse": 5.945115108212557e-28
+ },
+ {
+  "set": "Road012A#1K",
+  "gt": 0.0,
+  "pred_mean": 9.711375731578229e-31,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Road014C#1K",
+  "gt": 0.0,
+  "pred_mean": 1.3468577371182623e-19,
+  "metal_area": 0.0,
+  "mse": 1.029721464263582e-36
+ },
+ {
+  "set": "Rock002#1K",
+  "gt": 0.0,
+  "pred_mean": 5.823006081749513e-17,
+  "metal_area": 0.0,
+  "mse": 5.422020590413588e-32
+ },
+ {
+  "set": "Rock010#1K",
+  "gt": 0.0,
+  "pred_mean": 6.998538901181739e-12,
+  "metal_area": 0.0,
+  "mse": 1.801749017898771e-21
+ },
+ {
+  "set": "Rock016#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1416156648486053e-12,
+  "metal_area": 0.0,
+  "mse": 2.5638157702247464e-23
+ },
+ {
+  "set": "Rock031#1K",
+  "gt": 0.0,
+  "pred_mean": 9.138661355434508e-11,
+  "metal_area": 0.0,
+  "mse": 5.44416157982135e-19
+ },
+ {
+  "set": "Rock033#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1453316593745821e-12,
+  "metal_area": 0.0,
+  "mse": 4.225763786200674e-23
+ },
+ {
+  "set": "Rock035#1K",
+  "gt": 0.0,
+  "pred_mean": 3.955576143070422e-34,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Rock036#1K",
+  "gt": 0.0,
+  "pred_mean": 5.814332126874433e-09,
+  "metal_area": 0.0,
+  "mse": 3.7792034596931636e-16
+ },
+ {
+  "set": "Rock037#1K",
+  "gt": 0.0,
+  "pred_mean": 2.2494141525299365e-15,
+  "metal_area": 0.0,
+  "mse": 3.8420212756535695e-28
+ },
+ {
+  "set": "Rock039#1K",
+  "gt": 0.0,
+  "pred_mean": 1.6032817434785684e-11,
+  "metal_area": 0.0,
+  "mse": 5.7381292910604785e-22
+ },
+ {
+  "set": "Rock052#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2071482887512484e-20,
+  "metal_area": 0.0,
+  "mse": 8.361200414607031e-39
+ },
+ {
+  "set": "Rock057#1K",
+  "gt": 0.0,
+  "pred_mean": 6.3096060811709176e-21,
+  "metal_area": 0.0,
+  "mse": 1.1513222325723773e-39
+ },
+ {
+  "set": "Rock058#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2127996632145532e-13,
+  "metal_area": 0.0,
+  "mse": 4.450368164527588e-25
+ },
+ {
+  "set": "Rock059#1K",
+  "gt": 0.0,
+  "pred_mean": 2.013280321265584e-19,
+  "metal_area": 0.0,
+  "mse": 1.6199200824186034e-37
+ },
+ {
+  "set": "Rock063#1K",
+  "gt": 0.0,
+  "pred_mean": 4.614080148257675e-19,
+  "metal_area": 0.0,
+  "mse": 4.060361893465614e-36
+ },
+ {
+  "set": "Rocks005#1K",
+  "gt": 0.0,
+  "pred_mean": 0.06150105968117714,
+  "metal_area": 0.0,
+  "mse": 0.018250780180096626
+ },
+ {
+  "set": "Rocks007#1K",
+  "gt": 0.0,
+  "pred_mean": 0.00014896620996296406,
+  "metal_area": 0.0,
+  "mse": 7.422713679261506e-07
+ },
+ {
+  "set": "Rocks008#1K",
+  "gt": 0.0,
+  "pred_mean": 8.776275353739038e-05,
+  "metal_area": 0.0,
+  "mse": 1.9991136923636077e-07
+ },
+ {
+  "set": "Rocks017#1K",
+  "gt": 0.0,
+  "pred_mean": 4.8275047447532415e-05,
+  "metal_area": 0.0,
+  "mse": 5.027818872349599e-08
+ },
+ {
+  "set": "Rocks023#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0003982161288149655,
+  "metal_area": 0.0,
+  "mse": 5.49222113477299e-06
+ },
+ {
+  "set": "Rocks025#1K",
+  "gt": 0.0,
+  "pred_mean": 2.3683915939543e-10,
+  "metal_area": 0.0,
+  "mse": 5.153983725805604e-18
+ },
+ {
+  "set": "RoofingTiles001#1K",
+  "gt": 0.0,
+  "pred_mean": 1.7322905705441372e-06,
+  "metal_area": 0.0,
+  "mse": 1.4892370323038584e-11
+ },
+ {
+  "set": "RoofingTiles009#1K",
+  "gt": 0.0,
+  "pred_mean": 4.488891080062206e-21,
+  "metal_area": 0.0,
+  "mse": 1.753252790520031e-39
+ },
+ {
+  "set": "RoofingTiles011C#1K",
+  "gt": 0.0,
+  "pred_mean": 1.382897244184278e-05,
+  "metal_area": 0.0,
+  "mse": 1.574559593819913e-09
+ },
+ {
+  "set": "RoofingTiles013C#1K",
+  "gt": 0.0,
+  "pred_mean": 1.4896017752619173e-10,
+  "metal_area": 0.0,
+  "mse": 1.2909413616854433e-19
+ },
+ {
+  "set": "Rubber001#1K",
+  "gt": 0.0,
+  "pred_mean": 2.424199144028115e-24,
+  "metal_area": 0.0,
+  "mse": 5.605193857299268e-45
+ },
+ {
+  "set": "ScatteredLeaves008#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Snow005#1K",
+  "gt": 0.0,
+  "pred_mean": 3.3244874951890435e-13,
+  "metal_area": 0.0,
+  "mse": 1.4813370594088902e-25
+ },
+ {
+  "set": "Snow007A#1K",
+  "gt": 0.0,
+  "pred_mean": 2.9651621598607986e-14,
+  "metal_area": 0.0,
+  "mse": 9.741694548310795e-28
+ },
+ {
+  "set": "Snow009A#1K",
+  "gt": 0.0,
+  "pred_mean": 1.6399094877731814e-14,
+  "metal_area": 0.0,
+  "mse": 2.97712706364058e-28
+ },
+ {
+  "set": "Snow014#1K",
+  "gt": 0.0,
+  "pred_mean": 4.1609408071963117e-05,
+  "metal_area": 0.0,
+  "mse": 5.4146674699495634e-08
+ },
+ {
+  "set": "Snow015#1K",
+  "gt": 0.0,
+  "pred_mean": 3.6586438909580465e-06,
+  "metal_area": 0.0,
+  "mse": 5.3187898529927224e-11
+ },
+ {
+  "set": "Styrofoam002#1K",
+  "gt": 0.0,
+  "pred_mean": 2.87436344821198e-20,
+  "metal_area": 0.0,
+  "mse": 8.726081719135641e-40
+ },
+ {
+  "set": "Tatami002#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Terrazzo004#1K",
+  "gt": 0.0,
+  "pred_mean": 3.178065753672854e-06,
+  "metal_area": 0.0,
+  "mse": 2.9504459986284814e-10
+ },
+ {
+  "set": "Terrazzo019L#1K",
+  "gt": 0.0,
+  "pred_mean": 9.340568144701866e-18,
+  "metal_area": 0.0,
+  "mse": 2.8736546323224428e-33
+ },
+ {
+  "set": "ThatchedRoof002B#1K",
+  "gt": 0.0,
+  "pred_mean": 2.844771401951107e-13,
+  "metal_area": 0.0,
+  "mse": 3.021763646315747e-24
+ },
+ {
+  "set": "Tiles001#1K",
+  "gt": 0.0,
+  "pred_mean": 3.2494601627519604e-13,
+  "metal_area": 0.0,
+  "mse": 4.500492485052944e-24
+ },
+ {
+  "set": "Tiles010#1K",
+  "gt": 0.0,
+  "pred_mean": 8.787164518155727e-14,
+  "metal_area": 0.0,
+  "mse": 1.0261761500099447e-25
+ },
+ {
+  "set": "Tiles019#1K",
+  "gt": 0.0,
+  "pred_mean": 2.4218968519562623e-06,
+  "metal_area": 0.0,
+  "mse": 1.4941863024642288e-10
+ },
+ {
+  "set": "Tiles023#1K",
+  "gt": 0.0,
+  "pred_mean": 8.29259327872478e-09,
+  "metal_area": 0.0,
+  "mse": 1.8649060872226886e-15
+ },
+ {
+  "set": "Tiles083#1K",
+  "gt": 0.0,
+  "pred_mean": 6.327038892806058e-10,
+  "metal_area": 0.0,
+  "mse": 1.2387099156153044e-17
+ },
+ {
+  "set": "Tiles085#1K",
+  "gt": 0.0,
+  "pred_mean": 2.024793770663527e-19,
+  "metal_area": 0.0,
+  "mse": 7.274539328429663e-36
+ },
+ {
+  "set": "Tiles093#1K",
+  "gt": 0.0,
+  "pred_mean": 2.5123179647661707e-20,
+  "metal_area": 0.0,
+  "mse": 5.583815647927529e-38
+ },
+ {
+  "set": "Tiles096#1K",
+  "gt": 0.0,
+  "pred_mean": 0.0006510514067485929,
+  "metal_area": 0.0,
+  "mse": 1.5275503756129183e-05
+ },
+ {
+  "set": "Tiles109#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2315183544302092e-15,
+  "metal_area": 0.0,
+  "mse": 1.6628620575319685e-29
+ },
+ {
+  "set": "Tiles117#1K",
+  "gt": 0.0,
+  "pred_mean": 2.459883852168332e-09,
+  "metal_area": 0.0,
+  "mse": 2.461544977961185e-16
+ },
+ {
+  "set": "Tiles134A#1K",
+  "gt": 0.0,
+  "pred_mean": 4.414090162623174e-43,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Tiles134D#1K",
+  "gt": 0.0,
+  "pred_mean": 1.0023467211794923e-06,
+  "metal_area": 0.0,
+  "mse": 8.626200448391685e-12
+ },
+ {
+  "set": "Wicker008A#1K",
+  "gt": 0.0,
+  "pred_mean": 6.667202792119491e-16,
+  "metal_area": 0.0,
+  "mse": 3.5557541783560104e-30
+ },
+ {
+  "set": "Wood012#1K",
+  "gt": 0.0,
+  "pred_mean": 1.9228595192544162e-05,
+  "metal_area": 0.0,
+  "mse": 2.191384407268515e-09
+ },
+ {
+  "set": "Wood034#1K",
+  "gt": 0.0,
+  "pred_mean": 1.4007201015891696e-34,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "Wood036#1K",
+  "gt": 0.0,
+  "pred_mean": 1.1040455074617125e-15,
+  "metal_area": 0.0,
+  "mse": 5.0671901444738094e-30
+ },
+ {
+  "set": "Wood043#1K",
+  "gt": 0.0,
+  "pred_mean": 2.4621206708521036e-19,
+  "metal_area": 0.0,
+  "mse": 1.1608754671438407e-36
+ },
+ {
+  "set": "Wood060#1K",
+  "gt": 0.0,
+  "pred_mean": 3.067703968455404e-13,
+  "metal_area": 0.0,
+  "mse": 3.3670013245223497e-25
+ },
+ {
+  "set": "Wood074#1K",
+  "gt": 0.0,
+  "pred_mean": 9.834881797843309e-10,
+  "metal_area": 0.0,
+  "mse": 3.026091378514992e-17
+ },
+ {
+  "set": "Wood075#1K",
+  "gt": 0.0,
+  "pred_mean": 6.006735416003292e-15,
+  "metal_area": 0.0,
+  "mse": 4.587479423647871e-28
+ },
+ {
+  "set": "Wood092#1K",
+  "gt": 0.0,
+  "pred_mean": 1.2832110741252503e-35,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "WoodChips003#1K",
+  "gt": 0.0,
+  "pred_mean": 3.1741768251944814e-16,
+  "metal_area": 0.0,
+  "mse": 2.6110571406905554e-30
+ },
+ {
+  "set": "WoodFloor007#1K",
+  "gt": 0.0,
+  "pred_mean": 6.078198708237004e-12,
+  "metal_area": 0.0,
+  "mse": 7.590482738908993e-22
+ },
+ {
+  "set": "WoodFloor010#1K",
+  "gt": 0.0,
+  "pred_mean": 3.068681745032611e-20,
+  "metal_area": 0.0,
+  "mse": 1.2803375401052203e-38
+ },
+ {
+  "set": "WoodFloor036#1K",
+  "gt": 0.0,
+  "pred_mean": 1.4014450065130223e-36,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "WoodFloor039#1K",
+  "gt": 0.0,
+  "pred_mean": 5.016578997879015e-37,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "WoodFloor041#1K",
+  "gt": 0.0,
+  "pred_mean": 1.6586661786277546e-06,
+  "metal_area": 0.0,
+  "mse": 5.976995981482602e-11
+ },
+ {
+  "set": "WoodFloor048#1K",
+  "gt": 0.0,
+  "pred_mean": 4.329486373462754e-24,
+  "metal_area": 0.0,
+  "mse": 0.0
+ },
+ {
+  "set": "WoodSiding008#1K",
+  "gt": 0.0,
+  "pred_mean": 3.83919208457266e-20,
+  "metal_area": 0.0,
+  "mse": 1.159210562017601e-38
+ },
+ {
+  "set": "WoodSiding013#1K",
+  "gt": 0.0,
+  "pred_mean": 2.7723436879512064e-09,
+  "metal_area": 0.0,
+  "mse": 1.5438115140885484e-16
+ }
+]

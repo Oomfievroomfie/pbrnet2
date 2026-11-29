@@ -1,0 +1,11 @@
+{
+ "tag": "r19_convgs_noblur",
+ "model": "descrconvgs",
+ "n_params": 195197,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 682.8311243997887,
+ "best_macro_mse": 0.009628479341018138,
+ "best_step": 24414
+}

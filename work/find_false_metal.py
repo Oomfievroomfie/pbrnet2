@@ -42,6 +42,7 @@ def main():
     model, cfg = RUN.load_run(a.tag)
     desc = EV._descriptors(pts, "circular", getattr(model, "needs_stats", False),
                           getattr(model, "needs_colour", False))
+    desc = EV.with_stats_head(model, desc, pts)
     outs = []
     with torch.no_grad():
         for s in range(0, len(desc), 8192):

@@ -84,6 +84,13 @@ a per-pixel model can do better than a per-texture constant there.
 A sixth family, `pixctx` (155 507 params: per-pixel MLP over a 5x5 patch + box-blurred context +
 GlobalView), was built and dropped; see the failure log.
 
+The later round (section 8, same data, same protocol, same budget) produced the variants that
+actually matter: `descrgate` (173 508), `descrstat` (182 520), `descrgas` (182 599),
+`descrtex` (178 692), `descrconv` (182 599), **`descrconvgate` (184 392 - the recommendation)**,
+and, for the statistics-submodel experiment of 8.10, `descrconvgs` (195 197),
+`descrconvgategate` (193 757) and `descrconvgatemetal` (193 565). All are inside the 122 k-204 k
+bracket.
+
 Every convolutional candidate has a `GlobalView`: a small CNN over a fixed 64x64 average-pooled
 thumbnail of the whole texture, so the same statistics are available at train and test time and are
 independent of tiling and image size.
@@ -288,6 +295,14 @@ brackets.
 * Its known regression is on achromatic metals (a steel atlas darkens), because the added features
   make "desaturated means non-metal" easy to learn. That is the argument for the next structural
   step in section 8.5, not for more feature engineering.
+
+The alternative route of section 8.10 - a separately trained, memorised, frozen statistics submodel
+supplying "how much metal this material carries" - was built and measured in three placements, and
+**it loses on the priority channel in all three** (metalness holdout MSE 0.01438 without it, 0.01748
+- 0.01920 with it). It does improve metalness MAE from 0.0391 to 0.0339 when its three metalness
+numbers feed only the image-level gate, and several zero-metal materials come out exactly 0.000;
+that is a real effect, but it costs 22 % more metalness MSE and a worse worst-case false-metal area,
+so it is not a trade worth shipping without a reason to prefer MAE over MSE on the user's asset mix.
 
 **If metal-asset correctness dominates and balanced accuracy does not**, `descrcolour` with the
 mix-aware sampler (section 8.2) is the better tool: -28 % to -31 % metalness MAE on the cauldron and
@@ -617,6 +632,77 @@ Every hand-made feature attempt (chroma apart, +2 %; texture MADs, -65 %) and ev
 attempt (channel weight, coarse target, Huber/beta, BCE) was worth less than those two structural
 changes.
 
+### 8.10 A separately trained, frozen statistics submodel: memorised perfectly, and still hurts
+
+The last idea was structurally different from everything above: instead of asking the converter to
+infer how much metal a texture carries from its own features, train that question **offline, as its
+own model**, against the true per-material output statistics, then freeze it and hand its answer to
+the converter as an input.
+
+**The submodel.** 32x32 thumbnail of the albedo in, nine numbers out: mean, standard deviation and
+mean absolute deviation of each of roughness / AO / metalness. Three strided convs
+(3->12->16->24, BatchNorm), 4x4 feature map, linear to 9. 9 077 parameters. Trained on the same 384
+materials, no crops - one row per material, so 384 rows and 3072 input numbers.
+
+**It memorises.** Full-set MSE **0.000021**, i.e. it reproduces every material's statistics to four
+decimal places. That is the intended outcome of the instruction to make it memorise.
+
+**It does not generalise, and this must be reported with the result.** The same architecture under
+leave-materials-out cross-validation (5 folds, no material in both sides):
+
+| | MSE |
+|---|---|
+| held-out materials | **0.01629** |
+| predicting the training fold's mean | **0.01288** |
+| ratio | **1.27** |
+
+On a material it has never seen, the submodel is *worse than a constant*. Its perfect score above is
+per-material lookup, not a learned mapping from albedo to shading statistics. Under this study's
+protocol (every image is training data, the reference subsets are of samples) a per-material lookup
+is legitimate - all 384 materials are seen during training and the same material's statistics are
+available at test time - but the two numbers have to be quoted together, and no claim of
+generalisation can be built on it.
+
+Three placements were trained, all with the head's weights frozen (`--stat_ckpt`, gradients off,
+verified zero gradient on all nine head tensors) and all on the same 25 M pixel budget:
+
+| placement | params | holdout r | a | m | mean | metal MAE | worst zero-GT metal area |
+|---|---|---|---|---|---|---|---|
+| none (`descrconvgate_noblur`, 8.9) | 184 392 | 0.01457 | 0.00959 | **0.01438** | **0.01285** | 0.0391 | 14.6 % |
+| nine numbers as per-pixel features | 195 197 | 0.01450 | 0.00988 | 0.01920 | 0.01453 | 0.0404 | 40.5 % |
+| nine numbers into the image-level gate | 193 757 | 0.01482 | 0.01002 | 0.01748 | 0.01411 | 0.0339 | 18.4 % |
+| three metalness numbers into the gate | 193 565 | 0.01420 | 0.00984 | 0.01770 | 0.01391 | 0.0348 | 30.4 % |
+
+**What the numbers say.**
+
+1. As per-pixel features the prior is *harmful where it matters most*: metalness holdout MSE
+   **+34 %**, roughness -0.5 %, AO +3 %. The aggregate monitor value hid this completely - on the
+   monitor the two runs scored 0.00963 and 0.00961 - which is the third time in this study that a
+   single aggregate number concealed a large opposite-signed per-channel change; the per-channel
+   numbers only appeared when the curve was read directly.
+2. As a gate input the prior moves the metric the other way: metalness **MAE improves 13 %**
+   (0.0391 -> 0.0339, the best metalness MAE of the whole study) while metalness MSE gets 22 % worse,
+   and several zero-metal materials go to exactly 0.000 (perfect) while the worst-case false-metal
+   area gets worse. Fewer ordinary mistakes, more big ones.
+3. Per-material, the effects are not a coherent improvement that a threshold could keep: on
+   `AA_ring2` the per-pixel-feature variant is *closer in level* to the ground truth (mean 0.196 vs
+   0.213 prediction against a 0.150 truth) and *further in error* (MAE 0.186 vs 0.153). The prior
+   fixed the picture's brightness and broke its placement.
+
+**Why.** The nine numbers are effectively unique per material, so they are a material ID. With an ID
+available, the trunk can memorise per-material corrections for the *training pixels* of that
+material; held-out pixels of the same material are different pixels, so those corrections are
+mistakes there, and the model has more capacity to make them. That also explains why the roughness
+and AO channels improve while metalness degrades: roughness and AO are unimodal and mostly
+per-material, so a per-material level correction is right; metalness is near-binary and spatial, so
+a level correction is a floor or an offset applied to every pixel of the material, which is exactly
+what must not happen. And it explains the zero-GT regressions: a material ID does not tell the model
+"no metal", it tells it "this material, whose training crops looked like so".
+
+The CV ratio and these three placements agree: a scalar summary of the answer is not a usable input,
+because the model already extracts material identity from its own features, and what it lacks is
+*where*, which a scalar cannot carry.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |
@@ -634,6 +720,10 @@ changes.
 | a seam-ratio test on a *crop* of a texture | first version reported ratios 2-4 and I chased a non-existent bug | a crop of a tileable texture does not tile; the test has to run on the full texture and be compared with the ground truth's own seam ratio |
 | the reference model's first reproduction | failed wrap equivariance by 0.97 and showed a seam | real defect: pyramid built with clamped edges, then sampled modulo. Fixed in `descriptor.py` |
 | a `hint_p` plumbing change | made the retrained baseline 40 % worse | the flag is the *drop* probability, not the keep one |
+| per-material statistics as a per-pixel input (`descrgs`, 8.10) | metalness holdout MSE +34 % (0.01438 -> 0.01920) while roughness and AO were flat or better, and the *aggregate* monitor value was unchanged (0.00961 vs 0.00963) | nine near-unique numbers per material are a material ID: the trunk memorises per-material corrections for its own training pixels, which are wrong on the same material's held-out pixels. A scalar summary of the answer cannot say where, and the model can already infer identity from its own features |
+| the same statistics head into the image-level gate (`descrconvgategate`, `descrconvgatemetal`, 8.10) | metalness MAE improves 13 % (0.0391 -> 0.0339) and many zero-metal materials become exactly 0.000, but metalness MSE gets 22 % worse and worst-case false metal rises (14.6 % -> 18.4 % / 30.4 %) | the reduced placement stops the per-pixel floor and the metric becomes bimodal: more textures exactly right, a few much worse. The memorised statistic is still per-material lookup (leave-materials-out ratio 1.27), so the improvement would not survive a new material |
+| judging the statistics run by its aggregate monitor number | the run looked neutral (0.00963 vs 0.00961) and the 34 % metalness regression was invisible until the per-channel curve was read | the aggregate average covers three channels with very different behaviour; per-channel has to be read every time, and the priority channel read first |
+| describing two rendered sheets from memory | I called `AA_ring2`'s ground-truth metalness a "thin restrained outline" and said the frozen-prior run "invents more false metal"; the sheet was rusted metal with a blobby ground truth, and the run's predicted mean was *lower* and *closer* to the truth than the alternative's | look at the sheet, then compute the per-pixel error against the truth before saying anything about the cause. Both statements were corrected by one `diffpane.py` run |
 
 ## 10. Reproduction
 
@@ -644,9 +734,19 @@ work/build_pool.py        # descriptor pool for the baseline-descendant models (
 work/build_stats.py       # per-texture octave fingerprint
 work/train.py --model {baseline,descrnet,descrglobal,msunet,pyrconv,dilated,pixctx} \
               --tag <tag> --budget 25e6 --loss mse
+work/train_stathead.py                # the offline 32x32 -> 9 statistics submodel + leave-materials-out CV
+                                      # writes data/stathead.pt (gitignored, rebuilt by this command)
+work/train.py --model descrconvgate --weighted --gate_lambda 1.0 --blur_p 0.0 \
+              --tag <tag> --budget 25e6            # the recommendation
+work/train.py --model descrconvgs --weighted --gate_lambda 1.0 --blur_p 0.0 \
+              --stat_ckpt data/stathead.pt --stat_lambda 0 --tag <tag> --budget 25e6
 work/final_eval.py --tags <tags>      # builds both descriptor caches in one pass, then evaluates
 work/test_boundary.py --run ../runs/<tag>
 work/render.py --prefix "r7_" --outdir ../outputs_r7
+work/cmp.py --tags <tags> --textures <names> --channel 2   # GT-vs-prediction sheet, one map
+work/diffpane.py --tags <tags> --textures <names> --channel 2   # adds signed per-pixel error panes
+work/per_set_hold.py <tag_a> <tag_b>  # per-set holdout error, ranked by which sets the change hurts
+work/find_false_metal.py --tag <tag> --top 8    # metal area on zero-GT-metal textures
 work/infer_bench.py --runs <tags> --size 2048
 work/report.py <tags>
 ```
