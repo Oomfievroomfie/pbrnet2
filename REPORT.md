@@ -186,11 +186,10 @@ of MB" guidance because they materialise nine full-resolution float32 octave lev
 image (about 570 MB at 2K); float16 levels or a band-wise pyramid with a halo would fix it. That is
 an implementation change, not an architectural one, but it is what the measurement says.
 
-Section 8.11 adds a third option to this problem: predict only every second pixel and blend the
-three maps up, which is 3.9x faster (7.42 s at 2K) because it predicts a quarter as many pixels. It
-does not change this model's 1.9x inference cost relative to the reference at the same setting, it
-does not change the memory picture, and it costs 1-pixel detail, so it is a product-level
-resolution choice, not an architecture result.
+Section 8.11 adds one real item to this problem: the input assembly was issuing 223 tiny gather calls
+and a 223-way concatenation per row block, and doing it with three gathers per pyramid level is
+bit-identical and 1.30x faster at 1K (7.72 -> 5.95 s), 1.08x at 2K. The memory guidance is still
+unmet: 1.83 GB peak at 2K, of which the stored pyramid is 573 MB.
 
 ---
 
@@ -310,11 +309,12 @@ numbers feed only the image-level gate, and several zero-metal materials come ou
 that is a real effect, but it costs 22 % more metalness MSE and a worse worst-case false-metal area,
 so it is not a trade worth shipping without a reason to prefer MAE over MSE on the user's asset mix.
 
-**Inference setting.** If the product can accept a half-resolution material map, predicting every
-second pixel and blending up (section 8.11) cuts inference 3.9x with no measurable change on this
-metric (holdout mean 0.01271 against 0.01285). That is a resolution choice, not a cheaper
-architecture: at the same output resolution this model still costs 1.9x the reference. Every fourth
-pixel is another 2.5x but visibly smears 1-2 px structure, so it belongs in a preview path only.
+**Inference.** 5.95 s per 1024x1024 map and 26.88 s at 2048x2048, 1.9x the reference's cost at the
+same output resolution. Peak memory at 2K is 1.83 GB, of which about 0.28 GB is the interpreter and
+573 MB the stored octave pyramid - over the "low hundreds of MB" guidance, and the only stated
+requirement this design does not meet. Section 8.11 covers what was measured against it: a
+bit-identical assembly change worth 1.30x at 1K, and two trades (reduced output resolution, compact
+level storage) that are not free and are not shipped.
 
 **If metal-asset correctness dominates and balanced accuracy does not**, `descrcolour` with the
 mix-aware sampler (section 8.2) is the better tool: -28 % to -31 % metalness MAE on the cauldron and
@@ -715,94 +715,75 @@ The CV ratio and these three placements agree: a scalar summary of the answer is
 because the model already extracts material identity from its own features, and what it lacks is
 *where*, which a scalar cannot carry.
 
-### 8.11 Predicting at reduced resolution: 3.8x fewer predicted pixels, and what that costs
+### 8.11 Inference cost: the same numbers faster, and two things that were not optimizations
 
-Inference is 7.4 s per megapixel on this machine (29.2 s at 2048x2048), which is the one number in
-this report a user would call a problem. Profiling the recommended model at 1024x1024:
+Inference is the one number in this report a user would call a problem: 5.8 s per megapixel of
+output. Profiling the recommended model at 1024x1024 splits it as:
 
-| stage | 1024x1024 |
+| stage | 1024x1024, before |
 |---|---|
 | octave pyramid | 0.07 s |
 | whole-image statistics | 0.19 s |
 | the 672 input numbers for 1.05 M px | 3.72 s |
 | trunk + local operator + gate | 4.76 s |
-| total | 7.81 s |
 
-**What the model reads is raw image samples, so this is a resolution decision, not a feature
-trick.** The 672 numbers are 223 colour samples on nine pyramids levels - a 9x9 grid of the image at
-step 1 px up to a 3x3 grid at step 256 px - plus the hint. There is no compressed feature field being
-carried around, and nothing about "the input vector" can be decimated independently of the image.
-Thinning the set of pixels that get predicted is exactly what it sounds like: predict every second
-pixel and fill in the rest by blending.
+The input assembly was doing 223 separate `index_select` calls and then concatenating 223 tensors.
+That is overhead, not arithmetic: the same numbers can be produced by three gathers per pyramid level
+into one preallocated tensor, reading each level through a flat view. `sample_exact` now does that.
 
-That is what was measured, and it is worth stating plainly because the object here is a *choice
-about output resolution*, not an architectural improvement:
+**It is bit-identical, and it is faster where it matters.** Verified `torch.equal` on every shape
+(1024x1024, 567x688, 97x103, 33x64, 8x8, 2x3), both boundary modes, and blocks from 1 row to the
+whole image; and end-to-end on three textures in both modes (`max |diff| 0.000e+00`). The holdout
+metrics are unchanged to the last digit (0.01457 / 0.00959 / 0.01438). Cost, one process, idle
+machine:
 
-| how many pixels are predicted | r | a | m | mean | metal MAE |
-|---|---|---|---|---|---|
-| every pixel | 0.01457 | 0.00959 | 0.01438 | 0.01285 | 0.0391 |
-| every 2nd pixel, blended up | 0.01440 | 0.00954 | **0.01418** | **0.01271** | 0.0397 |
-| every 4th pixel, blended up | 0.01437 | 0.00970 | 0.01450 | 0.01286 | 0.0412 |
-
-Holdout sample set, all 384 sets, 786 432 px, same metric code, with the every-pixel row computed
-through the same harness as a control (it reproduces the recorded numbers, and its predictions at the
-sample points are bit-identical to the full-image path).
-
-The differences are an order of magnitude below this model's seed spread (0.01285 -> 0.01328), so the
-honest reading is **no measurable cost on this metric**, not "better". One thing the numbers do not
-say: the model still looks at a full-resolution neighbourhood at each predicted pixel. Running the
-network on a half-size image would also shrink what a sample grid covers in original pixels, which is
-a different and lossier thing. The only quantity reduced here is how many pixels receive a
-prediction.
-
-Cost, one process, idle machine, threads 6:
-
-| pixels predicted | 1024x1024 | 2048x2048 |
+| | before | after |
 |---|---|---|
-| every pixel | 7.72 s | 29.10 s |
-| every 2nd | 2.09 s (3.7x) | 7.42 s (3.9x) |
-| every 4th | 0.88 s | 3.04 s |
+| 1024x1024 | 7.72 s | **5.95 s** (1.30x) |
+| 2048x2048 | 29.10 s | **26.88 s** (1.08x) |
 
-Peak working set is unchanged (1.77 -> 1.80 GB at 2K): the peak is the input image and the nine
-pyramid levels, not the prediction blocks. The route to "low hundreds of MB" is still float16 levels
-(section 4).
+The gain is larger at 1K than at 2K because the rest of the pipeline scales with pixel count while
+the per-call overhead does not. Per-megapixel this is now 5.7 s, and the network (which is 70 % of the
+2K total) is a dense 699->192 matmul already running at roughly 60 GFLOP/s on six threads, so there
+is not much left in it without changing precision.
 
-**This is not a way to become cheaper than the reference model, and it must not be quoted as one.**
-The reference model is the model in the description; it is not re-plumbed here and it has no variant
-in this study. At the same setting, one model per pixel cost, this model costs 29.10 s against the
-reference's 15.67 s at 2048x2048 - 1.9x - and that ratio is the architecture's actual inference
-price. Quoting 7.42 s against a full-resolution reference would be comparing two different output
-resolutions.
+**Two other things were tried and are recorded as not being optimizations.**
 
-**What the metric cannot see, and what decides.** Every-second-pixel and every-fourth-pixel are
-inside the same noise band, so 1:1 pixels have to choose: on the brass lantern the every-2nd-pixel
-map keeps the fine vertical hatching of the etched panel and the every-4th smears it into blobs, with
-the same effect on the cauldron body (`look/zoom_AHM_Lantern_01_brass_metalness.png`,
-`look/zoom_AA3_cauldron_metalness.png`). So if a reduced rate is used at all, every 2nd pixel is the
-one that survives inspection.
+*Predicting fewer pixels* (every 2nd or 4th, blended up) cuts the work 3.8x and 9x, and on this
+metric costs nothing measurable (holdout mean 0.01271 and 0.01286 against 0.01285; the differences are
+ten times below the seed spread). It is not an optimization: it is a quarter or a sixteenth of the
+work producing a lower-resolution material map, and at 1:1 the every-4th map visibly smears 1-2 px
+structure such as the lantern's etched hatching. It cannot be quoted as "we are faster than the
+reference" either - the reference model is the model in the description, it has no variant here, and
+at equal predicted-pixel count this model still costs 1.9x it.
 
-**The contract, checked rather than argued.**
+*Storing the pyramid compactly.* Each level is `_up2` of a half-size array, so storing those arrays
+and rebuilding the interpolated value at sample time is exactly equivalent - verified bit-identical
+over all shapes and modes - and drops the stored levels from 573 MB to 191 MB at 2K. But it costs
+**1.6x the time** (26.4 -> 43.2 s at 2K) because on-demand interpolation does four reads per level per
+pixel where stored levels need one. It is in the code as `build_pyramid(..., compact=True)` and is
+off by default: the right shape for it is a *banded* rebuild with a 256-row halo, which was not
+built.
+
+**Memory: still over the guidance, and this is the outstanding item.** Peak working set at 2K is
+1.83 GB, of which about 0.28 GB is the interpreter before any inference happens. The stored pyramid
+is 573 MB of that. `"low hundreds of MB at 2K"` is therefore still not met, and the measurement says
+so plainly rather than being argued away: the remaining routes are the compact or banded pyramid
+(191 MB of levels, at the time cost above) and float16 levels (287 MB, unfixed numerically).
+
+**The contract, checked rather than argued**, for the shipped path and for the reduced-rate one:
 
 * Output resolution is exact at odd and degenerate sizes in both modes: 567x688, 97x103, 63x65,
-  33x64, 17x1, 8x8, 3x5, 2x1 and 1x1 all return the input's shape with values in [0, 1]. Predicted
-  pixels sit at coordinate `k*rate` modulo the image size, so no size has to be divisible by the rate.
+  33x64, 17x1, 8x8, 3x5, 2x1 and 1x1 all return the input's shape with values in [0, 1].
 * One forward pass, deterministic, no positional or size-dependent weights.
 * Wrapping: a roll by the whole period is exactly equivariant (max |diff| 0.000e+00). For rolls that
   are not a multiple of the coarsest octave, the every-pixel path already deviates by 0.0449 mean and
-  the reduced path by 0.0346 - the blending smooths what the phase-0 decimation already perturbed, so
-  the reduced path adds no equivariance error of its own.
-* No seam: on four tileable sources the wrap-join seam ratio is 1.63 / 1.16 / 0.86 / 0.80 at every
-  2nd pixel, against 1.51 / 1.05 / 0.93 / 0.93 for every pixel and 3.05 / 1.27 / 0.94 / 2.01 for the
-  ground truth itself. Every ratio is at or below what the ground truth does at its own join.
-* Memory is flat in the rate: coarse rows are computed in blocks and only the 3-channel prediction is
-  kept, never a full 672-channel field (2.8 GB at 1K, 11 GB at 2K).
+  the reduced-rate path by 0.0346, so the blending adds no equivariance error of its own.
+* No seam: on four tileable sources the wrap-join seam ratio is 1.51 / 1.05 / 0.93 / 0.93 for the
+  shipped path and 1.63 / 1.16 / 0.86 / 0.80 for the reduced-rate one, against 3.05 / 1.27 / 0.94 /
+  2.01 for the ground truth itself.
 
-**The honest conclusion.** A 3.8x saving that needs no retraining and no change to the weights, at no
-measurable cost on this metric and a visible cost in 1-pixel detail. It is an output-resolution
-option for a product that can live with a half-resolution map, not an architectural result, and it
-does not change this model's 1.9x inference disadvantage against the reference.
-
-## 9. Failure log## 9. Failure log
+## 9. Failure log## 9. Failure log## 9. Failure log
 
 | what was built | what the numbers said | why |
 |---|---|---|

@@ -231831,7 +231831,7 @@
   "loss": "mse",
   "crop": 64,
   "bs": 4,
-  "eval_time": 8.949280800065026
+  "eval_time": 9.04082480003126
  },
  "r18_convgate": {
   "tag": "r18_convgate",

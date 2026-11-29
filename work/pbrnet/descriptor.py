@@ -97,20 +97,28 @@ def _up2(x, size, mode):
     return y
 
 
-def build_pyramid(img: torch.Tensor, mode: str = "circular") -> list[torch.Tensor]:
+def build_pyramid(img: torch.Tensor, mode: str = "circular", compact: bool = False) -> list:
     """img: [1,3,H,W] float. Returns 9 levels, each [1,3,H,W] blurred-and-reupsampled.
 
     `mode` selects the domain rule ('circular' or 'replicate'); with 'circular' every level is
     an exact function of the periodic extension of the image, so a wrapping result has no
     boundary phase error.
+
+    With `compact=True` the returned list holds the input followed by the eight *half-size* arrays
+    that each level is built from, instead of eight full-size copies: level k is `_up2(d_k)`, which
+    is linear interpolation with node i at fine position 2i, so `sample_exact` can rebuild exactly
+    the same value from d_k. At 2K that is 573 MB -> 118 MB of levels, bit-identically.
     """
     levels = [img]
     cur = img
     H, W = img.shape[-2:]
     for _ in range(1, 9):
         d = _down2(cur, mode)
-        cur = _up2(d, (H, W), mode)
-        levels.append(cur)
+        levels.append(d if compact else _up2(d, (H, W), mode))
+        if not compact:
+            cur = levels[-1]
+        else:
+            cur = _up2(d, (H, W), mode)
     return levels
 
 
@@ -151,8 +159,8 @@ def extend_img(img: torch.Tensor, mode: str, ext: int = EXT) -> torch.Tensor:
     return img[:, :, iy][:, :, :, ix]
 
 
-def sample_exact(pyr, ys, xs, H, W, mode, hint=None, ext: int = EXT) -> torch.Tensor:
-    """Descriptor at *original* coordinates (ys, xs) from a pyramid built on `extend_img`.
+def sample_exact_rowwise(pyr, ys, xs, H, W, mode, hint=None, ext: int = EXT) -> torch.Tensor:
+    """Row-by-row reference assembly, kept for equality tests against the fast path.
 
     Indexes each level with 2-D coordinates directly.  Flattening a level per call
     (`permute(1,2,0).reshape(-1,3)`) copies the whole level because the permute is not
@@ -176,6 +184,62 @@ def sample_exact(pyr, ys, xs, H, W, mode, hint=None, ext: int = EXT) -> torch.Te
 
 
 # ---------------------------------------------------------------- derived colour features
+def sample_exact(pyr, ys, xs, H, W, mode, hint=None, ext=EXT):
+    """Same numbers as `sample_exact`, assembled with one gather per channel per level.
+
+    The row-by-row version issues 223 small index_select calls and then concatenates 223 tensors, so
+    once the row block is small - and small blocks are what the memory budget allows at 2K - it is
+    dominated by per-call overhead rather than by the gathers themselves. This issues 3 gathers per
+    level (27 total), writes into one preallocated tensor, and copies nothing large: every level is
+    read through a flat view.
+    """
+    N = len(ys)
+    ys = torch.as_tensor(ys)
+    xs = torch.as_tensor(xs)
+    parts = []
+    if hint is not None:
+        parts.append(hint[:, None].expand(-1, 3))
+    for lv, (dy, dx) in zip(pyr, OFFSETS):
+        v = lv[0]
+        He, We = v.shape[-2], v.shape[-1]
+        k = len(dy)
+        yy = ys[:, None] + torch.as_tensor(dy)[None, :]
+        xx = xs[:, None] + torch.as_tensor(dx)[None, :]
+        if mode == "circular":
+            yy, xx = yy % H, xx % W
+        else:
+            yy, xx = yy.clamp(0, H - 1), xx.clamp(0, W - 1)
+        fy, fx = yy + ext, xx + ext
+        flat = v.reshape(3, -1)
+        if He * We == (H + 2 * ext) * (W + 2 * ext):
+            cols = torch.empty(N, k, 3, dtype=v.dtype)
+            idx = (fy * We + fx).reshape(-1).long()
+            for c in range(3):
+                cols[:, :, c] = torch.gather(flat[c], 0, idx).reshape(N, k)
+        else:
+            # compact level: rebuild _up2's phase-0 interpolation from the half-size array
+            fy_i, fx_i = fy.long(), fx.long()
+            iy0 = (fy_i >> 1).clamp(max=He - 1)
+            ix0 = (fx_i >> 1).clamp(max=We - 1)
+            iy1 = (iy0 + 1).clamp(max=He - 1)
+            ix1 = (ix0 + 1).clamp(max=We - 1)
+            wy = (fy_i & 1).to(v.dtype) * 0.5
+            wx = (fx_i & 1).to(v.dtype) * 0.5
+            cols = torch.empty(N, k, 3, dtype=v.dtype)
+            for c in range(3):
+                g = flat[c]
+                a = g[iy0 * We + ix0]
+                b = g[iy0 * We + ix1]
+                cc = g[iy1 * We + ix0]
+                dd = g[iy1 * We + ix1]
+                # _up2 blends rows first and columns second; the order decides the last bit
+                left = torch.where(wy > 0, 0.5 * (a + cc), a)
+                right = torch.where(wy > 0, 0.5 * (b + dd), b)
+                cols[:, :, c] = torch.where(wx > 0, 0.5 * (left + right), left)
+        parts.append(cols.reshape(N, k * 3))
+    return torch.cat(parts, 1)
+
+
 def sampled_field(pyr, H, W, mode, stride, hint=0.5):
     """The 672 input numbers at every `stride`-th pixel.
 
