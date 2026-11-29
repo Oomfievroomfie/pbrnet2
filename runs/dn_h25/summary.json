@@ -1,0 +1,11 @@
+{
+ "tag": "dn_h25",
+ "model": "descrnet",
+ "n_params": 166531,
+ "steps": 7812,
+ "px_per_step": 1024,
+ "budget": 8000000.0,
+ "wall": 101.66201029997319,
+ "best_macro_mse": 0.02638184810391624,
+ "best_step": 4056
+}

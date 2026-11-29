@@ -1,0 +1,11 @@
+{
+ "tag": "r4_descrnet",
+ "model": "descrnet",
+ "n_params": 166531,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 255.4315533998888,
+ "best_macro_mse": 0.02396188667893015,
+ "best_step": 19520
+}

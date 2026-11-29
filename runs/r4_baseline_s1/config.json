@@ -1,0 +1,30 @@
+{
+ "model": "baseline",
+ "tag": "r4_baseline_s1",
+ "budget": 25000000.0,
+ "crop": 64,
+ "bs": 4,
+ "bs_pixels": 1024,
+ "lr": 0.002,
+ "lr_min": 6.6e-05,
+ "wd": 0.0,
+ "warmup": 0.001,
+ "clip": 1.0,
+ "loss": "huber",
+ "beta": 0.25,
+ "w": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "seed": 1,
+ "threads": 6,
+ "n_monitors": 25,
+ "limit_sets": 0,
+ "baseline_ckpt": null,
+ "note": "",
+ "gdim": null,
+ "n_params": 163279,
+ "steps": 24414,
+ "px_per_step": 1024
+}

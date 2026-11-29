@@ -1,0 +1,11 @@
+{
+ "tag": "dn_mse",
+ "model": "descrnet",
+ "n_params": 166531,
+ "steps": 7812,
+ "px_per_step": 1024,
+ "budget": 8000000.0,
+ "wall": 100.8049773001112,
+ "best_macro_mse": 0.0248931636302194,
+ "best_step": 4992
+}

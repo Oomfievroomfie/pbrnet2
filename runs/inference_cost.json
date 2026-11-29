@@ -1,0 +1,146 @@
+{
+ "r4_baseline": {
+  "model": "baseline",
+  "params": 163279,
+  "seconds": 18.88713250006549,
+  "mpix_per_s": 0.22207203766826206,
+  "rss_before_mb": 282.6640625,
+  "rss_peak_mb": 1205.30859375,
+  "out_range": [
+   0.0030594863928854465,
+   0.986699640750885
+  ]
+ },
+ "r4_descrnet": {
+  "model": "descrnet",
+  "params": 166531,
+  "seconds": 19.958605100167915,
+  "mpix_per_s": 0.21015015723542288,
+  "rss_before_mb": 1205.71484375,
+  "rss_peak_mb": 1180.77734375,
+  "out_range": [
+   2.7064321329817176e-05,
+   0.9980735778808594
+  ]
+ },
+ "r6_descrglobal": {
+  "model": "descrglobal",
+  "params": 176899,
+  "seconds": 21.410707499831915,
+  "mpix_per_s": 0.1958974966162574,
+  "rss_before_mb": 282.6015625,
+  "rss_peak_mb": 1219.01171875,
+  "out_range": [
+   5.554536255658604e-05,
+   0.9856524467468262
+  ]
+ },
+ "r5_msunet_sm": {
+  "model": "msunet",
+  "params": 198011,
+  "seconds": 2.174273200100288,
+  "mpix_per_s": 1.929060248641495,
+  "rss_before_mb": 1745.671875,
+  "rss_peak_mb": 701.94140625,
+  "out_range": [
+   0.011673287488520145,
+   0.9789990186691284
+  ]
+ },
+ "r5_pyrconv_sm": {
+  "model": "pyrconv",
+  "params": 149435,
+  "seconds": 3.5603656000457704,
+  "mpix_per_s": 1.1780542986782256,
+  "rss_before_mb": 684.7265625,
+  "rss_peak_mb": 843.0859375,
+  "out_range": [
+   0.017434094101190567,
+   0.9709793329238892
+  ]
+ },
+ "r4_dilated": {
+  "model": "dilated",
+  "params": 165635,
+  "seconds": 8.01268000015989,
+  "mpix_per_s": 0.523458318554629,
+  "rss_before_mb": 843.6328125,
+  "rss_peak_mb": 881.609375,
+  "out_range": [
+   0.011384103447198868,
+   0.9555384516716003
+  ]
+ },
+ "r7_baseline": {
+  "model": "baseline",
+  "params": 163279,
+  "seconds": 16.205353499855846,
+  "mpix_per_s": 0.2588221231975785,
+  "rss_before_mb": 282.65234375,
+  "rss_peak_mb": 1205.69921875,
+  "out_range": [
+   0.0014499006792902946,
+   0.9789447784423828
+  ]
+ },
+ "r7_descrnet": {
+  "model": "descrnet",
+  "params": 166531,
+  "seconds": 17.123423699988052,
+  "mpix_per_s": 0.24494540773425624,
+  "rss_before_mb": 1206.109375,
+  "rss_peak_mb": 1206.15625,
+  "out_range": [
+   3.026100102943019e-06,
+   0.9908059239387512
+  ]
+ },
+ "r7_descrglobal": {
+  "model": "descrglobal",
+  "params": 176899,
+  "seconds": 18.56628440017812,
+  "mpix_per_s": 0.22590971405995272,
+  "rss_before_mb": 1206.421875,
+  "rss_peak_mb": 1185.79296875,
+  "out_range": [
+   6.933836402822635e-07,
+   0.9940406680107117
+  ]
+ },
+ "r7_msunet": {
+  "model": "msunet",
+  "params": 198011,
+  "seconds": 2.096071499865502,
+  "mpix_per_s": 2.0010309764095044,
+  "rss_before_mb": 1186.59375,
+  "rss_peak_mb": 731.59375,
+  "out_range": [
+   0.0024106348864734173,
+   0.9792951345443726
+  ]
+ },
+ "r7_pyrconv": {
+  "model": "pyrconv",
+  "params": 149435,
+  "seconds": 3.5727746998891234,
+  "mpix_per_s": 1.173962634736012,
+  "rss_before_mb": 714.40234375,
+  "rss_peak_mb": 842.58203125,
+  "out_range": [
+   0.0007545980042777956,
+   0.977077841758728
+  ]
+ },
+ "r7_dilated": {
+  "model": "dilated",
+  "params": 165635,
+  "seconds": 7.904965299880132,
+  "mpix_per_s": 0.5305910704078107,
+  "rss_before_mb": 843.69140625,
+  "rss_peak_mb": 890.3203125,
+  "out_range": [
+   0.0004915721365250647,
+   0.9846610426902771
+  ]
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "model": "baseline",
+ "ckpt": "..\\runs\\r1_baseline\\best.pt",
+ "params": 163279,
+ "period": 512,
+ "tests": {
+  "resolution_and_range": {
+   "shapes": 8,
+   "failures": [
+    [
+     1,
+     2048,
+     "circular",
+     "shape",
+     [
+      3,
+      1,
+      1024
+     ]
+    ],
+    [
+     1,
+     2048,
+     "replicate",
+     "shape",
+     [
+      3,
+      1,
+      1024
+     ]
+    ]
+   ]
+  },
+  "wrap_equivariance_period_rolls": [
+   [
+    512,
+    512,
+    0.0
+   ],
+   [
+    512,
+    0,
+    0.0
+   ],
+   [
+    0,
+    -512,
+    0.0
+   ]
+  ],
+  "wrap_equivariance_period_ok": true,
+  "wrap_equivariance_1px_shifts": [
+   [
+    1,
+    1,
+    0.5559608936309814
+   ],
+   [
+    3,
+    5,
+    0.5559608936309814
+   ],
+   [
+    7,
+    0,
+    0.34677940607070923
+   ]
+  ],
+  "replicate_extension_maxabs": 0.5670552253723145,
+  "replicate_extension_ok": false,
+  "seam": {
+   "circular": {
+    "wrap_h": 0.024811170995235443,
+    "interior_h": 0.012478849850594997,
+    "ratio_h": 1.9882578356411937,
+    "wrap_w": 0.037902697920799255,
+    "interior_w": 0.011978521011769772,
+    "ratio_w": 3.1642218503901347
+   },
+   "replicate": {
+    "wrap_h": 0.04086006432771683,
+    "interior_h": 0.012387452647089958,
+    "ratio_h": 3.298504179333078,
+    "wrap_w": 0.0492495596408844,
+    "interior_w": 0.0119559857994318,
+    "ratio_w": 4.119238720007926
+   }
+  },
+  "gt_seam_ratio_h": [
+   4.52268123626709,
+   7.279305934906006,
+   0.0
+  ],
+  "gt_seam_ratio_w": [
+   5.052983283996582,
+   7.278684139251709,
+   0.0
+  ],
+  "tile_vs_whole_maxabs": 0.0,
+  "tile_vs_whole_ok": true
+ }
+}

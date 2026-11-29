@@ -1,0 +1,133 @@
+"""Inference helpers: exact native boundary handling for both wrapping modes.
+
+The domain rule is uniform for every model: the region of interest is embedded in a canvas
+that continues the image with the requested boundary rule (periodic or replicated) and that
+is at least two `radius` wider on every side.  The canvas is additionally grown to a
+multiple of `MUL` so the internal stride-2 decimation never needs a ragged pad; for the
+periodic rule the extra columns are still exactly the periodic extension, so the interior
+of the canvas is bit-identical to the infinite periodic domain.  The centre is cropped back
+out, so receptive-field radius + 1 keeps every hole and seam out of the result.
+"""
+from __future__ import annotations
+
+import numpy as np
+import torch
+
+from . import descriptor as D
+
+MUL = 16
+
+
+def _idx(n, start, count, size, mode):
+    i = np.arange(start, start + count)
+    if mode == "circular":
+        return np.mod(i, size)
+    return np.clip(i, 0, size - 1)
+
+
+def canvas_size(n, radius):
+    want = n + 2 * radius
+    return (want + MUL - 1) // MUL * MUL
+
+
+def extract(img, y0, x0, size, radius, mode):
+    """img [3,H,W] -> canvas [3, cy, cx] with the requested boundary rule."""
+    sy, sx = size if isinstance(size, (tuple, list)) else (size, size)
+    H, W = img.shape[-2:]
+    cy, cx = canvas_size(sy, radius), canvas_size(sx, radius)
+    iy = torch.from_numpy(_idx(H, y0 - radius, cy, H, mode)).long()
+    ix = torch.from_numpy(_idx(W, x0 - radius, cx, W, mode)).long()
+    return img[:, iy][:, :, ix]
+
+
+@torch.no_grad()
+def set_global(model, img):
+    """Global context vector from the whole image (fixed 64x64 thumbnail)."""
+    if not getattr(model, "has_global", False):
+        return
+    model.eval()
+    th = torch.nn.functional.adaptive_avg_pool2d(img[None], 64)
+    g = model.gview(th)
+    if getattr(model, "gh", None) is not None:
+        g = model.gh(g)
+    model.set_global(g)
+
+
+@torch.no_grad()
+def predict_region(model, img, y0, x0, size, mode="circular"):
+    """Predict the [y0,x0,y0+size,x0+size] region of `img` ([3,H,W] in [0,1])."""
+    model.eval()
+    model.pad_mode = mode
+    r = model.radius
+    sy, sx = size if isinstance(size, (tuple, list)) else (size, size)
+    canvas = extract(img, y0, x0, (sy, sx), r, mode)[None]
+    return model.predict(canvas)[0, :, r : r + sy, r : r + sx]
+
+
+@torch.no_grad()
+def predict_full(model, img, mode="circular", tile=512, reset_global=True):
+    """Full-resolution prediction; tiles with exact halos when `tile` > 0."""
+    model.eval()
+    model.pad_mode = mode
+    if reset_global:
+        set_global(model, img)
+    H, W = img.shape[-2:]
+    if tile <= 0:
+        return predict_region(model, img, 0, 0, (H, W), mode)
+    out = torch.zeros(3, H, W)
+    for y0 in range(0, H, tile):
+        for x0 in range(0, W, tile):
+            h, w = min(tile, H - y0), min(tile, W - x0)
+            out[:, y0 : y0 + h, x0 : x0 + w] = predict_region(model, img, y0, x0, (h, w), mode)
+    return out
+
+
+def _stats(img, mode):
+    from build_stats import stats_from_image
+
+    return stats_from_image(img[None], mode)
+
+
+@torch.no_grad()
+def descriptor_at(img, ys, xs, mode="circular", hint=0.5, pyr=None):
+    """Baseline input: the fixed 672-d descriptor at absolute pixel coordinates."""
+    if pyr is None:
+        pyr = D.build_pyramid(img[None], mode)
+    n = len(ys)
+    h = torch.full((n,), float(hint))
+    return D.sample(pyr, torch.as_tensor(ys).long(), torch.as_tensor(xs).long(), mode, h)
+
+
+@torch.no_grad()
+def _full_descriptor(model, img, mode, rows=16):
+    """The baseline's exact-domain path.
+
+    The octave pyramid is built on an explicitly extended image (`EXT` pixels of the run's
+    domain rule on every side) and is then sampled at wrapped / edge coordinates of the
+    *original* domain.  The pyramid's local support is ~16 px, so the extension radius makes
+    every level an exact function of the extended domain, and both boundary modes are exact.
+    """
+    model.eval()
+    H, W = img.shape[-2:]
+    pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
+    st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    out = torch.zeros(3, H, W)
+    for y0 in range(0, H, rows):
+        y1 = min(H, y0 + rows)
+        ys = torch.arange(y0, y1).repeat_interleave(W)
+        xs = torch.arange(0, W).repeat(y1 - y0)
+        d = D.sample_exact(pyr, ys, xs, H, W, mode, torch.full((len(ys),), 0.5))
+        if st is not None:
+            d = torch.cat([d, st.expand(len(ys), -1)], 1)
+        out[:, y0:y1] = model.predict(d).reshape(y1 - y0, W, 3).permute(2, 0, 1)
+    return out
+
+
+@torch.no_grad()
+def full_map(model, img, mode="circular", tile=512, rows=16, reset_global=True):
+    """Resolution-exact full-image prediction for any registered model."""
+    if getattr(model, "descriptor_model", False):
+        return _full_descriptor(model, img, mode, rows)
+    return predict_full(model, img, mode, tile, reset_global)
+
+

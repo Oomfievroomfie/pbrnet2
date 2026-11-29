@@ -1,0 +1,11 @@
+{
+ "tag": "r1_baseline",
+ "model": "baseline",
+ "n_params": 163279,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 303.5949216000736,
+ "best_mon_mse": 0.014487996697425842,
+ "best_step": 21472
+}

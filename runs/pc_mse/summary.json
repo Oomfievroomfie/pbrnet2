@@ -1,0 +1,11 @@
+{
+ "tag": "pc_mse",
+ "model": "pyrconv",
+ "n_params": 149435,
+ "steps": 488,
+ "px_per_step": 16384,
+ "budget": 8000000.0,
+ "wall": 58.01719980011694,
+ "best_macro_mse": 0.0287639977177605,
+ "best_step": 361
+}

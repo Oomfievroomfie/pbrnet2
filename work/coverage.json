@@ -1,0 +1,4994 @@
+[
+ {
+  "set": "AA2_dagger",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.401,
+   0.342,
+   0.314
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.54
+ },
+ {
+  "set": "AA2_dagger10",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.535,
+   0.478,
+   0.449
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.527
+ },
+ {
+  "set": "AA2_dagger2",
+  "split": "dev",
+  "size": "368x236",
+  "rgb": [
+   0.628,
+   0.28,
+   0.251
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.528
+ },
+ {
+  "set": "AA2_dagger3",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.608,
+   0.28,
+   0.541
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.528
+ },
+ {
+  "set": "AA2_dagger4",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.341,
+   0.28,
+   0.542
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.528
+ },
+ {
+  "set": "AA2_dagger5",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.339,
+   0.566,
+   0.542
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.528
+ },
+ {
+  "set": "AA2_dagger6",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.354,
+   0.571,
+   0.251
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.528
+ },
+ {
+  "set": "AA2_dagger7",
+  "split": "dev",
+  "size": "368x236",
+  "rgb": [
+   0.618,
+   0.571,
+   0.251
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.528
+ },
+ {
+  "set": "AA2_dagger8",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.337,
+   0.28,
+   0.251
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.527
+ },
+ {
+  "set": "AA2_dagger9",
+  "split": "train",
+  "size": "368x236",
+  "rgb": [
+   0.629,
+   0.571,
+   0.542
+  ],
+  "metal": 0.249,
+  "has_metal": true,
+  "flat": 0.527
+ },
+ {
+  "set": "AA2_helmet",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.704,
+   0.653,
+   0.635
+  ],
+  "metal": 0.223,
+  "has_metal": true,
+  "flat": 0.577
+ },
+ {
+  "set": "AA2_helmet2",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.485,
+   0.412,
+   0.33
+  ],
+  "metal": 0.223,
+  "has_metal": true,
+  "flat": 0.518
+ },
+ {
+  "set": "AA2_kn2",
+  "split": "holdout",
+  "size": "897x230",
+  "rgb": [
+   0.533,
+   0.532,
+   0.517
+  ],
+  "metal": 0.384,
+  "has_metal": true,
+  "flat": 0.708
+ },
+ {
+  "set": "AA3_cauldron",
+  "split": "holdout",
+  "size": "512x512",
+  "rgb": [
+   0.364,
+   0.337,
+   0.302
+  ],
+  "metal": 0.393,
+  "has_metal": true,
+  "flat": 0.574
+ },
+ {
+  "set": "AA3_chest",
+  "split": "train",
+  "size": "502x502",
+  "rgb": [
+   0.47,
+   0.408,
+   0.356
+  ],
+  "metal": 0.111,
+  "has_metal": true,
+  "flat": 0.522
+ },
+ {
+  "set": "AA3_kn3",
+  "split": "train",
+  "size": "455x137",
+  "rgb": [
+   0.616,
+   0.599,
+   0.53
+  ],
+  "metal": 0.851,
+  "has_metal": true,
+  "flat": 0.423
+ },
+ {
+  "set": "AA3_kn4",
+  "split": "train",
+  "size": "455x137",
+  "rgb": [
+   0.697,
+   0.734,
+   0.731
+  ],
+  "metal": 0.851,
+  "has_metal": true,
+  "flat": 0.444
+ },
+ {
+  "set": "AA3_kn5",
+  "split": "dev",
+  "size": "455x137",
+  "rgb": [
+   0.427,
+   0.374,
+   0.254
+  ],
+  "metal": 0.475,
+  "has_metal": true,
+  "flat": 0.654
+ },
+ {
+  "set": "AA3_suit",
+  "split": "train",
+  "size": "631x631",
+  "rgb": [
+   0.159,
+   0.134,
+   0.12
+  ],
+  "metal": 0.374,
+  "has_metal": true,
+  "flat": 0.546
+ },
+ {
+  "set": "AA3_suit2",
+  "split": "train",
+  "size": "631x631",
+  "rgb": [
+   0.146,
+   0.145,
+   0.152
+  ],
+  "metal": 0.374,
+  "has_metal": true,
+  "flat": 0.621
+ },
+ {
+  "set": "AA4_shoe",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.39,
+   0.341,
+   0.317
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.585
+ },
+ {
+  "set": "AA4_shoe10",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.291,
+   0.243,
+   0.219
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.604
+ },
+ {
+  "set": "AA4_shoe2",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.472,
+   0.163,
+   0.127
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.604
+ },
+ {
+  "set": "AA4_shoe3",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.458,
+   0.15,
+   0.401
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.6
+ },
+ {
+  "set": "AA4_shoe4",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.199,
+   0.191,
+   0.401
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.602
+ },
+ {
+  "set": "AA4_shoe5",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.199,
+   0.405,
+   0.401
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.6
+ },
+ {
+  "set": "AA4_shoe6",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.21,
+   0.425,
+   0.128
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.603
+ },
+ {
+  "set": "AA4_shoe7",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.473,
+   0.425,
+   0.128
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.6
+ },
+ {
+  "set": "AA4_shoe8",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.473,
+   0.425,
+   0.401
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.6
+ },
+ {
+  "set": "AA4_shoe9",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.199,
+   0.15,
+   0.127
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.602
+ },
+ {
+  "set": "AA5_book",
+  "split": "train",
+  "size": "572x572",
+  "rgb": [
+   0.543,
+   0.472,
+   0.422
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.406
+ },
+ {
+  "set": "AA5_book2",
+  "split": "train",
+  "size": "572x572",
+  "rgb": [
+   0.293,
+   0.346,
+   0.385
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.457
+ },
+ {
+  "set": "AA5_book3",
+  "split": "train",
+  "size": "572x572",
+  "rgb": [
+   0.739,
+   0.769,
+   0.729
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.468
+ },
+ {
+  "set": "AA6_banjara",
+  "split": "train",
+  "size": "256x512",
+  "rgb": [
+   0.717,
+   0.497,
+   0.415
+  ],
+  "metal": 0.025,
+  "has_metal": true,
+  "flat": 0.284
+ },
+ {
+  "set": "AA7_statue",
+  "split": "holdout",
+  "size": "512x512",
+  "rgb": [
+   0.26,
+   0.262,
+   0.259
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.75
+ },
+ {
+  "set": "AAW_chainmail",
+  "split": "train",
+  "size": "467x467",
+  "rgb": [
+   0.333,
+   0.308,
+   0.263
+  ],
+  "metal": 0.377,
+  "has_metal": true,
+  "flat": 0.174
+ },
+ {
+  "set": "AAW_chainmail2",
+  "split": "train",
+  "size": "467x467",
+  "rgb": [
+   0.208,
+   0.164,
+   0.232
+  ],
+  "metal": 0.377,
+  "has_metal": true,
+  "flat": 0.199
+ },
+ {
+  "set": "AAW_gauntlet",
+  "split": "train",
+  "size": "1214x512",
+  "rgb": [
+   0.349,
+   0.301,
+   0.264
+  ],
+  "metal": 0.478,
+  "has_metal": true,
+  "flat": 0.455
+ },
+ {
+  "set": "AA_bad",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.2,
+   0.284,
+   0.169
+  ],
+  "metal": 0.385,
+  "has_metal": true,
+  "flat": 0.259
+ },
+ {
+  "set": "AA_knife",
+  "split": "dev",
+  "size": "1024x256",
+  "rgb": [
+   0.657,
+   0.634,
+   0.629
+  ],
+  "metal": 0.241,
+  "has_metal": true,
+  "flat": 0.656
+ },
+ {
+  "set": "AA_ring0",
+  "split": "train",
+  "size": "528x423",
+  "rgb": [
+   0.518,
+   0.497,
+   0.529
+  ],
+  "metal": 0.295,
+  "has_metal": true,
+  "flat": 0.579
+ },
+ {
+  "set": "AA_ring1",
+  "split": "train",
+  "size": "528x423",
+  "rgb": [
+   0.264,
+   0.218,
+   0.176
+  ],
+  "metal": 0.295,
+  "has_metal": true,
+  "flat": 0.543
+ },
+ {
+  "set": "AA_ring2",
+  "split": "holdout",
+  "size": "688x567",
+  "rgb": [
+   0.511,
+   0.441,
+   0.45
+  ],
+  "metal": 0.112,
+  "has_metal": true,
+  "flat": 0.585
+ },
+ {
+  "set": "AA_ring3",
+  "split": "train",
+  "size": "528x423",
+  "rgb": [
+   0.277,
+   0.425,
+   0.346
+  ],
+  "metal": 0.295,
+  "has_metal": true,
+  "flat": 0.509
+ },
+ {
+  "set": "AA_ring4",
+  "split": "train",
+  "size": "528x423",
+  "rgb": [
+   0.403,
+   0.334,
+   0.19
+  ],
+  "metal": 0.295,
+  "has_metal": true,
+  "flat": 0.51
+ },
+ {
+  "set": "AA_ring5",
+  "split": "train",
+  "size": "528x423",
+  "rgb": [
+   0.702,
+   0.567,
+   0.528
+  ],
+  "metal": 0.295,
+  "has_metal": true,
+  "flat": 0.544
+ },
+ {
+  "set": "AA_ring6",
+  "split": "train",
+  "size": "528x423",
+  "rgb": [
+   0.34,
+   0.332,
+   0.14
+  ],
+  "metal": 0.295,
+  "has_metal": true,
+  "flat": 0.516
+ },
+ {
+  "set": "AA_tub",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.578,
+   0.523,
+   0.46
+  ],
+  "metal": 0.038,
+  "has_metal": true,
+  "flat": 0.602
+ },
+ {
+  "set": "AA_tub2",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.225,
+   0.167,
+   0.093
+  ],
+  "metal": 0.038,
+  "has_metal": true,
+  "flat": 0.633
+ },
+ {
+  "set": "AA_tub3",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.334,
+   0.265,
+   0.087
+  ],
+  "metal": 0.038,
+  "has_metal": true,
+  "flat": 0.623
+ },
+ {
+  "set": "AC_junk",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.488,
+   0.414,
+   0.344
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.542
+ },
+ {
+  "set": "AC_junk2",
+  "split": "train",
+  "size": "512x512",
+  "rgb": [
+   0.459,
+   0.4,
+   0.358
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.438
+ },
+ {
+  "set": "AC_junk3",
+  "split": "train",
+  "size": "256x256",
+  "rgb": [
+   0.471,
+   0.436,
+   0.392
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.521
+ },
+ {
+  "set": "AF_bear",
+  "split": "train",
+  "size": "769x512",
+  "rgb": [
+   0.648,
+   0.537,
+   0.423
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.187
+ },
+ {
+  "set": "AF_fur",
+  "split": "train",
+  "size": "774x512",
+  "rgb": [
+   0.465,
+   0.335,
+   0.262
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.031
+ },
+ {
+  "set": "AF_fur2",
+  "split": "train",
+  "size": "768x512",
+  "rgb": [
+   0.358,
+   0.338,
+   0.314
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.009
+ },
+ {
+  "set": "AHM_CheeseBox_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.551,
+   0.408,
+   0.292
+  ],
+  "metal": 0.007,
+  "has_metal": true,
+  "flat": 0.423
+ },
+ {
+  "set": "AHM_Lantern_01_brass",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.307,
+   0.252,
+   0.189
+  ],
+  "metal": 0.633,
+  "has_metal": true,
+  "flat": 0.608
+ },
+ {
+  "set": "AHM_Television_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.3,
+   0.29,
+   0.28
+  ],
+  "metal": 0.096,
+  "has_metal": true,
+  "flat": 0.766
+ },
+ {
+  "set": "AHM_antique_estoc",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.473,
+   0.462,
+   0.424
+  ],
+  "metal": 0.665,
+  "has_metal": true,
+  "flat": 0.414
+ },
+ {
+  "set": "AHM_barrel_stove",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.484,
+   0.355,
+   0.279
+  ],
+  "metal": 0.25,
+  "has_metal": true,
+  "flat": 0.228
+ },
+ {
+  "set": "AHM_bench_vice_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.512,
+   0.489,
+   0.458
+  ],
+  "metal": 0.286,
+  "has_metal": true,
+  "flat": 0.409
+ },
+ {
+  "set": "AHM_brass_goblet_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.621,
+   0.507,
+   0.352
+  ],
+  "metal": 0.874,
+  "has_metal": true,
+  "flat": 0.454
+ },
+ {
+  "set": "AHM_brass_pan_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.694,
+   0.526,
+   0.362
+  ],
+  "metal": 0.893,
+  "has_metal": true,
+  "flat": 0.571
+ },
+ {
+  "set": "AHM_cannon_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.255,
+   0.205,
+   0.167
+  ],
+  "metal": 0.422,
+  "has_metal": true,
+  "flat": 0.24
+ },
+ {
+  "set": "AHM_chinese_stool",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.245,
+   0.175,
+   0.139
+  ],
+  "metal": 0.003,
+  "has_metal": true,
+  "flat": 0.807
+ },
+ {
+  "set": "AHM_hand_plane_no4",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.334,
+   0.272,
+   0.222
+  ],
+  "metal": 0.305,
+  "has_metal": true,
+  "flat": 0.441
+ },
+ {
+  "set": "AHM_handsaw_wood",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.444,
+   0.382,
+   0.325
+  ],
+  "metal": 0.219,
+  "has_metal": true,
+  "flat": 0.295
+ },
+ {
+  "set": "AHM_horse_head",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.429,
+   0.364,
+   0.307
+  ],
+  "metal": 0.869,
+  "has_metal": true,
+  "flat": 0.635
+ },
+ {
+  "set": "AHM_kite_shield_body",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.321,
+   0.264,
+   0.245
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.317
+ },
+ {
+  "set": "AHM_machete",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.299,
+   0.263,
+   0.243
+  ],
+  "metal": 0.244,
+  "has_metal": true,
+  "flat": 0.262
+ },
+ {
+  "set": "AHM_metal_trash_can",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.413,
+   0.392,
+   0.362
+  ],
+  "metal": 0.621,
+  "has_metal": true,
+  "flat": 0.53
+ },
+ {
+  "set": "AHM_old_tyre",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.111,
+   0.099,
+   0.088
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.269
+ },
+ {
+  "set": "AHM_painted_wooden_cabinet",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.414,
+   0.371,
+   0.326
+  ],
+  "metal": 0.015,
+  "has_metal": true,
+  "flat": 0.43
+ },
+ {
+  "set": "AHM_painted_wooden_stool",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.517,
+   0.475,
+   0.427
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.53
+ },
+ {
+  "set": "AHM_planter_box_01",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.242,
+   0.2,
+   0.152
+  ],
+  "metal": 0.035,
+  "has_metal": true,
+  "flat": 0.354
+ },
+ {
+  "set": "AHM_pot_enamel_01",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.453,
+   0.356,
+   0.304
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.828
+ },
+ {
+  "set": "AHM_quiver_tree_02",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.349,
+   0.33,
+   0.23
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.362
+ },
+ {
+  "set": "AHM_rusted_spade_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.385,
+   0.329,
+   0.276
+  ],
+  "metal": 0.357,
+  "has_metal": true,
+  "flat": 0.437
+ },
+ {
+  "set": "AHM_scandinavian_masonry_heater",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.464,
+   0.475,
+   0.518
+  ],
+  "metal": 0.568,
+  "has_metal": true,
+  "flat": 0.293
+ },
+ {
+  "set": "AHM_small_lpg_tank",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.351,
+   0.207,
+   0.177
+  ],
+  "metal": 0.145,
+  "has_metal": true,
+  "flat": 0.412
+ },
+ {
+  "set": "AHM_sofa_02",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.09,
+   0.058,
+   0.03
+  ],
+  "metal": 0.0,
+  "has_metal": true,
+  "flat": 0.898
+ },
+ {
+  "set": "AHM_treasure_chest",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.387,
+   0.286,
+   0.237
+  ],
+  "metal": 0.363,
+  "has_metal": true,
+  "flat": 0.18
+ },
+ {
+  "set": "AHM_trowel_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.443,
+   0.4,
+   0.368
+  ],
+  "metal": 0.664,
+  "has_metal": true,
+  "flat": 0.672
+ },
+ {
+  "set": "AHM_watering_can_metal_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.528,
+   0.524,
+   0.525
+  ],
+  "metal": 0.374,
+  "has_metal": true,
+  "flat": 0.289
+ },
+ {
+  "set": "AHM_wicker_basket_02",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.658,
+   0.475,
+   0.302
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.064
+ },
+ {
+  "set": "AHM_wine_barrel_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.338,
+   0.243,
+   0.167
+  ],
+  "metal": 0.106,
+  "has_metal": true,
+  "flat": 0.398
+ },
+ {
+  "set": "AHM_wooden_bucket_01",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.374,
+   0.249,
+   0.159
+  ],
+  "metal": 0.122,
+  "has_metal": true,
+  "flat": 0.333
+ },
+ {
+  "set": "AHM_wooden_hammer_01",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.407,
+   0.32,
+   0.247
+  ],
+  "metal": 0.398,
+  "has_metal": true,
+  "flat": 0.601
+ },
+ {
+  "set": "AHT_brick_floor",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.392,
+   0.34,
+   0.273
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.552
+ },
+ {
+  "set": "AHT_coast_land_rocks_01",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.324,
+   0.266,
+   0.182
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.022
+ },
+ {
+  "set": "AHT_forrest_sand_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.499,
+   0.42,
+   0.342
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AHT_large_pebbles",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.26,
+   0.23,
+   0.196
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.522
+ },
+ {
+  "set": "AHT_large_sandstone_blocks",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.336,
+   0.326,
+   0.293
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.124
+ },
+ {
+  "set": "AHT_medieval_blocks_02",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.673,
+   0.531,
+   0.416
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "AHT_metal_grate_rusty",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.509,
+   0.326,
+   0.197
+  ],
+  "metal": 0.086,
+  "has_metal": true,
+  "flat": 0.062
+ },
+ {
+  "set": "AHT_muddy_tracks",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.313,
+   0.186,
+   0.108
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.418
+ },
+ {
+  "set": "AHT_patterned_brick_wall_02",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.368,
+   0.321,
+   0.287
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.405
+ },
+ {
+  "set": "AHT_patterned_cobblestone_02",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.373,
+   0.319,
+   0.256
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.08
+ },
+ {
+  "set": "AHT_peeling_painted_wall",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.588,
+   0.424,
+   0.364
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.87
+ },
+ {
+  "set": "AHT_plaster_brick_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.427,
+   0.391,
+   0.245
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AHT_rabdentse_ruins_wall",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.268,
+   0.233,
+   0.192
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.205
+ },
+ {
+  "set": "AHT_raked_dirt",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.438,
+   0.388,
+   0.315
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.625
+ },
+ {
+  "set": "AHT_rock_wall_13",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.298,
+   0.259,
+   0.223
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.245
+ },
+ {
+  "set": "AHT_rocky_terrain",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.404,
+   0.313,
+   0.181
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.074
+ },
+ {
+  "set": "AHT_roof_07",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.415,
+   0.38,
+   0.307
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.053
+ },
+ {
+  "set": "AHT_rough_wood",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.417,
+   0.383,
+   0.341
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.018
+ },
+ {
+  "set": "AHT_sandstone_brick_wall_01",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.292,
+   0.201,
+   0.143
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.048
+ },
+ {
+  "set": "AHT_slate_floor",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.165,
+   0.117,
+   0.118
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.762
+ },
+ {
+  "set": "AHT_snow_04",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.599,
+   0.595,
+   0.577
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.215
+ },
+ {
+  "set": "AHT_snow_05",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.662,
+   0.65,
+   0.631
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.112
+ },
+ {
+  "set": "AHT_volcanic_herringbone_01",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.298,
+   0.278,
+   0.256
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.28
+ },
+ {
+  "set": "AHT_wood_inlaid_stone_wall",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.393,
+   0.32,
+   0.246
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.297
+ },
+ {
+  "set": "AHT_wooden_gate",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.256,
+   0.16,
+   0.102
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.71
+ },
+ {
+  "set": "AHT_yellow_plaster_02",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.404,
+   0.344,
+   0.265
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.741
+ },
+ {
+  "set": "AM_BP1",
+  "split": "holdout",
+  "size": "451x579",
+  "rgb": [
+   0.21,
+   0.191,
+   0.183
+  ],
+  "metal": 0.58,
+  "has_metal": true,
+  "flat": 0.326
+ },
+ {
+  "set": "AM_BP2",
+  "split": "train",
+  "size": "488x587",
+  "rgb": [
+   0.555,
+   0.507,
+   0.469
+  ],
+  "metal": 0.688,
+  "has_metal": true,
+  "flat": 0.608
+ },
+ {
+  "set": "AM_BP3",
+  "split": "train",
+  "size": "451x579",
+  "rgb": [
+   0.222,
+   0.203,
+   0.195
+  ],
+  "metal": 0.547,
+  "has_metal": true,
+  "flat": 0.261
+ },
+ {
+  "set": "AM_BP4",
+  "split": "train",
+  "size": "488x587",
+  "rgb": [
+   0.314,
+   0.335,
+   0.327
+  ],
+  "metal": 0.688,
+  "has_metal": true,
+  "flat": 0.494
+ },
+ {
+  "set": "AM_BP5",
+  "split": "train",
+  "size": "488x587",
+  "rgb": [
+   0.373,
+   0.324,
+   0.305
+  ],
+  "metal": 0.688,
+  "has_metal": true,
+  "flat": 0.735
+ },
+ {
+  "set": "AM_BP6",
+  "split": "train",
+  "size": "488x587",
+  "rgb": [
+   0.41,
+   0.35,
+   0.339
+  ],
+  "metal": 0.688,
+  "has_metal": true,
+  "flat": 0.536
+ },
+ {
+  "set": "AZ_paneling",
+  "split": "dev",
+  "size": "480x480",
+  "rgb": [
+   0.502,
+   0.502,
+   0.482
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "AZ_paving 1",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.477,
+   0.506,
+   0.514
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "AZ_paving 6",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.591,
+   0.603,
+   0.592
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.147
+ },
+ {
+  "set": "AZ_planks",
+  "split": "holdout",
+  "size": "480x480",
+  "rgb": [
+   0.554,
+   0.538,
+   0.519
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_rock 1",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.593,
+   0.568,
+   0.534
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "AZ_stone 3",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.535,
+   0.508,
+   0.537
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_stone wall 10",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.439,
+   0.399,
+   0.398
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.009
+ },
+ {
+  "set": "AZ_stone wall 11",
+  "split": "holdout",
+  "size": "480x480",
+  "rgb": [
+   0.677,
+   0.608,
+   0.601
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_stone wall 2",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.412,
+   0.394,
+   0.379
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_stone wall 3",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.554,
+   0.555,
+   0.53
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.008
+ },
+ {
+  "set": "AZ_stone wall 4",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.414,
+   0.415,
+   0.409
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_stone wall 8",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.598,
+   0.555,
+   0.471
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_stone wall 9",
+  "split": "dev",
+  "size": "480x480",
+  "rgb": [
+   0.621,
+   0.57,
+   0.558
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_thatch 1",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.454,
+   0.438,
+   0.473
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_tile roof 1",
+  "split": "dev",
+  "size": "480x480",
+  "rgb": [
+   0.542,
+   0.459,
+   0.412
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "AZ_tile roof 2",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.705,
+   0.605,
+   0.56
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.621
+ },
+ {
+  "set": "AZ_wood floor 1",
+  "split": "holdout",
+  "size": "480x480",
+  "rgb": [
+   0.56,
+   0.489,
+   0.461
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.026
+ },
+ {
+  "set": "AZ_wood floor 2",
+  "split": "train",
+  "size": "480x480",
+  "rgb": [
+   0.575,
+   0.503,
+   0.472
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.004
+ },
+ {
+  "set": "Asphalt016#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.304,
+   0.298,
+   0.298
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "Asphalt029B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.708,
+   0.261,
+   0.253
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.585
+ },
+ {
+  "set": "Bamboo001B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.662,
+   0.575,
+   0.287
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.882
+ },
+ {
+  "set": "Bamboo002B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.704,
+   0.648,
+   0.422
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.489
+ },
+ {
+  "set": "Bark001#1K",
+  "split": "dev",
+  "size": "512x1024",
+  "rgb": [
+   0.484,
+   0.476,
+   0.449
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Bark004#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.597,
+   0.553,
+   0.519
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.003
+ },
+ {
+  "set": "Bark005#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.331,
+   0.341,
+   0.264
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.915
+ },
+ {
+  "set": "Bark006#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.576,
+   0.553,
+   0.523
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Bark007#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.636,
+   0.625,
+   0.524
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Bark009#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.803,
+   0.796,
+   0.673
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.291
+ },
+ {
+  "set": "Bark013#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.518,
+   0.503,
+   0.322
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Bark014#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.475,
+   0.401,
+   0.315
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "Bark015#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.545,
+   0.476,
+   0.311
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Bricks024#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.792,
+   0.782,
+   0.76
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Bricks034#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.403,
+   0.404,
+   0.414
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.548
+ },
+ {
+  "set": "Bricks040#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.383,
+   0.377,
+   0.355
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.189
+ },
+ {
+  "set": "Bricks040#1K2",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.382,
+   0.363,
+   0.368
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.093
+ },
+ {
+  "set": "Bricks047#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.429,
+   0.362,
+   0.298
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.241
+ },
+ {
+  "set": "Bricks049#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.346,
+   0.324,
+   0.302
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.188
+ },
+ {
+  "set": "Bricks054#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.575,
+   0.491,
+   0.444
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.314
+ },
+ {
+  "set": "Bricks073C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.305,
+   0.275,
+   0.251
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.004
+ },
+ {
+  "set": "Bricks075B#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.238,
+   0.235,
+   0.183
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.007
+ },
+ {
+  "set": "Bricks076C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.323,
+   0.31,
+   0.234
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.025
+ },
+ {
+  "set": "Bricks078#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.662,
+   0.635,
+   0.541
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.075
+ },
+ {
+  "set": "Bricks095#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.637,
+   0.584,
+   0.334
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.068
+ },
+ {
+  "set": "Bricks102#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.506,
+   0.457,
+   0.351
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.012
+ },
+ {
+  "set": "Carpet004#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.447,
+   0.45,
+   0.453
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Carpet016#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.736,
+   0.691,
+   0.578
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.237
+ },
+ {
+  "set": "Chainmail002#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.321,
+   0.324,
+   0.332
+  ],
+  "metal": 0.597,
+  "has_metal": true,
+  "flat": 0.0
+ },
+ {
+  "set": "Chainmail003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.28,
+   0.283,
+   0.29
+  ],
+  "metal": 0.626,
+  "has_metal": true,
+  "flat": 0.005
+ },
+ {
+  "set": "Chipboard007#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.79,
+   0.635,
+   0.444
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "Clay003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.733,
+   0.392,
+   0.283
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Concrete004#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.605,
+   0.62,
+   0.639
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.291
+ },
+ {
+  "set": "Concrete020#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.485,
+   0.488,
+   0.508
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.775
+ },
+ {
+  "set": "Concrete041C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.353,
+   0.319,
+   0.294
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.585
+ },
+ {
+  "set": "Concrete047B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.565,
+   0.512,
+   0.432
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.008
+ },
+ {
+  "set": "CorrugatedSteel007B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.436,
+   0.478,
+   0.476
+  ],
+  "metal": 0.015,
+  "has_metal": true,
+  "flat": 0.282
+ },
+ {
+  "set": "CorrugatedSteel008A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.817,
+   0.84,
+   0.008
+  ],
+  "metal": 0.002,
+  "has_metal": true,
+  "flat": 0.99
+ },
+ {
+  "set": "CorrugatedSteel008C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.722,
+   0.71,
+   0.02
+  ],
+  "metal": 0.01,
+  "has_metal": true,
+  "flat": 0.309
+ },
+ {
+  "set": "DiamondPlate003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.46,
+   0.488,
+   0.489
+  ],
+  "metal": 0.684,
+  "has_metal": true,
+  "flat": 0.719
+ },
+ {
+  "set": "DiamondPlate004#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.463,
+   0.486,
+   0.493
+  ],
+  "metal": 0.624,
+  "has_metal": true,
+  "flat": 0.341
+ },
+ {
+  "set": "DiamondPlate007B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.875,
+   0.824,
+   0.778
+  ],
+  "metal": 0.112,
+  "has_metal": true,
+  "flat": 0.388
+ },
+ {
+  "set": "DiamondPlate007C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.706,
+   0.678,
+   0.655
+  ],
+  "metal": 0.345,
+  "has_metal": true,
+  "flat": 0.164
+ },
+ {
+  "set": "DiamondPlate008D#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.399,
+   0.395,
+   0.405
+  ],
+  "metal": 0.46,
+  "has_metal": true,
+  "flat": 0.391
+ },
+ {
+  "set": "DiamondPlate009#1K",
+  "split": "qual",
+  "size": "1024x1024",
+  "rgb": [
+   0.435,
+   0.389,
+   0.336
+  ],
+  "metal": 0.027,
+  "has_metal": true,
+  "flat": 0.039
+ },
+ {
+  "set": "Door002#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.604,
+   0.536,
+   0.439
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.68
+ },
+ {
+  "set": "Fabric003#1K",
+  "split": "holdout",
+  "size": "578x1024",
+  "rgb": [
+   0.242,
+   0.292,
+   0.354
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric005#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.364,
+   0.408,
+   0.552
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric006#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.816,
+   0.545,
+   0.593
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric020#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.184,
+   0.178,
+   0.494
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.02
+ },
+ {
+  "set": "Fabric021#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.175,
+   0.27,
+   0.117
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.733
+ },
+ {
+  "set": "Fabric022#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.143,
+   0.209,
+   0.269
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric024#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.181,
+   0.457,
+   0.225
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric025#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.472,
+   0.39,
+   0.196
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric028#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.452,
+   0.436,
+   0.37
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric034#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.632,
+   0.624,
+   0.648
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric038#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.372,
+   0.533,
+   0.884
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric056#1K",
+  "split": "qual",
+  "size": "1024x1024",
+  "rgb": [
+   0.535,
+   0.502,
+   0.99
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.425
+ },
+ {
+  "set": "Fabric058#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.843,
+   0.787,
+   0.846
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.03
+ },
+ {
+  "set": "Fabric069#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.237,
+   0.314,
+   0.508
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric072#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.232,
+   0.289,
+   0.458
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "Fabric075#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.247,
+   0.303,
+   0.386
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric077#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.368,
+   0.416,
+   0.468
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric079#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.281,
+   0.281,
+   0.281
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Fabric080#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.676,
+   0.519,
+   0.558
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.069
+ },
+ {
+  "set": "Fabric081A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.298,
+   0.544,
+   0.721
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Fabric081B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.77,
+   0.802,
+   0.826
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.255
+ },
+ {
+  "set": "Fence007B#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.458,
+   0.421,
+   0.404
+  ],
+  "metal": 0.658,
+  "has_metal": true,
+  "flat": 0.043
+ },
+ {
+  "set": "GlazedTerracotta001#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.594,
+   0.333,
+   0.178
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.984
+ },
+ {
+  "set": "Grass005#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.398,
+   0.517,
+   0.171
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Grass007#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.376,
+   0.497,
+   0.159
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.039
+ },
+ {
+  "set": "Gravel022#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.499,
+   0.482,
+   0.437
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.037
+ },
+ {
+  "set": "Gravel024#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.294,
+   0.29,
+   0.276
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.045
+ },
+ {
+  "set": "Gravel026#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.627,
+   0.581,
+   0.539
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.024
+ },
+ {
+  "set": "Gravel027#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.787,
+   0.676,
+   0.387
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.044
+ },
+ {
+  "set": "Gravel029#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.299,
+   0.268,
+   0.169
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.003
+ },
+ {
+  "set": "Ground003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.514,
+   0.491,
+   0.294
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground008#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.482,
+   0.446,
+   0.427
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.01
+ },
+ {
+  "set": "Ground011#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.558,
+   0.497,
+   0.476
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Ground013#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.483,
+   0.474,
+   0.349
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground020#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.469,
+   0.46,
+   0.422
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground028#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.606,
+   0.591,
+   0.551
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground030#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.629,
+   0.609,
+   0.568
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.126
+ },
+ {
+  "set": "Ground033#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.857,
+   0.745,
+   0.594
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.751
+ },
+ {
+  "set": "Ground036#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.44,
+   0.423,
+   0.415
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground037#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.598,
+   0.576,
+   0.343
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground038#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.542,
+   0.492,
+   0.479
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground039#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.539,
+   0.472,
+   0.453
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground047#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.298,
+   0.24,
+   0.125
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.017
+ },
+ {
+  "set": "Ground048#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.329,
+   0.244,
+   0.2
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground049C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.608,
+   0.526,
+   0.413
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.249
+ },
+ {
+  "set": "Ground050#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.618,
+   0.528,
+   0.404
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.92
+ },
+ {
+  "set": "Ground051#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.39,
+   0.325,
+   0.235
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.829
+ },
+ {
+  "set": "Ground068#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.435,
+   0.358,
+   0.168
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground070#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.542,
+   0.394,
+   0.228
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "Ground071#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.505,
+   0.401,
+   0.289
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground072#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.566,
+   0.45,
+   0.324
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground074#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.591,
+   0.512,
+   0.317
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Ground085#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.481,
+   0.386,
+   0.277
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Ground096C#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.876,
+   0.799,
+   0.682
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.904
+ },
+ {
+  "set": "Ground102#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.215,
+   0.186,
+   0.13
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.555
+ },
+ {
+  "set": "Ice003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.288,
+   0.348,
+   0.351
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.559
+ },
+ {
+  "set": "Ivory001B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.812,
+   0.754,
+   0.585
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Lava003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.307,
+   0.216,
+   0.235
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.174
+ },
+ {
+  "set": "Leather002#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.138,
+   0.098,
+   0.058
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.999
+ },
+ {
+  "set": "Leather003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.384,
+   0.286,
+   0.187
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.431
+ },
+ {
+  "set": "Leather004#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.709,
+   0.608,
+   0.502
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.999
+ },
+ {
+  "set": "Leather008#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.129,
+   0.123,
+   0.121
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.317
+ },
+ {
+  "set": "Leather018#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.888,
+   0.886,
+   0.825
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Leather022#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.241,
+   0.17,
+   0.076
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Leather033C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.432,
+   0.264,
+   0.202
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Leather034B#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.174,
+   0.134,
+   0.123
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.766
+ },
+ {
+  "set": "Leather034C#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.116,
+   0.156,
+   0.166
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.851
+ },
+ {
+  "set": "ManholeCover001#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.278,
+   0.246,
+   0.232
+  ],
+  "metal": 0.332,
+  "has_metal": true,
+  "flat": 0.608
+ },
+ {
+  "set": "ManholeCover003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.298,
+   0.291,
+   0.282
+  ],
+  "metal": 0.284,
+  "has_metal": true,
+  "flat": 0.426
+ },
+ {
+  "set": "Metal022#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.512,
+   0.48,
+   0.437
+  ],
+  "metal": 0.505,
+  "has_metal": true,
+  "flat": 0.037
+ },
+ {
+  "set": "MetalPlates010#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.545,
+   0.476,
+   0.443
+  ],
+  "metal": 0.708,
+  "has_metal": true,
+  "flat": 0.053
+ },
+ {
+  "set": "MetalPlates011#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.362,
+   0.168,
+   0.072
+  ],
+  "metal": 0.003,
+  "has_metal": true,
+  "flat": 0.712
+ },
+ {
+  "set": "MetalPlates012#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.367,
+   0.24,
+   0.174
+  ],
+  "metal": 0.303,
+  "has_metal": true,
+  "flat": 0.367
+ },
+ {
+  "set": "MetalPlates013#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.357,
+   0.327,
+   0.315
+  ],
+  "metal": 0.903,
+  "has_metal": true,
+  "flat": 0.336
+ },
+ {
+  "set": "Moss001#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.514,
+   0.509,
+   0.368
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Paint002#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.117,
+   0.594,
+   0.867
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Paint002G#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.142,
+   0.77,
+   0.798
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Paint006#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.735,
+   0.749,
+   0.076
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "PaintedPlaster001#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.787,
+   0.243,
+   0.199
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.401
+ },
+ {
+  "set": "PaintedPlaster008#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.464,
+   0.459,
+   0.46
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.225
+ },
+ {
+  "set": "PaintedPlaster010#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.509,
+   0.471,
+   0.403
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.251
+ },
+ {
+  "set": "PaintedPlaster014#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.568,
+   0.556,
+   0.522
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.266
+ },
+ {
+  "set": "PaintedPlaster016#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.537,
+   0.515,
+   0.47
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.319
+ },
+ {
+  "set": "PaintedWood006B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.741,
+   0.525,
+   0.381
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.116
+ },
+ {
+  "set": "PaintedWood009B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.422,
+   0.551,
+   0.433
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.018
+ },
+ {
+  "set": "Paper001#1K",
+  "split": "train",
+  "size": "1024x600",
+  "rgb": [
+   0.959,
+   0.955,
+   0.947
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.998
+ },
+ {
+  "set": "PavingStones004#1K",
+  "split": "train",
+  "size": "858x1024",
+  "rgb": [
+   0.372,
+   0.368,
+   0.346
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.674
+ },
+ {
+  "set": "PavingStones005#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.531,
+   0.547,
+   0.526
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.011
+ },
+ {
+  "set": "PavingStones018#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.592,
+   0.591,
+   0.579
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.002
+ },
+ {
+  "set": "PavingStones045#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.489,
+   0.461,
+   0.43
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.275
+ },
+ {
+  "set": "PavingStones050#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.386,
+   0.35,
+   0.325
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "PavingStones051#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.474,
+   0.46,
+   0.449
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "PavingStones053#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.636,
+   0.631,
+   0.499
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "PavingStones054#1K",
+  "split": "train",
+  "size": "683x1024",
+  "rgb": [
+   0.543,
+   0.505,
+   0.395
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.013
+ },
+ {
+  "set": "PavingStones055#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.684,
+   0.706,
+   0.709
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.168
+ },
+ {
+  "set": "PavingStones057#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.421,
+   0.413,
+   0.404
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.286
+ },
+ {
+  "set": "PavingStones084#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.277,
+   0.239,
+   0.169
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.028
+ },
+ {
+  "set": "PavingStones085#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.313,
+   0.233,
+   0.197
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.047
+ },
+ {
+  "set": "PavingStones086#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.276,
+   0.21,
+   0.183
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.048
+ },
+ {
+  "set": "PavingStones089#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.191,
+   0.171,
+   0.152
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.092
+ },
+ {
+  "set": "PavingStones094#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.546,
+   0.516,
+   0.526
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.696
+ },
+ {
+  "set": "PavingStones107#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.569,
+   0.55,
+   0.529
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "PavingStones113#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.534,
+   0.514,
+   0.361
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.022
+ },
+ {
+  "set": "PavingStones114#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.639,
+   0.478,
+   0.414
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.367
+ },
+ {
+  "set": "PavingStones115A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.508,
+   0.509,
+   0.531
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.081
+ },
+ {
+  "set": "PavingStones116#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.566,
+   0.524,
+   0.437
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.011
+ },
+ {
+  "set": "PavingStones121#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.594,
+   0.55,
+   0.502
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.178
+ },
+ {
+  "set": "PavingStones122#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.44,
+   0.382,
+   0.32
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.093
+ },
+ {
+  "set": "PavingStones125B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.627,
+   0.607,
+   0.556
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.014
+ },
+ {
+  "set": "PavingStones129#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.472,
+   0.44,
+   0.416
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.219
+ },
+ {
+  "set": "PavingStones138#1K",
+  "split": "train",
+  "size": "512x1024",
+  "rgb": [
+   0.594,
+   0.567,
+   0.435
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.04
+ },
+ {
+  "set": "PavingStones142#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.495,
+   0.463,
+   0.365
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.009
+ },
+ {
+  "set": "PavingStones148#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.451,
+   0.424,
+   0.355
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.145
+ },
+ {
+  "set": "PavingStones148#1K2",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.193,
+   0.192,
+   0.198
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.174
+ },
+ {
+  "set": "PavingStones149#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.588,
+   0.553,
+   0.465
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.168
+ },
+ {
+  "set": "PavingStones150#1K",
+  "split": "dev",
+  "size": "1024x512",
+  "rgb": [
+   0.488,
+   0.445,
+   0.366
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.147
+ },
+ {
+  "set": "Planks002#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.61,
+   0.566,
+   0.503
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.344
+ },
+ {
+  "set": "Planks013#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.316,
+   0.255,
+   0.195
+  ],
+  "metal": 0.004,
+  "has_metal": true,
+  "flat": 0.029
+ },
+ {
+  "set": "Planks023A#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.349,
+   0.31,
+   0.273
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.341
+ },
+ {
+  "set": "Planks024C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.131,
+   0.112,
+   0.058
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.2
+ },
+ {
+  "set": "Planks025B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.162,
+   0.138,
+   0.095
+  ],
+  "metal": 0.0,
+  "has_metal": true,
+  "flat": 0.036
+ },
+ {
+  "set": "Planks027A#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.499,
+   0.466,
+   0.414
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.023
+ },
+ {
+  "set": "Planks027B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.444,
+   0.404,
+   0.335
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.015
+ },
+ {
+  "set": "Planks031C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.225,
+   0.248,
+   0.128
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.045
+ },
+ {
+  "set": "Planks037A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.313,
+   0.241,
+   0.18
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.548
+ },
+ {
+  "set": "Plaster003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.843,
+   0.83,
+   0.817
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Plastic005#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.495,
+   0.546,
+   0.683
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.981
+ },
+ {
+  "set": "Road012A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.255,
+   0.254,
+   0.244
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.979
+ },
+ {
+  "set": "Road014C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.247,
+   0.238,
+   0.225
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.579
+ },
+ {
+  "set": "Rock002#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.326,
+   0.332,
+   0.33
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.288
+ },
+ {
+  "set": "Rock010#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.307,
+   0.304,
+   0.291
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.073
+ },
+ {
+  "set": "Rock016#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.293,
+   0.289,
+   0.285
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.089
+ },
+ {
+  "set": "Rock031#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.179,
+   0.181,
+   0.169
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Rock033#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.136,
+   0.126,
+   0.106
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.006
+ },
+ {
+  "set": "Rock035#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.062,
+   0.102,
+   0.115
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.023
+ },
+ {
+  "set": "Rock036#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.362,
+   0.36,
+   0.243
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Rock037#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.118,
+   0.129,
+   0.115
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.032
+ },
+ {
+  "set": "Rock039#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.442,
+   0.411,
+   0.333
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Rock052#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.619,
+   0.562,
+   0.418
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.17
+ },
+ {
+  "set": "Rock057#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.481,
+   0.482,
+   0.228
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Rock058#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.307,
+   0.332,
+   0.356
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.383
+ },
+ {
+  "set": "Rock059#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.333,
+   0.35,
+   0.278
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.682
+ },
+ {
+  "set": "Rock063#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.507,
+   0.471,
+   0.192
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Rocks005#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.419,
+   0.409,
+   0.457
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Rocks007#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.405,
+   0.388,
+   0.346
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.083
+ },
+ {
+  "set": "Rocks008#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.396,
+   0.383,
+   0.349
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.087
+ },
+ {
+  "set": "Rocks013#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.509,
+   0.447,
+   0.396
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.225
+ },
+ {
+  "set": "Rocks017#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.4,
+   0.353,
+   0.32
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.329
+ },
+ {
+  "set": "Rocks023#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.524,
+   0.517,
+   0.498
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.017
+ },
+ {
+  "set": "Rocks025#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.559,
+   0.535,
+   0.456
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.034
+ },
+ {
+  "set": "RoofingTiles001#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.273,
+   0.283,
+   0.268
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.245
+ },
+ {
+  "set": "RoofingTiles009#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.119,
+   0.125,
+   0.122
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.955
+ },
+ {
+  "set": "RoofingTiles011C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.424,
+   0.312,
+   0.23
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.434
+ },
+ {
+  "set": "RoofingTiles013C#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.256,
+   0.238,
+   0.208
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.494
+ },
+ {
+  "set": "Rubber001#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.103,
+   0.109,
+   0.114
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.199
+ },
+ {
+  "set": "ScatteredLeaves008#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.617,
+   0.507,
+   0.061
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.028
+ },
+ {
+  "set": "Snow005#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.579,
+   0.584,
+   0.587
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Snow007A#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.869,
+   0.933,
+   0.987
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Snow009A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.869,
+   0.933,
+   0.987
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Snow012#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.558,
+   0.537,
+   0.536
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.116
+ },
+ {
+  "set": "Snow014#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.681,
+   0.704,
+   0.753
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.944
+ },
+ {
+  "set": "Snow015#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.607,
+   0.625,
+   0.559
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.101
+ },
+ {
+  "set": "Styrofoam002#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.916,
+   0.92,
+   0.94
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 1.0
+ },
+ {
+  "set": "Tatami002#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.751,
+   0.833,
+   0.456
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.001
+ },
+ {
+  "set": "Terrazzo004#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.84,
+   0.838,
+   0.849
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.059
+ },
+ {
+  "set": "Terrazzo019L#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.628,
+   0.556,
+   0.457
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.241
+ },
+ {
+  "set": "ThatchedRoof002B#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.296,
+   0.297,
+   0.204
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Tiles001#1K",
+  "split": "train",
+  "size": "1023x1024",
+  "rgb": [
+   0.554,
+   0.509,
+   0.444
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.882
+ },
+ {
+  "set": "Tiles010#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.75,
+   0.75,
+   0.749
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.875
+ },
+ {
+  "set": "Tiles019#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.388,
+   0.48,
+   0.567
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.4
+ },
+ {
+  "set": "Tiles023#1K",
+  "split": "dev",
+  "size": "1024x1024",
+  "rgb": [
+   0.247,
+   0.35,
+   0.297
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.615
+ },
+ {
+  "set": "Tiles083#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.246,
+   0.237,
+   0.185
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.039
+ },
+ {
+  "set": "Tiles085#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.239,
+   0.24,
+   0.211
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.006
+ },
+ {
+  "set": "Tiles093#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.224,
+   0.217,
+   0.206
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.513
+ },
+ {
+  "set": "Tiles096#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.669,
+   0.611,
+   0.525
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.062
+ },
+ {
+  "set": "Tiles109#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.653,
+   0.59,
+   0.505
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.003
+ },
+ {
+  "set": "Tiles117#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.508,
+   0.449,
+   0.372
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.053
+ },
+ {
+  "set": "Tiles134A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.247,
+   0.612,
+   0.82
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.871
+ },
+ {
+  "set": "Tiles134D#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.391,
+   0.475,
+   0.506
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.781
+ },
+ {
+  "set": "Wicker008A#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.622,
+   0.53,
+   0.418
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.527
+ },
+ {
+  "set": "Wood012#1K",
+  "split": "holdout",
+  "size": "1024x512",
+  "rgb": [
+   0.472,
+   0.478,
+   0.5
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.03
+ },
+ {
+  "set": "Wood034#1K",
+  "split": "train",
+  "size": "1024x512",
+  "rgb": [
+   0.852,
+   0.601,
+   0.431
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.886
+ },
+ {
+  "set": "Wood036#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.341,
+   0.237,
+   0.166
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.478
+ },
+ {
+  "set": "Wood043#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.279,
+   0.259,
+   0.261
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.3
+ },
+ {
+  "set": "Wood060#1K",
+  "split": "qual",
+  "size": "1024x1024",
+  "rgb": [
+   0.399,
+   0.266,
+   0.191
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "Wood074#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.541,
+   0.468,
+   0.42
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.118
+ },
+ {
+  "set": "Wood075#1K",
+  "split": "holdout",
+  "size": "1024x1024",
+  "rgb": [
+   0.343,
+   0.243,
+   0.176
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.089
+ },
+ {
+  "set": "Wood092#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.689,
+   0.451,
+   0.248
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.639
+ },
+ {
+  "set": "WoodChips003#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.642,
+   0.52,
+   0.385
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.0
+ },
+ {
+  "set": "WoodFloor007#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.514,
+   0.377,
+   0.247
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.201
+ },
+ {
+  "set": "WoodFloor010#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.614,
+   0.507,
+   0.401
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.129
+ },
+ {
+  "set": "WoodFloor036#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.885,
+   0.78,
+   0.622
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.404
+ },
+ {
+  "set": "WoodFloor039#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.88,
+   0.772,
+   0.609
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.387
+ },
+ {
+  "set": "WoodFloor041#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.359,
+   0.294,
+   0.224
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.051
+ },
+ {
+  "set": "WoodFloor048#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.187,
+   0.147,
+   0.097
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.542
+ },
+ {
+  "set": "WoodSiding008#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.301,
+   0.245,
+   0.198
+  ],
+  "metal": 0.001,
+  "has_metal": true,
+  "flat": 0.899
+ },
+ {
+  "set": "WoodSiding013#1K",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.4,
+   0.347,
+   0.27
+  ],
+  "metal": 0.0,
+  "has_metal": false,
+  "flat": 0.279
+ },
+ {
+  "set": "Wood_Barrel_Side_001",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.329,
+   0.239,
+   0.191
+  ],
+  "metal": 0.299,
+  "has_metal": true,
+  "flat": 0.561
+ },
+ {
+  "set": "Wood_Barrel_Side_0012",
+  "split": "train",
+  "size": "1024x1024",
+  "rgb": [
+   0.33,
+   0.238,
+   0.221
+  ],
+  "metal": 0.206,
+  "has_metal": true,
+  "flat": 0.509
+ }
+]

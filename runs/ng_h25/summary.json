@@ -1,0 +1,11 @@
+{
+ "tag": "ng_h25",
+ "model": "msunet",
+ "n_params": 194331,
+ "steps": 488,
+ "px_per_step": 16384,
+ "budget": 8000000.0,
+ "wall": 53.5898215000052,
+ "best_macro_mse": 0.032365057068091126,
+ "best_step": 114
+}

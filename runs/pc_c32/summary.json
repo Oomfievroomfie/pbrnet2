@@ -1,0 +1,11 @@
+{
+ "tag": "pc_c32",
+ "model": "pyrconv",
+ "n_params": 149435,
+ "steps": 976,
+ "px_per_step": 8192,
+ "budget": 8000000.0,
+ "wall": 94.36863669985905,
+ "best_macro_mse": 0.03000926910964255,
+ "best_step": 312
+}

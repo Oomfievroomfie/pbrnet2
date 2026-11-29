@@ -1,0 +1,232 @@
+=== .\.venv\Scripts\python.exe train.py --tag r7_baseline --model baseline --budget 25e6 --lr 2e-3 --lr_min 6.6e-5 --warmup 0.001 --beta 0.25
+r7_baseline: params=163,279 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  11.3s loss=0.0566 monMAE=0.1118 monMSE=0.03613 macMAE=0.1118 macMSE=0.03613
+  step   1952 px=  2.00M t=  23.3s loss=0.0515 monMAE=0.1093 monMSE=0.03541 macMAE=0.1093 macMSE=0.03541
+  step   2928 px=  3.00M t=  35.3s loss=0.0528 monMAE=0.1106 monMSE=0.03522 macMAE=0.1106 macMSE=0.03522
+  step   3904 px=  4.00M t=  47.2s loss=0.0430 monMAE=0.1117 monMSE=0.03401 macMAE=0.1117 macMSE=0.03401
+  step   4880 px=  5.00M t=  59.1s loss=0.0445 monMAE=0.1022 monMSE=0.03439 macMAE=0.1022 macMSE=0.03439
+  step   5856 px=  6.00M t=  71.3s loss=0.0409 monMAE=0.1039 monMSE=0.03220 macMAE=0.1039 macMSE=0.03221
+  step   6832 px=  7.00M t=  83.2s loss=0.0379 monMAE=0.0939 monMSE=0.03008 macMAE=0.0939 macMSE=0.03008
+  step   7808 px=  8.00M t=  95.2s loss=0.0363 monMAE=0.0946 monMSE=0.03212 macMAE=0.0946 macMSE=0.03212
+  step   8784 px=  8.99M t= 107.2s loss=0.0371 monMAE=0.0901 monMSE=0.02642 macMAE=0.0901 macMSE=0.02642
+  step   9760 px=  9.99M t= 119.2s loss=0.0343 monMAE=0.0877 monMSE=0.02543 macMAE=0.0877 macMSE=0.02543
+  step  10736 px= 10.99M t= 131.1s loss=0.0346 monMAE=0.0882 monMSE=0.02278 macMAE=0.0882 macMSE=0.02279
+  step  11712 px= 11.99M t= 143.1s loss=0.0343 monMAE=0.0842 monMSE=0.02379 macMAE=0.0842 macMSE=0.02379
+  step  12688 px= 12.99M t= 155.0s loss=0.0313 monMAE=0.0786 monMSE=0.02090 macMAE=0.0786 macMSE=0.02091
+  step  13664 px= 13.99M t= 167.0s loss=0.0338 monMAE=0.0769 monMSE=0.01700 macMAE=0.0769 macMSE=0.01700
+  step  14640 px= 14.99M t= 179.9s loss=0.0325 monMAE=0.0774 monMSE=0.01831 macMAE=0.0774 macMSE=0.01832
+  step  15616 px= 15.99M t= 192.3s loss=0.0330 monMAE=0.0734 monMSE=0.01565 macMAE=0.0734 macMSE=0.01565
+  step  16592 px= 16.99M t= 204.1s loss=0.0319 monMAE=0.0764 monMSE=0.01972 macMAE=0.0764 macMSE=0.01972
+  step  17568 px= 17.99M t= 216.0s loss=0.0317 monMAE=0.0711 monMSE=0.01520 macMAE=0.0711 macMSE=0.01520
+  step  18544 px= 18.99M t= 227.8s loss=0.0319 monMAE=0.0718 monMSE=0.01530 macMAE=0.0718 macMSE=0.01531
+  step  19520 px= 19.99M t= 239.3s loss=0.0292 monMAE=0.0717 monMSE=0.01601 macMAE=0.0717 macMSE=0.01601
+  step  20496 px= 20.99M t= 250.8s loss=0.0322 monMAE=0.0701 monMSE=0.01389 macMAE=0.0701 macMSE=0.01389
+  step  21472 px= 21.99M t= 262.3s loss=0.0323 monMAE=0.0717 monMSE=0.01589 macMAE=0.0717 macMSE=0.01589
+  step  22448 px= 22.99M t= 273.8s loss=0.0306 monMAE=0.0688 monMSE=0.01394 macMAE=0.0688 macMSE=0.01394
+  step  23424 px= 23.99M t= 285.4s loss=0.0299 monMAE=0.0686 monMSE=0.01408 macMAE=0.0686 macMSE=0.01408
+  step  24400 px= 24.99M t= 297.0s loss=0.0298 monMAE=0.0688 monMSE=0.01378 macMAE=0.0688 macMSE=0.01378
+  step  24414 px= 25.00M t= 297.6s loss=0.0329 monMAE=0.0680 monMSE=0.01374 macMAE=0.0680 macMSE=0.01374
+done r7_baseline wall=297.9s best_mon_mse=0.01374@24414
+=== .\.venv\Scripts\python.exe train.py --tag r7_descrnet --model descrnet --budget 25e6 --loss mse
+r7_descrnet: params=166,531 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  11.2s loss=0.0390 monMAE=0.1157 monMSE=0.03552 macMAE=0.1157 macMSE=0.03552
+  step   1952 px=  2.00M t=  22.7s loss=0.0327 monMAE=0.1151 monMSE=0.03430 macMAE=0.1151 macMSE=0.03430
+  step   2928 px=  3.00M t=  34.3s loss=0.0338 monMAE=0.1009 monMSE=0.02788 macMAE=0.1009 macMSE=0.02788
+  step   3904 px=  4.00M t=  45.9s loss=0.0293 monMAE=0.0938 monMSE=0.02640 macMAE=0.0938 macMSE=0.02640
+  step   4880 px=  5.00M t=  57.5s loss=0.0287 monMAE=0.0916 monMSE=0.02216 macMAE=0.0916 macMSE=0.02216
+  step   5856 px=  6.00M t=  69.2s loss=0.0286 monMAE=0.0908 monMSE=0.02179 macMAE=0.0908 macMSE=0.02179
+  step   6832 px=  7.00M t=  80.8s loss=0.0246 monMAE=0.0816 monMSE=0.01666 macMAE=0.0816 macMSE=0.01666
+  step   7808 px=  8.00M t=  92.4s loss=0.0246 monMAE=0.0814 monMSE=0.01755 macMAE=0.0814 macMSE=0.01755
+  step   8784 px=  8.99M t= 103.9s loss=0.0245 monMAE=0.0790 monMSE=0.01603 macMAE=0.0790 macMSE=0.01603
+  step   9760 px=  9.99M t= 115.5s loss=0.0223 monMAE=0.0772 monMSE=0.01597 macMAE=0.0772 macMSE=0.01597
+  step  10736 px= 10.99M t= 127.1s loss=0.0209 monMAE=0.0724 monMSE=0.01419 macMAE=0.0724 macMSE=0.01419
+  step  11712 px= 11.99M t= 138.8s loss=0.0231 monMAE=0.0709 monMSE=0.01368 macMAE=0.0709 macMSE=0.01368
+  step  12688 px= 12.99M t= 150.8s loss=0.0197 monMAE=0.0694 monMSE=0.01309 macMAE=0.0694 macMSE=0.01309
+  step  13664 px= 13.99M t= 162.5s loss=0.0202 monMAE=0.0686 monMSE=0.01253 macMAE=0.0686 macMSE=0.01253
+  step  14640 px= 14.99M t= 174.2s loss=0.0218 monMAE=0.0654 monMSE=0.01150 macMAE=0.0654 macMSE=0.01150
+  step  15616 px= 15.99M t= 185.8s loss=0.0226 monMAE=0.0639 monMSE=0.01156 macMAE=0.0639 macMSE=0.01157
+  step  16592 px= 16.99M t= 197.5s loss=0.0194 monMAE=0.0685 monMSE=0.01254 macMAE=0.0685 macMSE=0.01254
+  step  17568 px= 17.99M t= 209.2s loss=0.0193 monMAE=0.0646 monMSE=0.01115 macMAE=0.0646 macMSE=0.01115
+  step  18544 px= 18.99M t= 221.4s loss=0.0195 monMAE=0.0635 monMSE=0.01115 macMAE=0.0635 macMSE=0.01115
+  step  19520 px= 19.99M t= 233.6s loss=0.0184 monMAE=0.0625 monMSE=0.01109 macMAE=0.0625 macMSE=0.01109
+  step  20496 px= 20.99M t= 245.3s loss=0.0177 monMAE=0.0631 monMSE=0.01114 macMAE=0.0631 macMSE=0.01114
+  step  21472 px= 21.99M t= 257.6s loss=0.0198 monMAE=0.0629 monMSE=0.01096 macMAE=0.0629 macMSE=0.01096
+  step  22448 px= 22.99M t= 270.0s loss=0.0202 monMAE=0.0618 monMSE=0.01084 macMAE=0.0618 macMSE=0.01084
+  step  23424 px= 23.99M t= 282.5s loss=0.0175 monMAE=0.0610 monMSE=0.01065 macMAE=0.0610 macMSE=0.01065
+  step  24400 px= 24.99M t= 294.6s loss=0.0175 monMAE=0.0618 monMSE=0.01066 macMAE=0.0618 macMSE=0.01066
+  step  24414 px= 25.00M t= 295.2s loss=0.0204 monMAE=0.0614 monMSE=0.01070 macMAE=0.0614 macMSE=0.01070
+done r7_descrnet wall=295.6s best_mon_mse=0.01065@23424
+=== .\.venv\Scripts\python.exe train.py --tag r7_msunet --model msunet --budget 25e6 --loss mse --crop 32 --bs 4
+r7_msunet: params=198,011 steps=6103 px/step=4096
+  step    244 px=  1.00M t=   6.1s loss=0.0854 monMAE=0.1606 monMSE=0.05532 macMAE=0.1607 macMSE=0.05532
+  step    488 px=  2.00M t=  13.1s loss=0.0109 monMAE=0.1229 monMSE=0.03665 macMAE=0.1229 macMSE=0.03665
+  step    732 px=  3.00M t=  20.3s loss=0.0213 monMAE=0.1248 monMSE=0.03766 macMAE=0.1248 macMSE=0.03766
+  step    976 px=  4.00M t=  27.6s loss=0.0137 monMAE=0.1289 monMSE=0.03696 macMAE=0.1289 macMSE=0.03696
+  step   1220 px=  5.00M t=  34.6s loss=0.0472 monMAE=0.1269 monMSE=0.03647 macMAE=0.1269 macMSE=0.03647
+  step   1464 px=  6.00M t=  41.7s loss=0.0480 monMAE=0.1222 monMSE=0.03663 macMAE=0.1222 macMSE=0.03663
+  step   1708 px=  7.00M t=  48.8s loss=0.0675 monMAE=0.1174 monMSE=0.03612 macMAE=0.1174 macMSE=0.03612
+  step   1952 px=  8.00M t=  56.3s loss=0.0296 monMAE=0.1229 monMSE=0.03203 macMAE=0.1229 macMSE=0.03203
+  step   2196 px=  8.99M t=  63.5s loss=0.0790 monMAE=0.1256 monMSE=0.03591 macMAE=0.1256 macMSE=0.03591
+  step   2440 px=  9.99M t=  71.0s loss=0.0454 monMAE=0.1196 monMSE=0.03368 macMAE=0.1196 macMSE=0.03368
+  step   2684 px= 10.99M t=  78.4s loss=0.0189 monMAE=0.1153 monMSE=0.03163 macMAE=0.1153 macMSE=0.03162
+  step   2928 px= 11.99M t=  85.7s loss=0.0118 monMAE=0.1197 monMSE=0.03130 macMAE=0.1197 macMSE=0.03130
+  step   3172 px= 12.99M t=  92.8s loss=0.0663 monMAE=0.1155 monMSE=0.03064 macMAE=0.1155 macMSE=0.03064
+  step   3416 px= 13.99M t=  99.4s loss=0.0182 monMAE=0.1143 monMSE=0.02953 macMAE=0.1143 macMSE=0.02953
+  step   3660 px= 14.99M t= 105.9s loss=0.0354 monMAE=0.1104 monMSE=0.03039 macMAE=0.1104 macMSE=0.03039
+  step   3904 px= 15.99M t= 112.4s loss=0.0593 monMAE=0.1145 monMSE=0.03113 macMAE=0.1145 macMSE=0.03113
+  step   4148 px= 16.99M t= 118.8s loss=0.1158 monMAE=0.1142 monMSE=0.03097 macMAE=0.1142 macMSE=0.03097
+  step   4392 px= 17.99M t= 125.3s loss=0.1338 monMAE=0.1147 monMSE=0.03151 macMAE=0.1147 macMSE=0.03151
+  step   4636 px= 18.99M t= 131.8s loss=0.0144 monMAE=0.1124 monMSE=0.03100 macMAE=0.1124 macMSE=0.03100
+  step   4880 px= 19.99M t= 138.4s loss=0.0078 monMAE=0.1102 monMSE=0.02895 macMAE=0.1102 macMSE=0.02895
+  step   5124 px= 20.99M t= 144.9s loss=0.0826 monMAE=0.1123 monMSE=0.02912 macMAE=0.1123 macMSE=0.02912
+  step   5368 px= 21.99M t= 151.3s loss=0.0509 monMAE=0.1104 monMSE=0.02999 macMAE=0.1104 macMSE=0.02999
+  step   5612 px= 22.99M t= 157.9s loss=0.0609 monMAE=0.1101 monMSE=0.02930 macMAE=0.1101 macMSE=0.02930
+  step   5856 px= 23.99M t= 164.3s loss=0.0281 monMAE=0.1109 monMSE=0.02913 macMAE=0.1109 macMSE=0.02913
+  step   6100 px= 24.99M t= 170.8s loss=0.0124 monMAE=0.1109 monMSE=0.02978 macMAE=0.1109 macMSE=0.02978
+  step   6103 px= 25.00M t= 172.0s loss=0.0128 monMAE=0.1125 monMSE=0.03013 macMAE=0.1125 macMSE=0.03013
+done r7_msunet wall=173.1s best_mon_mse=0.02895@4880
+=== .\.venv\Scripts\python.exe train.py --tag r7_pyrconv --model pyrconv --budget 25e6 --loss mse --crop 32 --bs 4
+r7_pyrconv: params=149,435 steps=6103 px/step=4096
+  step    244 px=  1.00M t=   5.2s loss=0.0477 monMAE=0.1469 monMSE=0.03891 macMAE=0.1469 macMSE=0.03891
+  step    488 px=  2.00M t=  11.6s loss=0.0103 monMAE=0.1323 monMSE=0.03948 macMAE=0.1323 macMSE=0.03948
+  step    732 px=  3.00M t=  18.2s loss=0.0202 monMAE=0.1181 monMSE=0.03685 macMAE=0.1181 macMSE=0.03685
+  step    976 px=  4.00M t=  24.5s loss=0.0128 monMAE=0.1208 monMSE=0.03714 macMAE=0.1208 macMSE=0.03714
+  step   1220 px=  5.00M t=  31.1s loss=0.0263 monMAE=0.1122 monMSE=0.03451 macMAE=0.1122 macMSE=0.03451
+  step   1464 px=  6.00M t=  37.5s loss=0.0384 monMAE=0.1166 monMSE=0.03612 macMAE=0.1166 macMSE=0.03612
+  step   1708 px=  7.00M t=  43.8s loss=0.0640 monMAE=0.1117 monMSE=0.03718 macMAE=0.1117 macMSE=0.03719
+  step   1952 px=  8.00M t=  50.2s loss=0.0226 monMAE=0.1118 monMSE=0.03602 macMAE=0.1118 macMSE=0.03601
+  step   2196 px=  8.99M t=  56.6s loss=0.0686 monMAE=0.1181 monMSE=0.03563 macMAE=0.1181 macMSE=0.03563
+  step   2440 px=  9.99M t=  63.0s loss=0.0534 monMAE=0.1183 monMSE=0.03589 macMAE=0.1183 macMSE=0.03589
+  step   2684 px= 10.99M t=  69.5s loss=0.0160 monMAE=0.1108 monMSE=0.03565 macMAE=0.1108 macMSE=0.03565
+  step   2928 px= 11.99M t=  76.5s loss=0.0116 monMAE=0.1145 monMSE=0.03528 macMAE=0.1145 macMSE=0.03528
+  step   3172 px= 12.99M t=  83.3s loss=0.0598 monMAE=0.1104 monMSE=0.03434 macMAE=0.1104 macMSE=0.03434
+  step   3416 px= 13.99M t=  90.4s loss=0.0198 monMAE=0.1108 monMSE=0.03431 macMAE=0.1108 macMSE=0.03432
+  step   3660 px= 14.99M t=  96.8s loss=0.0290 monMAE=0.1149 monMSE=0.03572 macMAE=0.1149 macMSE=0.03572
+  step   3904 px= 15.99M t= 103.7s loss=0.0598 monMAE=0.1116 monMSE=0.03327 macMAE=0.1116 macMSE=0.03328
+  step   4148 px= 16.99M t= 110.6s loss=0.1270 monMAE=0.1123 monMSE=0.03146 macMAE=0.1123 macMSE=0.03146
+  step   4392 px= 17.99M t= 117.1s loss=0.1281 monMAE=0.1118 monMSE=0.03115 macMAE=0.1118 macMSE=0.03115
+  step   4636 px= 18.99M t= 123.6s loss=0.0140 monMAE=0.1115 monMSE=0.03069 macMAE=0.1115 macMSE=0.03070
+  step   4880 px= 19.99M t= 130.1s loss=0.0086 monMAE=0.1150 monMSE=0.02973 macMAE=0.1150 macMSE=0.02973
+  step   5124 px= 20.99M t= 136.5s loss=0.0782 monMAE=0.1131 monMSE=0.03119 macMAE=0.1131 macMSE=0.03119
+  step   5368 px= 21.99M t= 142.9s loss=0.0501 monMAE=0.1131 monMSE=0.03051 macMAE=0.1131 macMSE=0.03052
+  step   5612 px= 22.99M t= 149.2s loss=0.0670 monMAE=0.1118 monMSE=0.03050 macMAE=0.1118 macMSE=0.03050
+  step   5856 px= 23.99M t= 155.7s loss=0.0283 monMAE=0.1130 monMSE=0.03084 macMAE=0.1130 macMSE=0.03084
+  step   6100 px= 24.99M t= 162.8s loss=0.0136 monMAE=0.1100 monMSE=0.03071 macMAE=0.1100 macMSE=0.03071
+  step   6103 px= 25.00M t= 164.2s loss=0.0123 monMAE=0.1109 monMSE=0.03073 macMAE=0.1109 macMSE=0.03073
+done r7_pyrconv wall=165.6s best_mon_mse=0.02973@4880
+=== .\.venv\Scripts\python.exe train.py --tag r7_dilated --model dilated --budget 25e6 --loss mse --crop 32 --bs 4
+r7_dilated: params=165,635 steps=6103 px/step=4096
+  step    244 px=  1.00M t=   7.6s loss=0.0863 monMAE=0.1434 monMSE=0.04104 macMAE=0.1434 macMSE=0.04104
+  step    488 px=  2.00M t=  18.2s loss=0.0116 monMAE=0.1181 monMSE=0.03542 macMAE=0.1181 macMSE=0.03543
+  step    732 px=  3.00M t=  29.7s loss=0.0237 monMAE=0.1267 monMSE=0.04284 macMAE=0.1267 macMSE=0.04284
+  step    976 px=  4.00M t=  39.8s loss=0.0128 monMAE=0.1302 monMSE=0.03803 macMAE=0.1302 macMSE=0.03803
+  step   1220 px=  5.00M t=  50.0s loss=0.0433 monMAE=0.1178 monMSE=0.03744 macMAE=0.1178 macMSE=0.03744
+  step   1464 px=  6.00M t=  60.1s loss=0.0441 monMAE=0.1096 monMSE=0.03539 macMAE=0.1096 macMSE=0.03539
+  step   1708 px=  7.00M t=  70.2s loss=0.0661 monMAE=0.1103 monMSE=0.03483 macMAE=0.1103 macMSE=0.03484
+  step   1952 px=  8.00M t=  80.3s loss=0.0243 monMAE=0.1119 monMSE=0.03671 macMAE=0.1119 macMSE=0.03671
+  step   2196 px=  8.99M t=  90.5s loss=0.0747 monMAE=0.1133 monMSE=0.03452 macMAE=0.1133 macMSE=0.03452
+  step   2440 px=  9.99M t= 100.5s loss=0.0499 monMAE=0.1198 monMSE=0.03231 macMAE=0.1198 macMSE=0.03230
+  step   2684 px= 10.99M t= 110.7s loss=0.0180 monMAE=0.1072 monMSE=0.03369 macMAE=0.1072 macMSE=0.03369
+  step   2928 px= 11.99M t= 121.6s loss=0.0116 monMAE=0.1118 monMSE=0.03378 macMAE=0.1118 macMSE=0.03378
+  step   3172 px= 12.99M t= 132.1s loss=0.0675 monMAE=0.1140 monMSE=0.03558 macMAE=0.1140 macMSE=0.03558
+  step   3416 px= 13.99M t= 142.5s loss=0.0193 monMAE=0.1165 monMSE=0.03481 macMAE=0.1165 macMSE=0.03481
+  step   3660 px= 14.99M t= 153.1s loss=0.0296 monMAE=0.1148 monMSE=0.03424 macMAE=0.1148 macMSE=0.03424
+  step   3904 px= 15.99M t= 163.7s loss=0.0634 monMAE=0.1104 monMSE=0.03294 macMAE=0.1104 macMSE=0.03294
+  step   4148 px= 16.99M t= 174.4s loss=0.1171 monMAE=0.1118 monMSE=0.03474 macMAE=0.1118 macMSE=0.03474
+  step   4392 px= 17.99M t= 185.2s loss=0.1244 monMAE=0.1103 monMSE=0.03372 macMAE=0.1103 macMSE=0.03373
+  step   4636 px= 18.99M t= 195.6s loss=0.0126 monMAE=0.1108 monMSE=0.03258 macMAE=0.1108 macMSE=0.03258
+  step   4880 px= 19.99M t= 206.4s loss=0.0080 monMAE=0.1116 monMSE=0.03159 macMAE=0.1116 macMSE=0.03159
+  step   5124 px= 20.99M t= 217.3s loss=0.0787 monMAE=0.1141 monMSE=0.03201 macMAE=0.1141 macMSE=0.03201
+  step   5368 px= 21.99M t= 227.4s loss=0.0480 monMAE=0.1092 monMSE=0.03024 macMAE=0.1092 macMSE=0.03024
+  step   5612 px= 22.99M t= 237.9s loss=0.0627 monMAE=0.1133 monMSE=0.03041 macMAE=0.1133 macMSE=0.03041
+  step   5856 px= 23.99M t= 248.6s loss=0.0305 monMAE=0.1112 monMSE=0.03366 macMAE=0.1112 macMSE=0.03367
+  step   6100 px= 24.99M t= 259.7s loss=0.0084 monMAE=0.1087 monMSE=0.03215 macMAE=0.1087 macMSE=0.03215
+  step   6103 px= 25.00M t= 262.6s loss=0.0083 monMAE=0.1092 monMSE=0.03134 macMAE=0.1092 macMSE=0.03134
+done r7_dilated wall=265.3s best_mon_mse=0.03024@5368
+=== .\.venv\Scripts\python.exe train.py --tag r7_descrglobal --model descrglobal --budget 25e6 --loss mse
+r7_descrglobal: params=176,899 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  12.2s loss=0.0376 monMAE=0.1162 monMSE=0.03367 macMAE=0.1162 macMSE=0.03368
+  step   1952 px=  2.00M t=  24.9s loss=0.0328 monMAE=0.1190 monMSE=0.03438 macMAE=0.1190 macMSE=0.03439
+  step   2928 px=  3.00M t=  37.7s loss=0.0344 monMAE=0.1054 monMSE=0.02867 macMAE=0.1054 macMSE=0.02868
+  step   3904 px=  4.00M t=  50.5s loss=0.0292 monMAE=0.0965 monMSE=0.02428 macMAE=0.0965 macMSE=0.02428
+  step   4880 px=  5.00M t=  63.3s loss=0.0282 monMAE=0.0973 monMSE=0.02070 macMAE=0.0973 macMSE=0.02070
+  step   5856 px=  6.00M t=  75.9s loss=0.0282 monMAE=0.0893 monMSE=0.01917 macMAE=0.0893 macMSE=0.01917
+  step   6832 px=  7.00M t=  88.6s loss=0.0244 monMAE=0.0818 monMSE=0.01710 macMAE=0.0818 macMSE=0.01710
+  step   7808 px=  8.00M t= 101.1s loss=0.0243 monMAE=0.0853 monMSE=0.01771 macMAE=0.0853 macMSE=0.01771
+  step   8784 px=  8.99M t= 113.7s loss=0.0255 monMAE=0.0789 monMSE=0.01517 macMAE=0.0789 macMSE=0.01517
+  step   9760 px=  9.99M t= 126.3s loss=0.0222 monMAE=0.0779 monMSE=0.01627 macMAE=0.0779 macMSE=0.01627
+  step  10736 px= 10.99M t= 138.9s loss=0.0221 monMAE=0.0740 monMSE=0.01412 macMAE=0.0740 macMSE=0.01412
+  step  11712 px= 11.99M t= 151.4s loss=0.0231 monMAE=0.0750 monMSE=0.01453 macMAE=0.0750 macMSE=0.01453
+  step  12688 px= 12.99M t= 163.8s loss=0.0204 monMAE=0.0688 monMSE=0.01327 macMAE=0.0688 macMSE=0.01327
+  step  13664 px= 13.99M t= 176.5s loss=0.0203 monMAE=0.0721 monMSE=0.01377 macMAE=0.0721 macMSE=0.01377
+  step  14640 px= 14.99M t= 189.3s loss=0.0208 monMAE=0.0679 monMSE=0.01265 macMAE=0.0679 macMSE=0.01265
+  step  15616 px= 15.99M t= 201.9s loss=0.0220 monMAE=0.0678 monMSE=0.01208 macMAE=0.0678 macMSE=0.01208
+  step  16592 px= 16.99M t= 214.5s loss=0.0206 monMAE=0.0686 monMSE=0.01214 macMAE=0.0686 macMSE=0.01214
+  step  17568 px= 17.99M t= 227.1s loss=0.0201 monMAE=0.0671 monMSE=0.01259 macMAE=0.0671 macMSE=0.01259
+  step  18544 px= 18.99M t= 239.6s loss=0.0203 monMAE=0.0655 monMSE=0.01150 macMAE=0.0655 macMSE=0.01150
+  step  19520 px= 19.99M t= 252.3s loss=0.0175 monMAE=0.0656 monMSE=0.01181 macMAE=0.0656 macMSE=0.01181
+  step  20496 px= 20.99M t= 265.0s loss=0.0179 monMAE=0.0645 monMSE=0.01153 macMAE=0.0645 macMSE=0.01153
+  step  21472 px= 21.99M t= 276.9s loss=0.0202 monMAE=0.0648 monMSE=0.01143 macMAE=0.0648 macMSE=0.01143
+  step  22448 px= 22.99M t= 288.2s loss=0.0198 monMAE=0.0644 monMSE=0.01126 macMAE=0.0644 macMSE=0.01126
+  step  23424 px= 23.99M t= 299.7s loss=0.0171 monMAE=0.0635 monMSE=0.01095 macMAE=0.0635 macMSE=0.01095
+  step  24400 px= 24.99M t= 311.5s loss=0.0183 monMAE=0.0634 monMSE=0.01086 macMAE=0.0634 macMSE=0.01086
+  step  24414 px= 25.00M t= 312.1s loss=0.0209 monMAE=0.0632 monMSE=0.01107 macMAE=0.0632 macMSE=0.01107
+done r7_descrglobal wall=312.5s best_mon_mse=0.01086@24400
+=== .\.venv\Scripts\python.exe train.py --tag r7_baseline_s1 --model baseline --budget 25e6 --lr 2e-3 --lr_min 6.6e-5 --warmup 0.001 --beta 0.25 --seed 1
+r7_baseline_s1: params=163,279 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  10.4s loss=0.0496 monMAE=0.1110 monMSE=0.03622 macMAE=0.1110 macMSE=0.03621
+  step   1952 px=  2.00M t=  20.7s loss=0.0516 monMAE=0.1111 monMSE=0.03525 macMAE=0.1111 macMSE=0.03525
+  step   2928 px=  3.00M t=  31.3s loss=0.0528 monMAE=0.1103 monMSE=0.03425 macMAE=0.1103 macMSE=0.03425
+  step   3904 px=  4.00M t=  42.2s loss=0.0454 monMAE=0.1118 monMSE=0.03443 macMAE=0.1118 macMSE=0.03443
+  step   4880 px=  5.00M t=  52.7s loss=0.0414 monMAE=0.1055 monMSE=0.03548 macMAE=0.1055 macMSE=0.03548
+  step   5856 px=  6.00M t=  63.2s loss=0.0384 monMAE=0.1007 monMSE=0.03223 macMAE=0.1007 macMSE=0.03224
+  step   6832 px=  7.00M t=  74.1s loss=0.0396 monMAE=0.0991 monMSE=0.03177 macMAE=0.0991 macMSE=0.03178
+  step   7808 px=  8.00M t=  84.6s loss=0.0358 monMAE=0.0945 monMSE=0.03175 macMAE=0.0945 macMSE=0.03175
+  step   8784 px=  8.99M t=  95.1s loss=0.0314 monMAE=0.0901 monMSE=0.02851 macMAE=0.0901 macMSE=0.02851
+  step   9760 px=  9.99M t= 105.9s loss=0.0361 monMAE=0.0898 monMSE=0.02767 macMAE=0.0898 macMSE=0.02767
+  step  10736 px= 10.99M t= 116.5s loss=0.0381 monMAE=0.0859 monMSE=0.02314 macMAE=0.0859 macMSE=0.02314
+  step  11712 px= 11.99M t= 127.4s loss=0.0362 monMAE=0.0867 monMSE=0.02674 macMAE=0.0867 macMSE=0.02675
+  step  12688 px= 12.99M t= 137.9s loss=0.0364 monMAE=0.0835 monMSE=0.02339 macMAE=0.0835 macMSE=0.02339
+  step  13664 px= 13.99M t= 148.6s loss=0.0354 monMAE=0.0804 monMSE=0.02087 macMAE=0.0804 macMSE=0.02087
+  step  14640 px= 14.99M t= 159.3s loss=0.0351 monMAE=0.0828 monMSE=0.01978 macMAE=0.0828 macMSE=0.01978
+  step  15616 px= 15.99M t= 170.3s loss=0.0357 monMAE=0.0772 monMSE=0.01952 macMAE=0.0772 macMSE=0.01952
+  step  16592 px= 16.99M t= 181.5s loss=0.0332 monMAE=0.0796 monMSE=0.01914 macMAE=0.0796 macMSE=0.01914
+  step  17568 px= 17.99M t= 192.1s loss=0.0324 monMAE=0.0763 monMSE=0.01622 macMAE=0.0763 macMSE=0.01622
+  step  18544 px= 18.99M t= 202.8s loss=0.0322 monMAE=0.0761 monMSE=0.01800 macMAE=0.0761 macMSE=0.01800
+  step  19520 px= 19.99M t= 213.5s loss=0.0327 monMAE=0.0733 monMSE=0.01548 macMAE=0.0733 macMSE=0.01549
+  step  20496 px= 20.99M t= 224.5s loss=0.0359 monMAE=0.0750 monMSE=0.01677 macMAE=0.0750 macMSE=0.01678
+  step  21472 px= 21.99M t= 235.3s loss=0.0287 monMAE=0.0731 monMSE=0.01586 macMAE=0.0731 macMSE=0.01586
+  step  22448 px= 22.99M t= 246.0s loss=0.0319 monMAE=0.0733 monMSE=0.01633 macMAE=0.0733 macMSE=0.01633
+  step  23424 px= 23.99M t= 256.8s loss=0.0317 monMAE=0.0720 monMSE=0.01520 macMAE=0.0720 macMSE=0.01520
+  step  24400 px= 24.99M t= 267.2s loss=0.0340 monMAE=0.0715 monMSE=0.01473 macMAE=0.0715 macMSE=0.01473
+  step  24414 px= 25.00M t= 267.7s loss=0.0316 monMAE=0.0713 monMSE=0.01502 macMAE=0.0713 macMSE=0.01502
+done r7_baseline_s1 wall=268.1s best_mon_mse=0.01473@24400
+=== .\.venv\Scripts\python.exe train.py --tag r7_descrnet_s1 --model descrnet --budget 25e6 --loss mse --seed 1
+r7_descrnet_s1: params=166,531 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  10.2s loss=0.0343 monMAE=0.1168 monMSE=0.03407 macMAE=0.1168 macMSE=0.03407
+  step   1952 px=  2.00M t=  21.0s loss=0.0335 monMAE=0.1126 monMSE=0.03258 macMAE=0.1126 macMSE=0.03258
+  step   2928 px=  3.00M t=  31.7s loss=0.0323 monMAE=0.0962 monMSE=0.02708 macMAE=0.0962 macMSE=0.02708
+  step   3904 px=  4.00M t=  42.4s loss=0.0293 monMAE=0.0984 monMSE=0.02508 macMAE=0.0984 macMSE=0.02508
+  step   4880 px=  5.00M t=  52.9s loss=0.0267 monMAE=0.0897 monMSE=0.02250 macMAE=0.0897 macMSE=0.02250
+  step   5856 px=  6.00M t=  63.4s loss=0.0263 monMAE=0.0878 monMSE=0.02263 macMAE=0.0878 macMSE=0.02263
+  step   6832 px=  7.00M t=  73.9s loss=0.0273 monMAE=0.0819 monMSE=0.01745 macMAE=0.0819 macMSE=0.01745
+  step   7808 px=  8.00M t=  84.7s loss=0.0231 monMAE=0.0851 monMSE=0.01788 macMAE=0.0851 macMSE=0.01788
+  step   8784 px=  8.99M t=  96.4s loss=0.0198 monMAE=0.0830 monMSE=0.01726 macMAE=0.0830 macMSE=0.01726
+  step   9760 px=  9.99M t= 107.8s loss=0.0243 monMAE=0.0778 monMSE=0.01503 macMAE=0.0778 macMSE=0.01503
+  step  10736 px= 10.99M t= 119.2s loss=0.0235 monMAE=0.0748 monMSE=0.01446 macMAE=0.0748 macMSE=0.01446
+  step  11712 px= 11.99M t= 130.4s loss=0.0237 monMAE=0.0734 monMSE=0.01384 macMAE=0.0734 macMSE=0.01384
+  step  12688 px= 12.99M t= 141.6s loss=0.0241 monMAE=0.0744 monMSE=0.01569 macMAE=0.0744 macMSE=0.01569
+  step  13664 px= 13.99M t= 152.6s loss=0.0230 monMAE=0.0740 monMSE=0.01387 macMAE=0.0740 macMSE=0.01387
+  step  14640 px= 14.99M t= 163.8s loss=0.0246 monMAE=0.0735 monMSE=0.01397 macMAE=0.0735 macMSE=0.01397
+  step  15616 px= 15.99M t= 174.4s loss=0.0227 monMAE=0.0698 monMSE=0.01388 macMAE=0.0698 macMSE=0.01388
+  step  16592 px= 16.99M t= 184.9s loss=0.0214 monMAE=0.0697 monMSE=0.01370 macMAE=0.0697 macMSE=0.01370
+  step  17568 px= 17.99M t= 196.1s loss=0.0220 monMAE=0.0700 monMSE=0.01245 macMAE=0.0700 macMSE=0.01245
+  step  18544 px= 18.99M t= 206.9s loss=0.0189 monMAE=0.0686 monMSE=0.01182 macMAE=0.0686 macMSE=0.01182
+  step  19520 px= 19.99M t= 218.0s loss=0.0194 monMAE=0.0669 monMSE=0.01199 macMAE=0.0669 macMSE=0.01199
+  step  20496 px= 20.99M t= 229.0s loss=0.0224 monMAE=0.0670 monMSE=0.01188 macMAE=0.0670 macMSE=0.01188
+  step  21472 px= 21.99M t= 240.0s loss=0.0159 monMAE=0.0655 monMSE=0.01156 macMAE=0.0655 macMSE=0.01156
+  step  22448 px= 22.99M t= 251.1s loss=0.0171 monMAE=0.0658 monMSE=0.01140 macMAE=0.0658 macMSE=0.01140
+  step  23424 px= 23.99M t= 262.0s loss=0.0189 monMAE=0.0657 monMSE=0.01148 macMAE=0.0657 macMSE=0.01148
+  step  24400 px= 24.99M t= 273.0s loss=0.0199 monMAE=0.0650 monMSE=0.01128 macMAE=0.0650 macMSE=0.01128
+  step  24414 px= 25.00M t= 273.5s loss=0.0207 monMAE=0.0657 monMSE=0.01145 macMAE=0.0657 macMSE=0.01145
+done r7_descrnet_s1 wall=273.9s best_mon_mse=0.01128@24400

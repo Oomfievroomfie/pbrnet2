@@ -1,0 +1,386 @@
+"""Candidate architectures.
+
+Every model exposes:
+    forward(x)          -> tensor [B,3,H,W] in the space the loss consumes
+    predict(x)          -> [B,3,H,W] clamped to [0,1] (the shipped output)
+    pad_mode            -> 'circular' | 'replicate'
+    radius              -> int, >= half the receptive field
+    gpool               -> int, extra average-pool applied before the global view (train aug)
+"""
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+def padxy(x, p, mode):
+    if p == 0:
+        return x
+    return F.pad(x, (p, p, p, p), mode=mode)
+
+
+class ConvB(nn.Module):
+    """k x k conv with explicit boundary padding + BatchNorm (+ ReLU)."""
+
+    def __init__(self, cin, cout, k=3, act=True):
+        super().__init__()
+        self.p = k // 2
+        self.conv = nn.Conv2d(cin, cout, k, bias=False)
+        self.bn = nn.BatchNorm2d(cout)
+        self.act = act
+
+    def forward(self, x, mode):
+        y = self.conv(padxy(x, self.p, mode))
+        y = self.bn(y)
+        return F.relu(y, inplace=True) if self.act else y
+
+
+class Seq(nn.Module):
+    """Sequential that threads the boundary mode through its children."""
+
+    def __init__(self, *mods):
+        super().__init__()
+        self.mods = nn.ModuleList(mods)
+
+    def forward(self, x, mode):
+        for m in self.mods:
+            x = m(x, mode)
+        return x
+
+
+class Res(nn.Module):
+    def __init__(self, c):
+        super().__init__()
+        self.c1 = ConvB(c, c)
+        self.c2 = ConvB(c, c, act=False)
+
+    def forward(self, x, mode):
+        return F.relu(x + self.c2(self.c1(x, mode), mode), inplace=True)
+
+
+def downsample(x, mode):
+    dh, dw = x.shape[-2] % 2, x.shape[-1] % 2
+    if dh or dw:
+        x = F.pad(x, (0, dw, 0, dh), mode=mode)
+    return F.avg_pool2d(x, 2)
+
+
+THUMB = 64
+
+
+class GlobalView(nn.Module):
+    """Small CNN over the whole-texture thumbnail (THUMB x THUMB).
+
+    The thumbnail is a fixed-scale average-pooled view of the *entire* texture, so the same
+    statistics are seen at train time (per training image) and at inference time (the whole
+    input), independent of resolution and of tiling.  Output: a per-image context vector.
+    """
+
+    def __init__(self, out_dim, hid=16):
+        super().__init__()
+        self.c = nn.ModuleList(
+            [
+                nn.Conv2d(3, hid, 3, stride=2, padding=1, bias=False),
+                nn.Conv2d(hid, hid * 2, 3, stride=2, padding=1, bias=False),
+                nn.Conv2d(hid * 2, hid * 2, 3, stride=2, padding=1, bias=False),
+            ]
+        )
+        self.b = nn.ModuleList(
+            [nn.BatchNorm2d(hid), nn.BatchNorm2d(hid * 2), nn.BatchNorm2d(hid * 2)]
+        )
+        self.out = nn.Linear(hid * 4 + 6, out_dim)
+
+    def forward(self, thumb):
+        h = thumb
+        for c, b in zip(self.c, self.b):
+            h = F.relu(b(c(h)), inplace=True)
+        g = torch.cat([h.mean((2, 3)), h.amax((2, 3)), thumb.mean((2, 3)), thumb.std((2, 3), unbiased=False)], 1)
+        return self.out(g)
+
+
+class Base(nn.Module):
+    pad_mode = "circular"
+    radius = 0
+    has_global = False
+
+    @property
+    def n_params(self):
+        return sum(p.numel() for p in self.parameters())
+
+    def predict(self, x, thumb=None):
+        return self.forward(x, thumb).clamp(0.0, 1.0)
+
+    def _gvec(self, x, thumb=None):
+        g = getattr(self, "_global", None)
+        if g is not None:
+            return g
+        if thumb is None:
+            thumb = F.adaptive_avg_pool2d(x, THUMB)
+        g = self.gview(thumb)
+        if getattr(self, "gh", None) is not None:
+            g = self.gh(g)
+        return g
+
+    def set_global(self, g):
+        self._global = g
+
+
+# --------------------------------------------------------------------------- baseline
+class DescriptorMLP(nn.Module):
+    """Reference model: fixed 672-d multi-octave descriptor + 5-layer MLP."""
+
+    radius = 280
+    in_dim = 672
+    pad_mode = "circular"
+    has_global = False
+    gpool = 1
+    descriptor_model = True
+    use_hint = True
+    affine_head = True
+
+    def __init__(self, hidden=(192, 128, 64, 16)):
+        super().__init__()
+        dims = [self.in_dim, *hidden]
+        layers = []
+        for a, b in zip(dims[:-1], dims[1:]):
+            layers += [nn.Linear(a, b), nn.LeakyReLU(0.1)]
+        self.trunk = nn.Sequential(*layers)
+        self.out = nn.Linear(hidden[-1], 3)
+        if self.affine_head:
+            self.affine = nn.Linear(3, 3)
+            nn.init.eye_(self.affine.weight)
+            nn.init.zeros_(self.affine.bias)
+        else:
+            self.affine = None
+
+    @property
+    def n_params(self):
+        return sum(p.numel() for p in self.parameters())
+
+    def forward(self, x, thumb=None):
+        if not self.use_hint:
+            x = x.clone()
+            x[:, :3] = 0.5
+        p = torch.sigmoid(self.out(self.trunk(x)))
+        return self.affine(p) if self.affine is not None else p
+
+    def predict(self, x, thumb=None):
+        return self.forward(x, thumb).clamp(0.0, 1.0)
+
+
+class DescrNet(DescriptorMLP):
+    """Same fixed descriptor, with the assessed head/bottleneck/leak weaknesses removed.
+
+    * target-derived metallicity hint removed (slots 0-2 pinned to the neutral 0.5);
+    * 16-unit bottleneck widened to 64 (the descriptor is unchanged, so the comparison is
+      about capacity and head design, not representation);
+    * sigmoid head clamped at inference instead of a free unconstrained affine map.
+    """
+
+    use_hint = False
+    affine_head = False
+
+    def __init__(self, hidden=(192, 128, 64, 64)):
+        super().__init__(hidden)
+
+
+class DescrGlobalNet(DescriptorMLP):
+    """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
+
+    The baseline's only global context is nine samples of each coarse octave inside a fixed
+    +-256 px window -- a local, not a global, view (and a 16-unit code must hold all of it).
+    Here the per-pixel input additionally carries the mean and standard deviation of every one
+    of the 9 octaves over the *whole* texture, so material identity is available directly
+    instead of having to be inferred from a local window.
+    """
+
+    use_hint = False
+    affine_head = False
+    needs_stats = True
+    stat_dim = 54
+
+    def __init__(self, hidden=(192, 128, 64, 64)):
+        self.in_dim = 672 + self.stat_dim
+        super().__init__(hidden)
+
+
+
+# --------------------------------------------------------------------------- A: msunet
+class MSUNet(Base):
+    """Multi-scale encoder/decoder, skip connections, global context vector."""
+
+    has_global = True
+
+    def __init__(self, ch=(16, 22, 30, 38, 44), gdim=32, deep=True):
+        super().__init__()
+        c0, c1, c2, c3, c4 = ch
+        self.gdim = gdim
+        self.stem = ConvB(3, c0)
+        self.e1 = Seq(ConvB(c0, c1), Res(c1))
+        self.e2 = Seq(ConvB(c1, c2), Res(c2))
+        self.e3 = Seq(ConvB(c2, c3), Res(c3))
+        self.e4 = Seq(ConvB(c3, c4), *([Res(c4)] if deep else []))
+        self.radius = 104
+        self.gview = GlobalView(gdim)
+        self.gh = nn.Linear(gdim, c4)
+        nn.init.zeros_(self.gh.weight)
+        nn.init.zeros_(self.gh.bias)
+        self.d3 = Seq(ConvB(c4 + c3, c3, k=1), Res(c3))
+        self.d2 = Seq(ConvB(c3 + c2, c2, k=1), Res(c2))
+        self.d1 = Seq(ConvB(c2 + c1, c1, k=1), *([Res(c1)] if deep else []))
+        self.d0 = Seq(ConvB(c1 + c0, c0, k=1))
+        self.head = nn.Conv2d(c0, 3, 1)
+
+    def forward(self, x, thumb=None):
+        mode = self.pad_mode
+        h0 = self.stem(x, mode)
+        h1 = self.e1(downsample(h0, mode), mode)
+        h2 = self.e2(downsample(h1, mode), mode)
+        h3 = self.e3(downsample(h2, mode), mode)
+        h4 = self.e4(downsample(h3, mode), mode)
+        gv = self._gvec(x, thumb)
+        if gv.shape[1]:
+            h4 = h4 + gv[..., None, None]
+        d = self.d3(torch.cat([F.interpolate(h4, size=h3.shape[-2:], mode="nearest"), h3], 1), mode)
+        d = self.d2(torch.cat([F.interpolate(d, size=h2.shape[-2:], mode="nearest"), h2], 1), mode)
+        d = self.d1(torch.cat([F.interpolate(d, size=h1.shape[-2:], mode="nearest"), h1], 1), mode)
+        d = self.d0(torch.cat([F.interpolate(d, size=h0.shape[-2:], mode="nearest"), h0], 1), mode)
+        return torch.sigmoid(self.head(d))
+
+
+# --------------------------------------------------------------------------- B: dilated
+class DilatedNet(Base):
+    """Single-resolution dilated stack: no decimation, large RF, full-res features."""
+
+    has_global = True
+
+    def __init__(self, c=48, dilations=(1, 2, 4, 8, 16, 32), gdim=32):
+        super().__init__()
+        self.gdim = gdim
+        self.stem = ConvB(3, c)
+        self.dil = list(dilations)
+        self.convs = nn.ModuleList([nn.Conv2d(c, c, 3, dilation=d, bias=False) for d in self.dil])
+        self.bns = nn.ModuleList([nn.BatchNorm2d(c) for _ in self.dil])
+        rf = 3 + 2 * sum(self.dil) + 2 * len(self.dil)
+        self.radius = (rf + 1) // 2 + 2
+        self.gview = GlobalView(gdim)
+        self.gh = nn.Linear(gdim, c)
+        nn.init.zeros_(self.gh.weight)
+        nn.init.zeros_(self.gh.bias)
+        self.mix = ConvB(c, c)
+        self.head = nn.Conv2d(c, 3, 1)
+
+    def forward(self, x, thumb=None):
+        mode = self.pad_mode
+        h = self.stem(x, mode)
+        gv = self._gvec(x, thumb)
+        if gv.shape[1]:
+            h = h + gv[..., None, None]
+        for d, conv, bn in zip(self.dil, self.convs, self.bns):
+            y = F.relu(bn(conv(padxy(h, d, mode))), inplace=True)
+            h = h + y
+        return torch.sigmoid(self.head(self.mix(h, mode)))
+
+
+# --------------------------------------------------------------------------- C: pyrconv
+class PyrConv(Base):
+    """Fixed box-pyramid input bands + small learned conv stack + global context."""
+
+    has_global = True
+
+    def __init__(self, c=(24, 32, 40), levels=5, gdim=32):
+        super().__init__()
+        self.levels = levels
+        self.gdim = gdim
+        cin = 3 * levels
+        c0, c1, c2 = c
+        self.stem = ConvB(cin, c0)
+        self.b1 = Seq(ConvB(c0, c1), Res(c1))
+        self.b2 = Seq(ConvB(c1, c2), Res(c2))
+        self.radius = 2 ** levels + 20
+        self.gview = GlobalView(gdim)
+        self.gh = nn.Linear(gdim, c2)
+        nn.init.zeros_(self.gh.weight)
+        nn.init.zeros_(self.gh.bias)
+        self.d1 = Seq(ConvB(c2 + c1, c1), Res(c1))
+        self.d0 = Seq(ConvB(c1 + c0, c0), Res(c0))
+        self.head = nn.Conv2d(c0, 3, 1)
+
+    def _bands(self, x, mode):
+        feats = [x]
+        cur = x
+        for _ in range(1, self.levels):
+            cur = downsample(cur, mode)
+            feats.append(F.interpolate(cur, size=x.shape[-2:], mode="bilinear", align_corners=False))
+        return torch.cat(feats, 1)
+
+    def forward(self, x, thumb=None):
+        mode = self.pad_mode
+        h0 = self.stem(self._bands(x, mode), mode)
+        h1 = self.b1(downsample(h0, mode), mode)
+        h2 = self.b2(downsample(h1, mode), mode)
+        gv = self._gvec(x, thumb)
+        if gv.shape[1]:
+            h2 = h2 + gv[..., None, None]
+        d = self.d1(torch.cat([F.interpolate(h2, size=h1.shape[-2:], mode="nearest"), h1], 1), mode)
+        d = self.d0(torch.cat([F.interpolate(d, size=h0.shape[-2:], mode="nearest"), h0], 1), mode)
+        return torch.sigmoid(self.head(d))
+
+
+# --------------------------------------------------------------------------- D: pixctx
+class PixelCtx(Base):
+    """Per-pixel MLP on a small fixed local patch + blurred context + global vector."""
+
+    has_global = True
+
+    def __init__(self, patch=5, hidden=(384, 192, 96), gdim=32, pm=3):
+        super().__init__()
+        self.patch, self.pm, self.gdim = patch, pm, gdim
+        din = patch * patch * 3 + 3 * (pm + 1) + gdim
+        dims = [din, *hidden]
+        layers = []
+        for a, b in zip(dims[:-1], dims[1:]):
+            layers += [nn.Linear(a, b), nn.ReLU()]
+        self.trunk = nn.Sequential(*layers)
+        self.head = nn.Linear(hidden[-1], 3)
+        self.gview = GlobalView(gdim)
+        self.gh = None
+        self.radius = patch // 2 + 2 * pm + 8
+
+    def forward(self, x, thumb=None):
+        mode = self.pad_mode
+        p = self.patch // 2
+        B, C, H, W = x.shape
+        loc = F.unfold(padxy(x, p, mode), self.patch).transpose(1, 2)  # B,HW,3PP
+        ctx = [x]
+        t = x
+        for _ in range(self.pm):
+            t = F.avg_pool2d(padxy(t, 1, mode), 3, 1)
+            ctx.append(t)
+        ctx = torch.cat([c.flatten(2).transpose(1, 2) for c in ctx], -1)  # B,HW,3(P+1)
+        gv = self._gvec(x, thumb)
+        feat = torch.cat([loc, ctx, gv[:, None, :].expand(B, H * W, gv.shape[1])], -1) if gv.shape[1] else torch.cat([loc, ctx], -1)
+        return torch.sigmoid(self.head(self.trunk(feat)).transpose(1, 2).view(B, 3, H, W))
+
+
+REGISTRY = {
+    "baseline": DescriptorMLP,
+    "descrnet": DescrNet,
+    "descrglobal": DescrGlobalNet,
+    "msunet": MSUNet,
+    "dilated": DilatedNet,
+    "pyrconv": PyrConv,
+    "pixctx": PixelCtx,
+}
+
+
+def build(name, **kw):
+    return REGISTRY[name](**kw)
+
+
+
+
+
+
+

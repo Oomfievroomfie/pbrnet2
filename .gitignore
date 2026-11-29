@@ -1,0 +1,42 @@
+# --- provided input data -------------------------------------------------------------
+# The 384 ambientCG-style texture sets supplied with the task (576 MB of JPEGs). Not
+# produced by this work, so not versioned; work/build_cache.py expects it here.
+inputs/
+
+# --- derived caches -----------------------------------------------------------------
+# Rebuild with work/build_cache.py, work/build_flat.py, work/build_pool.py,
+# work/build_stats.py. About 7 GB.
+data/
+
+# --- environments -------------------------------------------------------------------
+.uvcache/
+work/.venv/
+__pycache__/
+*.pyc
+
+# --- regenerable render products ----------------------------------------------------
+# The per-map strips and albedo references are produced by work/render.py; the
+# `*_all.png` contact sheets are kept because they are the qualitative evidence.
+outputs/*_albedo.png
+outputs/*_roughness.png
+outputs/*_AO.png
+outputs/*_metalness.png
+outputs_r7/*_albedo.png
+outputs_r7/*_roughness.png
+outputs_r7/*_AO.png
+outputs_r7/*_metalness.png
+
+# --- scratch ------------------------------------------------------------------------
+work/corner_albedo.png
+work/centre_albedo.png
+work/metal_gt.png
+runs/seen_vs_unseen.txt
+
+# --- applied one-shot edit scripts (already reflected in the sources; re-running them would double-apply) ---
+work/patch2.py
+work/patch3.py
+work/patch4.py
+work/patch_desc.py
+work/patch_eval.py
+work/rewrite_s6.py
+
