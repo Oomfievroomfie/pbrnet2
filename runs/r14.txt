@@ -1,0 +1,30 @@
+=== .\.venv\Scripts\python.exe train.py --tag r14_gas_mixw --model descrgas --budget 25e6 --loss mse --weighted --stat_lambda 1.0 --gate_lambda 1.0
+  weighted sampling: weights 1.00..4.00 over 672000 rows
+r14_gas_mixw: params=184,313 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  20.1s loss=0.4982 monMAE=0.1119 monMSE=0.03120 macMAE=0.1119 macMSE=0.03120
+  step   1952 px=  2.00M t=  40.4s loss=0.4844 monMAE=0.1076 monMSE=0.02824 macMAE=0.1076 macMSE=0.02824
+  step   2928 px=  3.00M t=  60.3s loss=0.4464 monMAE=0.0985 monMSE=0.02682 macMAE=0.0985 macMSE=0.02682
+  step   3904 px=  4.00M t=  80.3s loss=0.4435 monMAE=0.0896 monMSE=0.02287 macMAE=0.0896 macMSE=0.02287
+  step   4880 px=  5.00M t= 100.4s loss=0.4433 monMAE=0.0902 monMSE=0.02128 macMAE=0.0902 macMSE=0.02128
+  step   5856 px=  6.00M t= 120.3s loss=0.4239 monMAE=0.0850 monMSE=0.01985 macMAE=0.0850 macMSE=0.01985
+  step   6832 px=  7.00M t= 140.1s loss=0.4090 monMAE=0.0840 monMSE=0.01854 macMAE=0.0840 macMSE=0.01854
+  step   7808 px=  8.00M t= 159.9s loss=0.4262 monMAE=0.0777 monMSE=0.01718 macMAE=0.0777 macMSE=0.01718
+  step   8784 px=  8.99M t= 179.7s loss=0.4060 monMAE=0.0751 monMSE=0.01557 macMAE=0.0751 macMSE=0.01557
+  step   9760 px=  9.99M t= 199.5s loss=0.4115 monMAE=0.0768 monMSE=0.01668 macMAE=0.0768 macMSE=0.01668
+  step  10736 px= 10.99M t= 219.3s loss=0.3927 monMAE=0.0749 monMSE=0.01506 macMAE=0.0749 macMSE=0.01506
+  step  11712 px= 11.99M t= 239.0s loss=0.4000 monMAE=0.0728 monMSE=0.01422 macMAE=0.0728 macMSE=0.01422
+  step  12688 px= 12.99M t= 258.7s loss=0.3850 monMAE=0.0705 monMSE=0.01402 macMAE=0.0705 macMSE=0.01402
+  step  13664 px= 13.99M t= 278.4s loss=0.3959 monMAE=0.0695 monMSE=0.01361 macMAE=0.0695 macMSE=0.01361
+  step  14640 px= 14.99M t= 298.5s loss=0.4031 monMAE=0.0682 monMSE=0.01280 macMAE=0.0682 macMSE=0.01280
+  step  15616 px= 15.99M t= 318.5s loss=0.3880 monMAE=0.0688 monMSE=0.01358 macMAE=0.0688 macMSE=0.01358
+  step  16592 px= 16.99M t= 338.3s loss=0.3897 monMAE=0.0683 monMSE=0.01319 macMAE=0.0683 macMSE=0.01319
+  step  17568 px= 17.99M t= 358.1s loss=0.3879 monMAE=0.0697 monMSE=0.01358 macMAE=0.0697 macMSE=0.01358
+  step  18544 px= 18.99M t= 377.9s loss=0.3847 monMAE=0.0660 monMSE=0.01241 macMAE=0.0660 macMSE=0.01241
+  step  19520 px= 19.99M t= 397.7s loss=0.3827 monMAE=0.0660 monMSE=0.01241 macMAE=0.0660 macMSE=0.01241
+  step  20496 px= 20.99M t= 417.4s loss=0.3856 monMAE=0.0653 monMSE=0.01245 macMAE=0.0653 macMSE=0.01245
+  step  21472 px= 21.99M t= 437.2s loss=0.3821 monMAE=0.0659 monMSE=0.01250 macMAE=0.0659 macMSE=0.01250
+  step  22448 px= 22.99M t= 457.1s loss=0.3898 monMAE=0.0652 monMSE=0.01215 macMAE=0.0652 macMSE=0.01215
+  step  23424 px= 23.99M t= 477.2s loss=0.3835 monMAE=0.0636 monMSE=0.01198 macMAE=0.0636 macMSE=0.01198
+  step  24400 px= 24.99M t= 497.6s loss=0.3989 monMAE=0.0641 monMSE=0.01188 macMAE=0.0641 macMSE=0.01188
+  step  24414 px= 25.00M t= 498.4s loss=0.3883 monMAE=0.0650 monMSE=0.01203 macMAE=0.0650 macMSE=0.01203
+done r14_gas_mixw wall=498.8s best_mon_mse=0.01188@24400

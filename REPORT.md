@@ -448,6 +448,7 @@ Four interventions, all inside the parameter and compute brackets:
 | `descrcolour_mixw_expo` | 171 715 | 375 s | (monitor only) | - | 24.4 / 24.3 / 19.4 / 18.0 % |
 | **`descrgate_mixw`** | **173 508** | **309 s** | **0.01477** | **0.01648** | 28.6 / 19.2 / 17.7 / 15.4 % |
 | `descrstat_mixw` | 182 520 | 494 s | 0.01809 | 0.02468 | - |
+| `descrgas_mixw` (gate + statistics head + chroma) | 184 313 | 499 s | 0.01529 | 0.01828 | - |
 
 **Kept: `descrgate_mixw`** - an image-level scalar gate `p_metal = q_metal * s(material)`, with `s`
 predicted from the per-material octave statistics and supervised by a per-material "contains metal"
@@ -468,6 +469,16 @@ dropout to stop the trunk depending on it. It lands at 0.01809 hold mean MSE, no
 `mixw` control it was added to (0.01822) and worse than the gate, and it costs 494 s against 296 s
 because the head runs on 1024 thumbnails per step. The idea is sound - a per-material prior on the
 *output* distribution - but at this data size it does not pay for itself.
+
+**Stacking them does not add.** `descrgas_mixw` puts the statistics head and the gate in one model
+(184 313 params, 499 s): holdout mean MSE 0.01529 and metalness 0.01828, i.e. worse than the gate
+without the statistics head (0.01477 / 0.01648). The two mechanisms overlap - both are per-material
+priors, one on the output distribution and one on a single scalar - so the second buys nothing and
+costs 190 s of extra training and 1 800 parameters. The gate alone is the one to keep.
+
+The statistics head was also tried with conditioning dropout (15 %) and without it; dropout was
+removed because at this model size it only costs capacity, and the numbers above are the
+dropout-free ones.
 
 **What is still not fixed, and the evidence.** Even with the gate, bright non-metallic materials keep
 15-29 % false metal area. The gate is supposed to drive those to zero and does not, which means the
