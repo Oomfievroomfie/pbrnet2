@@ -175,7 +175,42 @@ def sample_exact(pyr, ys, xs, H, W, mode, hint=None, ext: int = EXT) -> torch.Te
     return torch.cat(out, 1)
 
 
-# ---------------------------------------------------------------- dihedral permutation
+# ---------------------------------------------------------------- derived colour features
+def _level_bases():
+    bases, b = [], 0
+    for n in GRIDS:
+        bases.append(b)
+        b += n * n
+    return bases
+
+
+BASES = _level_bases()
+# slot (within the 223 triples) of the (0,0) offset of each level
+ZERO_SLOT = []
+for _b, _n, (_dy, _dx) in zip(BASES, GRIDS, OFFSETS):
+    _k = int(np.flatnonzero((_dy == 0) & (_dx == 0))[0])
+    ZERO_SLOT.append(_b + _k)
+N_COLOUR = 3 * len(GRIDS)  # saturation, r-b, g-b per level
+
+
+def colour_feats(desc):
+    """(N, 672) descriptor -> (N, 27) chroma features, from the centre sample of each octave.
+
+    Metalness is largely "warm/saturated metal" versus "neutral non-metal", and in raw RGB that
+    is a quadratic decision.  Saturation and the two colour differences make it linear, which is
+    what the rendered failures need: a brass atlas called non-metal while its neutral black
+    backing is called metal, and a brass cauldron inverted against a grey background.
+    """
+    if desc.shape[1] == DIM + N_COLOUR:
+        return desc[:, DIM:]
+    rgb = desc[:, 3:].reshape(desc.shape[0], 223, 3)
+    out = []
+    for s in ZERO_SLOT:
+        c = rgb[:, s, :]
+        r, g, b = c[:, 0], c[:, 1], c[:, 2]
+        out.append(torch.stack([c.amax(1) - c.amin(1), r - b, g - b], 1))
+    return torch.cat(out, 1)
+
 def permutations():
     """Index arrays over the 669 RGB slots for the 8 dihedral transforms.
 
@@ -220,6 +255,7 @@ def metal_hint(metal_u8: np.ndarray) -> float:
     if m > 0.10:
         return 1.0
     return (m - 0.02) / 0.08
+
 
 
 

@@ -21,6 +21,18 @@ RUNS = ROOT / "runs"
 POOL = ROOT / "data" / "baseline_pool"
 
 
+def load_set_weights():
+    """Per-set sampling weights from work/build_weights.py (1.0 = uniform)."""
+    f = ROOT / "data" / "set_weight.json"
+    if not f.exists():
+        return {}
+    return json.loads(f.read_text())
+
+
+def set_weight_vector(sets, tab):
+    return np.array([tab.get(e["set"], 1.0) for e in sets], dtype=np.float64)
+
+
 def smooth_l1(pred, tgt, beta):
     d = (pred - tgt).abs()
     return torch.where(d < beta, 0.5 * d * d / beta, d - 0.5 * beta).mean()
@@ -39,6 +51,15 @@ def make_loss(name, beta, w=(1.0, 1.0, 1.0)):
             l = d
         elif name == "mse":
             l = e * e
+        elif name == "bce":
+            # Same optimum as MSE (the conditional mean of a [0,1] target) but the gradient does
+            # not vanish when the sigmoid saturates, which is what under-confidence on the 4 % of
+            # metal pixels looks like.  Evaluated on the probability, so no re-parameterisation.
+            q = p.clamp(1e-6, 1 - 1e-6)
+            l = -(t * torch.log(q) + (1 - t) * torch.log(1 - q))
+        elif name == "mse_bce":
+            q = p.clamp(1e-6, 1 - 1e-6)
+            l = 0.5 * e * e + 0.5 * (-(t * torch.log(q) + (1 - t) * torch.log(1 - q)))
         else:
             raise ValueError(name)
         ww = wt.view(1, 3, 1, 1) if l.dim() == 4 else wt.view(1, 3)
@@ -61,9 +82,11 @@ BLUR = gauss_kernel()
 class PoolBatcher:
     """Draws augmented (descriptor, target) batches from the precomputed baseline pool."""
 
-    def __init__(self, train_sets, bs, seed=0, cfg=None, stats=False):
+    def __init__(self, train_sets, bs, seed=0, cfg=None, stats=False, colour=False):
         cfg = cfg or {}
         self.stats = stats
+        self.colour = colour
+        self.cumw = None
         meta = json.loads((POOL / "meta.json").read_text())
         names = {s["set"] for s in train_sets}
         self.idx = np.concatenate(
@@ -73,6 +96,8 @@ class PoolBatcher:
         self.tgt = np.load(POOL / "tgt.npy")
         self.setidx = np.load(POOL / "set.npy")
         self.gstats = np.load(ROOT / "data" / "gstats.npy")
+        msp = POOL / "metal_smooth.npy"
+        self.msmooth = np.load(msp) if msp.exists() else None
         self.bs = bs
         self.rng = np.random.default_rng(seed)
         self.perms = [p.astype(np.int64) for _, p in D.permutations()]
@@ -83,7 +108,11 @@ class PoolBatcher:
 
     def sample(self):
         n = self.bs
-        sel = self.idx[self.rng.integers(0, len(self.idx), n)]
+        if self.cumw is not None:
+            u = self.rng.random(n) * self.cumw[-1]
+            sel = self.idx[np.searchsorted(self.cumw, u)]
+        else:
+            sel = self.idx[self.rng.integers(0, len(self.idx), n)]
         d = np.asarray(self.desc[np.sort(sel)], dtype=np.float32)
         t = np.asarray(self.tgt[np.sort(sel)], dtype=np.float32)
         if len(self.perms) > 1 and self.dihedral:
@@ -108,9 +137,12 @@ class PoolBatcher:
         # hint dropout
         hint[self.rng.random(n) < self.hint_p] = 0.5
         d = torch.from_numpy(np.concatenate([hint, rgb.reshape(n, -1)], 1))
+        if self.colour:
+            d = torch.cat([d, D.colour_feats(d)], 1)
         if self.stats:
             d = torch.cat([d, torch.from_numpy(self.gstats[self.setidx[sel]])], 1)
-        return d, torch.from_numpy(t)
+        ms = torch.from_numpy(self.msmooth[np.sort(sel)].astype(np.float32)) if self.msmooth is not None else None
+        return d, torch.from_numpy(t), ms
 
 
 # --------------------------------------------------------------------------- training
@@ -129,6 +161,7 @@ def train(args):
     model = M.build(args.model, **kw)
     model.train()
 
+    wtab = load_set_weights() if args.weighted else {}
     if getattr(model, "descriptor_model", False):
         batcher = PoolBatcher(
             train_sets,
@@ -136,12 +169,21 @@ def train(args):
             args.seed,
             cfg=dict(blur_p=0.5, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0, dihedral=True),
             stats=getattr(model, "needs_stats", False),
+            colour=getattr(model, "needs_colour", False),
         )
+        if wtab:
+            w = set_weight_vector(DT.load_sets(), wtab)[batcher.setidx]
+            batcher.cumw = np.cumsum(w / w.sum())
+            print(f"  weighted sampling: weights {w.min():.2f}..{w.max():.2f} over {len(batcher.idx)} rows")
         px_per_step = args.bs_pixels
         steps = int(args.budget / px_per_step)
         mon_every = max(1, steps // args.n_monitors)
     else:
         sampler = DT.TrainSampler(train_sets, crop=args.crop, seed=args.seed)
+        if wtab:
+            w = set_weight_vector(train_sets, wtab)
+            sampler.pset = w / w.sum()
+            print(f"  weighted sampling: weights {w.min():.2f}..{w.max():.2f}")
         px_per_step = args.bs * args.crop * args.crop
         steps = int(args.budget / px_per_step)
         mon_every = max(1, steps // args.n_monitors)
@@ -171,7 +213,7 @@ def train(args):
         for g in opt.param_groups:
             g["lr"] = lr_at(s)
         if getattr(model, "descriptor_model", False):
-            x, y = batcher.sample()
+            x, y, ms = batcher.sample()
         else:
             x, y, th = sampler.sample(args.bs)
             model.pad_mode = "circular"
@@ -179,6 +221,11 @@ def train(args):
         opt.zero_grad(set_to_none=True)
         out = model(x) if getattr(model, "descriptor_model", False) else model(x, th)
         l = lossf(out, y)
+        if args.smooth_metal and ms is not None:
+            # coarse-scale metalness target: asks for metalness to be constant over ~4 and ~8 px
+            l = l + args.smooth_metal * (
+                F.mse_loss(out[:, 2], ms[:, 0]) + F.mse_loss(out[:, 2], ms[:, 1])
+            )
         l.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip)
         opt.step()
@@ -235,6 +282,9 @@ def get_parser():
     p.add_argument("--baseline_ckpt", default=None)
     p.add_argument("--note", default="")
     p.add_argument("--gdim", type=int, default=None)
+    p.add_argument("--weighted", action="store_true", help="mix-aware per-set sampling weights")
+    p.add_argument("--smooth_metal", type=float, default=0.0,
+                   help="weight of the coarse-scale metalness target term")
     return p
 
 

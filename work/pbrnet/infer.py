@@ -111,12 +111,15 @@ def _full_descriptor(model, img, mode, rows=16):
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
     st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    colour = bool(getattr(model, "needs_colour", False))
     out = torch.zeros(3, H, W)
     for y0 in range(0, H, rows):
         y1 = min(H, y0 + rows)
         ys = torch.arange(y0, y1).repeat_interleave(W)
         xs = torch.arange(0, W).repeat(y1 - y0)
         d = D.sample_exact(pyr, ys, xs, H, W, mode, torch.full((len(ys),), 0.5))
+        if colour:
+            d = torch.cat([d, D.colour_feats(d)], 1)
         if st is not None:
             d = torch.cat([d, st.expand(len(ys), -1)], 1)
         out[:, y0:y1] = model.predict(d).reshape(y1 - y0, W, 3).permute(2, 0, 1)

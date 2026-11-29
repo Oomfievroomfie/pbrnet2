@@ -1,0 +1,60 @@
+=== .\.venv\Scripts\python.exe train.py --tag r10_colmixw_sm05 --model descrcolour --budget 25e6 --loss mse --weighted --smooth_metal 0.5
+  weighted sampling: weights 1.00..4.00 over 672000 rows
+r10_colmixw_sm05: params=171,715 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  11.5s loss=0.1342 monMAE=0.1240 monMSE=0.03420 macMAE=0.1240 macMSE=0.03420
+  step   1952 px=  2.00M t=  23.3s loss=0.1507 monMAE=0.1245 monMSE=0.03131 macMAE=0.1245 macMSE=0.03131
+  step   2928 px=  3.00M t=  35.0s loss=0.1182 monMAE=0.1083 monMSE=0.02797 macMAE=0.1083 macMSE=0.02797
+  step   3904 px=  4.00M t=  46.7s loss=0.1073 monMAE=0.1026 monMSE=0.02630 macMAE=0.1026 macMSE=0.02630
+  step   4880 px=  5.00M t=  58.4s loss=0.1028 monMAE=0.1047 monMSE=0.02387 macMAE=0.1047 macMSE=0.02387
+  step   5856 px=  6.00M t=  70.0s loss=0.1014 monMAE=0.1004 monMSE=0.02326 macMAE=0.1004 macMSE=0.02326
+  step   6832 px=  7.00M t=  81.8s loss=0.0971 monMAE=0.0945 monMSE=0.02092 macMAE=0.0945 macMSE=0.02092
+  step   7808 px=  8.00M t=  93.5s loss=0.1003 monMAE=0.0931 monMSE=0.02048 macMAE=0.0931 macMSE=0.02048
+  step   8784 px=  8.99M t= 105.1s loss=0.0857 monMAE=0.0913 monMSE=0.02030 macMAE=0.0913 macMSE=0.02030
+  step   9760 px=  9.99M t= 117.2s loss=0.0983 monMAE=0.0913 monMSE=0.01889 macMAE=0.0913 macMSE=0.01889
+  step  10736 px= 10.99M t= 129.1s loss=0.0814 monMAE=0.0860 monMSE=0.01785 macMAE=0.0860 macMSE=0.01785
+  step  11712 px= 11.99M t= 140.7s loss=0.0797 monMAE=0.0874 monMSE=0.01810 macMAE=0.0874 macMSE=0.01810
+  step  12688 px= 12.99M t= 152.2s loss=0.0751 monMAE=0.0823 monMSE=0.01604 macMAE=0.0823 macMSE=0.01604
+  step  13664 px= 13.99M t= 163.7s loss=0.0762 monMAE=0.0787 monMSE=0.01528 macMAE=0.0787 macMSE=0.01528
+  step  14640 px= 14.99M t= 175.2s loss=0.0774 monMAE=0.0816 monMSE=0.01564 macMAE=0.0816 macMSE=0.01564
+  step  15616 px= 15.99M t= 186.7s loss=0.0685 monMAE=0.0739 monMSE=0.01378 macMAE=0.0739 macMSE=0.01378
+  step  16592 px= 16.99M t= 198.3s loss=0.0747 monMAE=0.0779 monMSE=0.01475 macMAE=0.0779 macMSE=0.01475
+  step  17568 px= 17.99M t= 209.8s loss=0.0716 monMAE=0.0796 monMSE=0.01610 macMAE=0.0796 macMSE=0.01610
+  step  18544 px= 18.99M t= 221.4s loss=0.0639 monMAE=0.0772 monMSE=0.01458 macMAE=0.0772 macMSE=0.01458
+  step  19520 px= 19.99M t= 233.0s loss=0.0695 monMAE=0.0755 monMSE=0.01399 macMAE=0.0755 macMSE=0.01399
+  step  20496 px= 20.99M t= 244.9s loss=0.0625 monMAE=0.0760 monMSE=0.01451 macMAE=0.0760 macMSE=0.01451
+  step  21472 px= 21.99M t= 256.7s loss=0.0662 monMAE=0.0774 monMSE=0.01470 macMAE=0.0774 macMSE=0.01470
+  step  22448 px= 22.99M t= 268.4s loss=0.0613 monMAE=0.0753 monMSE=0.01439 macMAE=0.0753 macMSE=0.01439
+  step  23424 px= 23.99M t= 280.2s loss=0.0548 monMAE=0.0753 monMSE=0.01407 macMAE=0.0753 macMSE=0.01407
+  step  24400 px= 24.99M t= 292.3s loss=0.0709 monMAE=0.0746 monMSE=0.01400 macMAE=0.0746 macMSE=0.01400
+  step  24414 px= 25.00M t= 292.7s loss=0.0548 monMAE=0.0746 monMSE=0.01390 macMAE=0.0746 macMSE=0.01390
+done r10_colmixw_sm05 wall=292.9s best_mon_mse=0.01378@15616
+=== .\.venv\Scripts\python.exe train.py --tag r10_colmixw_sm15 --model descrcolour --budget 25e6 --loss mse --weighted --smooth_metal 1.5
+  weighted sampling: weights 1.00..4.00 over 672000 rows
+r10_colmixw_sm15: params=171,715 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  12.2s loss=0.3092 monMAE=0.1333 monMSE=0.03494 macMAE=0.1333 macMSE=0.03494
+  step   1952 px=  2.00M t=  25.0s loss=0.3487 monMAE=0.1325 monMSE=0.03564 macMAE=0.1325 macMSE=0.03564
+  step   2928 px=  3.00M t=  37.6s loss=0.2630 monMAE=0.1054 monMSE=0.02561 macMAE=0.1054 macMSE=0.02561
+  step   3904 px=  4.00M t=  49.7s loss=0.2358 monMAE=0.0974 monMSE=0.02370 macMAE=0.0974 macMSE=0.02370
+  step   4880 px=  5.00M t=  61.6s loss=0.2298 monMAE=0.1082 monMSE=0.02501 macMAE=0.1082 macMSE=0.02501
+  step   5856 px=  6.00M t=  73.4s loss=0.2189 monMAE=0.0978 monMSE=0.02194 macMAE=0.0978 macMSE=0.02194
+  step   6832 px=  7.00M t=  85.2s loss=0.2107 monMAE=0.0961 monMSE=0.02045 macMAE=0.0961 macMSE=0.02045
+  step   7808 px=  8.00M t=  97.0s loss=0.2388 monMAE=0.0866 monMSE=0.01794 macMAE=0.0866 macMSE=0.01794
+  step   8784 px=  8.99M t= 108.9s loss=0.1907 monMAE=0.0900 monMSE=0.01785 macMAE=0.0900 macMSE=0.01785
+  step   9760 px=  9.99M t= 121.0s loss=0.2271 monMAE=0.0948 monMSE=0.01999 macMAE=0.0948 macMSE=0.01999
+  step  10736 px= 10.99M t= 133.1s loss=0.1785 monMAE=0.0841 monMSE=0.01584 macMAE=0.0841 macMSE=0.01584
+  step  11712 px= 11.99M t= 145.0s loss=0.1854 monMAE=0.0825 monMSE=0.01599 macMAE=0.0825 macMSE=0.01599
+  step  12688 px= 12.99M t= 156.9s loss=0.1615 monMAE=0.0862 monMSE=0.01647 macMAE=0.0862 macMSE=0.01647
+  step  13664 px= 13.99M t= 168.9s loss=0.1742 monMAE=0.0820 monMSE=0.01502 macMAE=0.0820 macMSE=0.01502
+  step  14640 px= 14.99M t= 180.8s loss=0.1640 monMAE=0.0786 monMSE=0.01441 macMAE=0.0786 macMSE=0.01441
+  step  15616 px= 15.99M t= 192.8s loss=0.1509 monMAE=0.0798 monMSE=0.01520 macMAE=0.0799 macMSE=0.01520
+  step  16592 px= 16.99M t= 204.9s loss=0.1614 monMAE=0.0787 monMSE=0.01464 macMAE=0.0787 macMSE=0.01464
+  step  17568 px= 17.99M t= 216.9s loss=0.1550 monMAE=0.0798 monMSE=0.01477 macMAE=0.0798 macMSE=0.01477
+  step  18544 px= 18.99M t= 229.0s loss=0.1428 monMAE=0.0772 monMSE=0.01461 macMAE=0.0772 macMSE=0.01461
+  step  19520 px= 19.99M t= 240.9s loss=0.1461 monMAE=0.0769 monMSE=0.01426 macMAE=0.0769 macMSE=0.01426
+  step  20496 px= 20.99M t= 252.7s loss=0.1316 monMAE=0.0790 monMSE=0.01519 macMAE=0.0790 macMSE=0.01519
+  step  21472 px= 21.99M t= 264.5s loss=0.1488 monMAE=0.0776 monMSE=0.01448 macMAE=0.0776 macMSE=0.01448
+  step  22448 px= 22.99M t= 276.2s loss=0.1391 monMAE=0.0764 monMSE=0.01442 macMAE=0.0764 macMSE=0.01442
+  step  23424 px= 23.99M t= 287.8s loss=0.1124 monMAE=0.0777 monMSE=0.01454 macMAE=0.0777 macMSE=0.01454
+  step  24400 px= 24.99M t= 299.8s loss=0.1603 monMAE=0.0768 monMSE=0.01443 macMAE=0.0768 macMSE=0.01443
+  step  24414 px= 25.00M t= 300.3s loss=0.1230 monMAE=0.0766 monMSE=0.01429 macMAE=0.0766 macMSE=0.01429
+done r10_colmixw_sm15 wall=300.5s best_mon_mse=0.01426@19520

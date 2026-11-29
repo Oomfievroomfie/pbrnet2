@@ -92,7 +92,7 @@ def _setstats(mode):
     return tab
 
 
-def _descriptors(points, mode, stats=False):
+def _descriptors(points, mode, stats=False, colour=False):
     """Baseline inputs for a point set, cached on disk."""
     key = hashlib.sha1(
         json.dumps([[p["entry"]["set"], p["y0"], p["x0"], p["size"], len(p["ys"]), int(p["ys"].sum())] for p in points]).encode()
@@ -102,9 +102,12 @@ def _descriptors(points, mode, stats=False):
     f = CACHE / f"{key}.npy"
     sf = CACHE / f"{key}_stats.npy"
     if f.exists() and (not stats or sf.exists()):
+        pass
         arr = np.load(f, mmap_mode="r")
         if stats:
             arr = np.concatenate([np.asarray(arr, dtype=np.float32), np.load(sf)], 1)
+        if colour:
+            arr = np.concatenate([np.asarray(arr, dtype=np.float32), D.colour_feats(torch.from_numpy(np.asarray(arr, dtype=np.float32))).numpy()], 1)
         return arr
     # NOTE: `points` is one entry per crop (each carrying `npx` pixels), and
     # `_points` emits them grouped by set in increasing order, so concatenating per-set
@@ -215,7 +218,7 @@ def evaluate(model, spec_name, splits, mode="circular", points=None):
     tgt = np.concatenate([p["tgt"] for p in pts], 0)
     preds = []
     if is_base:
-        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False))
+        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False))
         model.eval()
         outs = []
         with torch.no_grad():

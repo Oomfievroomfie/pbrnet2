@@ -185,6 +185,21 @@ class DescrNet(DescriptorMLP):
         super().__init__(hidden)
 
 
+class DescrNetColour(DescrNet):
+    """DescrNet plus 27 explicit chroma features (per-octave saturation, r-b, g-b).
+
+    The rendered failures are warm-metal-versus-neutral-surface confusions, which in raw RGB is a
+    quadratic decision for the first layer to learn.  This makes the cue linear.  Same parameter
+    bracket: 699 -> 192 in the first layer instead of 672 -> 192.
+    """
+
+    needs_colour = True
+
+    def __init__(self, hidden=(192, 128, 64, 64)):
+        self.in_dim = 672 + 27
+        super().__init__(hidden)
+
+
 class DescrGlobalNet(DescriptorMLP):
     """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
 
@@ -368,6 +383,7 @@ REGISTRY = {
     "baseline": DescriptorMLP,
     "descrnet": DescrNet,
     "descrglobal": DescrGlobalNet,
+    "descrcolour": DescrNetColour,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,

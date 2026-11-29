@@ -36,6 +36,7 @@ def main():
     desc = np.lib.format.open_memmap(OUT / "desc.npy", mode="w+", dtype=np.float16, shape=(total, D.DIM))
     tgt = np.lib.format.open_memmap(OUT / "tgt.npy", mode="w+", dtype=np.float16, shape=(total, 3))
     sid = np.lib.format.open_memmap(OUT / "set.npy", mode="w+", dtype=np.int32, shape=(total,))
+    ms = np.lib.format.open_memmap(OUT / "metal_smooth.npy", mode="w+", dtype=np.float16, shape=(total, 2))
     meta = []
     rng = np.random.default_rng(7)
     pos = 0
@@ -64,13 +65,24 @@ def main():
             m = torch.from_numpy(use_baked)[:, None]
             d = torch.where(m, d_b, d_a)
             t = torch.from_numpy(mp[ys.numpy(), xs.numpy()])
-            rows.append((d.numpy().astype(np.float16), t.numpy().astype(np.float16)))
+            # metalness averaged over 4x4 and 8x8 boxes centred on the pixel
+            mt = torch.from_numpy(mp[..., 2])[None, None]
+            sm = []
+            for k in (4, 8):
+                bl = torch.nn.functional.avg_pool2d(
+                    torch.nn.functional.pad(mt, (k // 2,) * 4, mode="replicate"), k, 1
+                )[0, 0]
+                sm.append(bl[ys, xs])
+            rows.append((d.numpy().astype(np.float16), t.numpy().astype(np.float16),
+                         torch.stack(sm, 1).numpy().astype(np.float16)))
         d = np.concatenate([r[0] for r in rows], 0)
         t = np.concatenate([r[1] for r in rows], 0)
+        sm = np.concatenate([r[2] for r in rows], 0)
         k = len(d)
         desc[pos : pos + k] = d
         tgt[pos : pos + k] = t
         sid[pos : pos + k] = si
+        ms[pos : pos + k] = sm
         pos += k
         meta.append({"set": e["set"], "start": pos - k, "count": k, "hint": hint})
         if si % 40 == 0:
@@ -78,6 +90,7 @@ def main():
     desc.flush()
     tgt.flush()
     sid.flush()
+    ms.flush()
     (OUT / "meta.json").write_text(json.dumps(meta))
     print("done", total, f"{time.perf_counter()-t0:.0f}s")
 

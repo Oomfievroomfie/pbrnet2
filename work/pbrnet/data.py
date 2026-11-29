@@ -95,6 +95,7 @@ class TrainSampler:
         self.sets = sets
         self.crop = crop
         self.rng = np.random.default_rng(seed)
+        self.pset = None
         self.aug = aug
         self.thin = thin  # cache less RAM
         self._cache = {}
@@ -120,7 +121,10 @@ class TrainSampler:
 
     def sample(self, k=0):
         n = len(self.sets)
-        idx = self.rng.integers(0, n, size=k)
+        if self.pset is not None:
+            idx = self.rng.choice(n, size=k, p=self.pset)
+        else:
+            idx = self.rng.integers(0, n, size=k)
         flat = _flat() is not None
         out_a, out_t, out_h = [], [], []
         for j, i in enumerate(idx):

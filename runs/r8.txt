@@ -1,0 +1,21 @@
+=== .\.venv\Scripts\python.exe train.py --tag r8_descrnet_bce --model descrnet --budget 25e6 --loss bce
+r8_descrnet_bce: params=166,531 steps=24414 px/step=1024
+  step    976 px=  1.00M t=  10.6s loss=0.3913 monMAE=0.1125 monMSE=0.03322 macMAE=0.1125 macMSE=0.03323
+  step   1952 px=  2.00M t=  23.9s loss=0.3758 monMAE=0.1058 monMSE=0.02995 macMAE=0.1058 macMSE=0.02995
+  step   2928 px=  3.00M t=  34.9s loss=0.3809 monMAE=0.1015 monMSE=0.02527 macMAE=0.1015 macMSE=0.02527
+  step   3904 px=  4.00M t=  46.2s loss=0.3670 monMAE=0.0890 monMSE=0.02322 macMAE=0.0890 macMSE=0.02322
+  step   4880 px=  5.00M t=  57.1s loss=0.3577 monMAE=0.0885 monMSE=0.02148 macMAE=0.0885 macMSE=0.02148
+  step   5856 px=  6.00M t=  68.1s loss=0.3593 monMAE=0.0848 monMSE=0.01940 macMAE=0.0848 macMSE=0.01940
+  step   6832 px=  7.00M t=  79.0s loss=0.3455 monMAE=0.0792 monMSE=0.01692 macMAE=0.0792 macMSE=0.01692
+  step   7808 px=  8.00M t=  89.8s loss=0.3433 monMAE=0.0751 monMSE=0.01481 macMAE=0.0751 macMSE=0.01482
+  step   8784 px=  8.99M t= 100.7s loss=0.3517 monMAE=0.0774 monMSE=0.01658 macMAE=0.0774 macMSE=0.01658
+  step   9760 px=  9.99M t= 111.6s loss=0.3397 monMAE=0.0740 monMSE=0.01492 macMAE=0.0740 macMSE=0.01492
+  step  10736 px= 10.99M t= 122.5s loss=0.3369 monMAE=0.0716 monMSE=0.01416 macMAE=0.0716 macMSE=0.01416
+  step  11712 px= 11.99M t= 133.4s loss=0.3466 monMAE=0.0729 monMSE=0.01409 macMAE=0.0729 macMSE=0.01409
+  step  12688 px= 12.99M t= 144.8s loss=0.3330 monMAE=0.0685 monMSE=0.01284 macMAE=0.0685 macMSE=0.01284
+  step  13664 px= 13.99M t= 156.2s loss=0.3402 monMAE=0.0733 monMSE=0.01382 macMAE=0.0733 macMSE=0.01382
+  step  14640 px= 14.99M t= 167.7s loss=0.3392 monMAE=0.0665 monMSE=0.01276 macMAE=0.0665 macMSE=0.01276
+  step  15616 px= 15.99M t= 178.8s loss=0.3410 monMAE=0.0647 monMSE=0.01159 macMAE=0.0647 macMSE=0.01159
+  step  16592 px= 16.99M t= 189.0s loss=0.3271 monMAE=0.0637 monMSE=0.01163 macMAE=0.0637 macMSE=0.01163
+=== .\.venv\Scripts\python.exe train.py --tag r8_descrnet_bcew2 --model descrnet --budget 25e6 --loss bce --w 1 1 2
+=== .\.venv\Scripts\python.exe train.py --tag r8_descrnet_msew3 --model descrnet --budget 25e6 --loss mse --w 1 1 3
