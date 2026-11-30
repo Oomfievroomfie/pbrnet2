@@ -1217,6 +1217,56 @@ not the trunk alone. Levers, with prices:
 None of these is a tuning change, and none is verified yet. The honest status of the priority channel is
 "correct on average per material, unreliable as a mask, and inverted on unfamiliar art styles".
 
+### 8.19 Only one of the model's inputs was ever being augmented
+
+The model consumes five things, and before this section they did not share an augmentation policy:
+
+| input | width | where it comes from | what it was augmented with |
+|---|---|---|---|
+| descriptor | 672 | `build_pool.py` sample | scale (1x / 0.5x / 0.25x box downscale), AO-baked albedo, per-channel tint, gain/gamma, dihedral permutation |
+| chroma | 27 | computed from the sampled descriptor | inherits all of the above |
+| local operator | 48 | computed from the sampled descriptor | inherits all of the above |
+| hint slots | 3 | per-material scalar, 50 % dropout | dropout |
+| whole-image statistics | 54 | one frozen row per material, `data/gstats.npy` | **nothing** |
+| nine output statistics | 9 | `head9()` of those 54 | inherits that nothing |
+
+The statistics are the gate's entire input and also feed the trunk, so two thirds of the model's
+image-level information was trained on pairs that cannot occur at inference: a descriptor sampled from a
+downscaled, tinted, gained or AO-baked version of a material, carrying the fingerprint of the *original*.
+Measured in `work/aux_aug_check.py`, in units of the training cloud's per-feature z-score, where the
+median nearest-neighbour distance between two *different* materials is **0.16**:
+
+| augmentation | fingerprint shift it implies | what the model was trained on |
+|---|---|---|
+| per-channel tint 1.2 / 0.8 / 1.2 (50 % of samples) | **0.56** | untinted fingerprint |
+| gain 1.5 (expo only) | **1.41** | ungained fingerprint |
+| gain 0.55 (expo only) | **1.27** | ungained fingerprint |
+| AO-baked albedo (50 % of pool rows) | **0.11** | plain fingerprint |
+| box downscale 1/2 (a third of pool rows) | (see 8.18) | 1x fingerprint |
+
+A tint therefore moved the true fingerprint three and a half material-widths away from the one the sample
+was labelled with, and a gain moved it eight. This is the same class of error as 8.18's scale mismatch,
+and it is larger.
+
+Fixed for scale (`data/gstats_scales.npy`, `--stats_scale`) and for tint/gain (`--stats_aug`, which
+applies the row's own tint and gain to its fingerprint; the box pyramid is linear so this is exact, and
+`work/check_stats_aug.py` asserts the batch's statistics block equals its own row's fingerprint times
+its own tint and gain to 0.00e+00). The AO-baked half cannot be matched without rebuilding the pool:
+`build_pool.py` chose baked rows with a coin flip and did not record which, so a `baked.npy` flag array
+and a pool rebuild (903 MB) is the price.
+
+At the 6 M pixel budget, with the scale fix already in (8.18):
+
+| arm | monitor MSE | mask IoU (mixed) | gate strictly between 0.1 and 0.9 | ext steel IoU |
+|---|---|---|---|---|
+| scale-matched statistics | **0.0092** | **0.682** | 2 of 24 | 0.00 |
+| + tint/gain-consistent statistics | 0.0106 | 0.649 | **8 of 24** | 0.057 |
+
+So the photometric fix costs about 13 % of monitor MSE at this budget while making the gate behave like a
+calibrated number instead of a switch (8 of 24 materials land between the extremes, against 2) and giving
+the external steel mask its first nonzero IoU. Two opposing effects at a budget that is a quarter of the
+real one; it needs the full-length run to separate them.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |

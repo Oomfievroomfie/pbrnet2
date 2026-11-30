@@ -111,28 +111,35 @@ class PoolBatcher:
         # recoverable from its offset within its own set. With --stats_scale the fingerprint is taken
         # from the same scale as the descriptor, which is the only pairing that can occur at inference.
         self.count_by_scale = (1000, 500, 250)
+        # fingerprint layout from build_stats.py: per level [mean r,g,b, std r,g,b], so channel = j % 3
+        self.stats_channel = np.arange(54) % 3
+        self.stats_aug = bool(cfg.get("stats_aug"))
+        self.debug_stats = bool(cfg.get("debug_stats"))
+        self.last_stats = None
+        self.warned_gamma = False
         self.stats_scales = None
-        if cfg.get("stats_scale"):
+        # row_scale is needed by both flags (the audit hook reads it even when only stats_aug is on)
+        self.row_scale = np.zeros(len(self.setidx), dtype=np.int64)
+        if cfg.get("stats_scale") or self.stats_aug:
             expect = sum(self.count_by_scale)
             counts = {m["count"] for m in meta}
             if counts != {expect}:
                 raise SystemExit(f"pool layout changed (counts {counts}); fix count_by_scale")
-            self.stats_scales = np.load(ROOT / "data" / "gstats_scales.npy")
-            nset = len(DT.load_sets())
-            if self.stats_scales.shape != (nset, 3, 54):
-                raise SystemExit(f"gstats_scales shape {self.stats_scales.shape} != {(nset, 3, 54)}")
-            scale_of = np.zeros(int(self.setidx.max()) + 1, dtype=np.int64)
-            # position of each row inside its set, then its scale block
-            self.row_scale = np.zeros(len(self.setidx), dtype=np.int64)
+            # position of each row inside its set gives its scale block
             for m in meta:
-                s0, n = m["start"], m["count"]
+                s0 = m["start"]
                 k = 0
                 for si, c in enumerate(self.count_by_scale):
                     self.row_scale[s0 + k : s0 + k + c] = si
                     k += c
-            print(f"  stats_scale on: fingerprints at 1x/0.5x/0.25x, "
-                  f"{int((self.row_scale == 1).sum())} half-scale and "
-                  f"{int((self.row_scale == 2).sum())} quarter-scale rows")
+            if cfg.get("stats_scale"):
+                self.stats_scales = np.load(ROOT / "data" / "gstats_scales.npy")
+                nset = len(DT.load_sets())
+                if self.stats_scales.shape != (nset, 3, 54):
+                    raise SystemExit(f"gstats_scales shape {self.stats_scales.shape} != {(nset, 3, 54)}")
+                print(f"  stats_scale on: fingerprints at 1x/0.5x/0.25x, "
+                      f"{int((self.row_scale == 1).sum())} half-scale and "
+                      f"{int((self.row_scale == 2).sum())} quarter-scale rows")
         if stathead is not None:
             raw = torch.from_numpy(np.stack([t[0] for t in (DT.load_thumbs(e) for e in DT.load_sets())])).float()
             self.thumbs32 = torch.nn.functional.adaptive_avg_pool2d(raw.permute(0, 3, 1, 2), 32)
@@ -177,11 +184,13 @@ class PoolBatcher:
         else:
             rgb = d[:, 3:].reshape(n, 223, 3).copy()
         hint = d[:, :3].copy()
-        # tint
+        # tint (kept per sample so the fingerprint can be moved the same way)
+        tint_v = np.ones((n, 3), dtype=np.float32)
         m = self.rng.random(n) < self.tint_p
         if m.any():
             tint = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 1, 3)).astype(np.float32)
             rgb[m] *= tint
+            tint_v[m] = tint[:, 0, :]
         tex_src = rgb.copy() if self.texture else None
         # blurred fine 9x9 patch
         m = self.rng.random(n) < self.blur_p
@@ -192,15 +201,19 @@ class PoolBatcher:
             sub = F.conv2d(F.pad(sub, (0, 0, 2, 2), mode="replicate"), k[None, None, :, None].expand(3, 1, 5, 1), groups=3)
             rgb[m, :81] = sub.permute(0, 2, 3, 1).reshape(-1, 81, 3).numpy()
         # photometric jitter: global gain and gamma, applied identically to all channels
+        gain_v = np.ones(n, dtype=np.float32)
+        gamma_used = False
         if self.expo:
             g = self.rng.random(n) < 0.5
             if g.any():
                 gain = self.rng.uniform(0.55, 1.5, size=(int(g.sum()), 1, 1)).astype(np.float32)
                 rgb[g] = rgb[g] * gain
+                gain_v[g] = gain[:, 0, 0]
             g = self.rng.random(n) < 0.5
             if g.any():
                 gam = self.rng.uniform(0.7, 1.45, size=(int(g.sum()), 1, 1)).astype(np.float32)
                 rgb[g] = np.clip(rgb[g], 0.0, None) ** gam
+                gamma_used = True
         # hint dropout
         hint[self.rng.random(n) < self.hint_p] = 0.5
         d = torch.from_numpy(np.concatenate([hint, rgb.reshape(n, -1)], 1))
@@ -209,10 +222,26 @@ class PoolBatcher:
         if self.stats:
             si = self.setidx[sel]
             if self.stats_scales is not None:
-                g = self.stats_scales[si, self.row_scale[sel]]
+                g = np.array(self.stats_scales[si, self.row_scale[sel]], dtype=np.float32)
             else:
-                g = self.gstats[si]
-            d = torch.cat([d, torch.from_numpy(np.asarray(g, dtype=np.float32))], 1)
+                g = np.array(self.gstats[si], dtype=np.float32)
+            if self.stats_aug:
+                # The same augmentations the descriptor got: per-channel tint and global gain. The
+                # pyramid is linear, so a tinted image's octave means and stds are exactly the tint
+                # times the untinted ones - verified to 1e-6 in work/aux_aug_check.py.
+                # The AO-baked half of the pool cannot be matched here: build_pool.py baked rows with
+                # a coin flip and did not record which, so matching it needs a pool rebuild with a
+                # flag array (lever, section 8.19).
+                g *= tint_v[:, self.stats_channel]
+                g *= gain_v[:, None]
+                if gamma_used and not self.warned_gamma:
+                    print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
+                    self.warned_gamma = True
+                if self.debug_stats:
+                    self.last_stats = dict(block=g.copy(), si=si.copy(),
+                                           scale=self.row_scale[sel].copy(),
+                                           tint=tint_v.copy(), gain=gain_v.copy())
+            d = torch.cat([d, torch.from_numpy(g)], 1)
         ms = torch.from_numpy(self.msmooth[sel].astype(np.float32)) if self.msmooth is not None else None
         if self.texture:
             d = torch.cat([d, D.texture_feats_rgb(torch.from_numpy(tex_src))], 1)
@@ -276,7 +305,7 @@ def train(args):
             cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
                      stat_dropout=getattr(model, "stat_dropout", 0.0),
-                     stats_scale=args.stats_scale),
+                     stats_scale=args.stats_scale, stats_aug=args.stats_aug),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
@@ -288,7 +317,7 @@ def train(args):
             cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
                      stat_dropout=getattr(model, "stat_dropout", 0.0),
-                     stats_scale=args.stats_scale),
+                     stats_scale=args.stats_scale, stats_aug=args.stats_aug),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
@@ -423,6 +452,8 @@ def get_parser():
                    help="weight of the pre-gate metalness loss (makes the trunk identifiable alone)")
     p.add_argument("--stats_scale", action="store_true",
                    help="take the 54-statistics fingerprint from the sample's own scale (1x/0.5x/0.25x)")
+    p.add_argument("--stats_aug", action="store_true",
+                   help="apply the sample's tint and gain to the 54-statistics fingerprint too")
     p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
     p.add_argument("--stat_ckpt", default=None, help="frozen pre-trained statistics head to condition on")
     p.add_argument("--smooth_metal", type=float, default=0.0,

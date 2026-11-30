@@ -1,0 +1,11 @@
+{
+ "tag": "r39_sm_aug",
+ "model": "descrconvgate_stat9hint2",
+ "n_params": 186440,
+ "steps": 5859,
+ "px_per_step": 1024,
+ "budget": 6000000.0,
+ "wall": 133.64292719983496,
+ "best_macro_mse": 0.010563259609032741,
+ "best_step": 5382
+}
