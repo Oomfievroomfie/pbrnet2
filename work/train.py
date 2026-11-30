@@ -210,6 +210,15 @@ def train(args):
     if args.gdim is not None and args.model != "baseline":
         kw["gdim"] = args.gdim
     model = M.build(args.model, **kw)
+    if args.init_ckpt:
+        import torch as _t
+
+        ckp = Path(args.init_ckpt)
+        ckp = ckp if ckp.is_absolute() else (ROOT / ckp)
+        sd = _t.load(ckp)
+        sd = sd["state_dict"] if isinstance(sd, dict) and "state_dict" in sd else sd
+        model.load_state_dict(sd)
+        print(f"  warm-started weights from {ckp}")
     if args.stat_ckpt:
         import torch as _t
 
@@ -360,6 +369,7 @@ def get_parser():
     p.add_argument("--n_monitors", type=int, default=25)
     p.add_argument("--limit_sets", type=int, default=0)
     p.add_argument("--baseline_ckpt", default=None)
+    p.add_argument("--init_ckpt", default=None, help="warm-start the weights from this checkpoint")
     p.add_argument("--note", default="")
     p.add_argument("--gdim", type=int, default=None)
     p.add_argument("--weighted", action="store_true", help="mix-aware per-set sampling weights")
