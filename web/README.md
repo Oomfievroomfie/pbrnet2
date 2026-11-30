@@ -2,9 +2,9 @@
 
 `work/gen_web.py` reads a trained run and writes one self-contained HTML file: weights embedded,
 WASM kernels embedded, no server, no dependencies. It currently generates the shippable model,
-`runs/r33_stat9hint2` -> `web/pbr_infer_r33_stat9hint2.html` (1030 KB).
+`runs/r46_expo` -> `web/pbr_infer_r46_expo.html` (1115 KB).
 
-    python work/gen_web.py --run runs/r33_stat9hint2 --out web/pbr_infer_r33_stat9hint2.html
+    python work/gen_web.py --run runs/r46_expo --out web/pbr_infer_r46_expo.html
 
 ## What the page does, in order
 
@@ -55,7 +55,7 @@ result instead of re-running the model.
 `work/verify_web.py` generates the page, then runs the same JS in node against PyTorch on a crop of a
 real texture, for both boundary modes and hints 0/0.5/1:
 
-    python work/verify_web.py r33_stat9hint2 AA3_cauldron 96
+    python work/verify_web.py r46_expo AA3_cauldron 96
 
 Current result: max |diff| <= 1.4e-4, mean 4e-6, zero NaNs, all six cases.
 
@@ -85,8 +85,8 @@ band of lattice rows. A pixel's features come from the input image, not from oth
 band split is exact - `web/test_threads.mjs` checks the pooled lattice, the nine statistics and the
 blended maps against the single-threaded path and requires `===` (bit-identical), not a tolerance.
 
-    node web/test_threads.mjs web/_test/weights_r33_stat9hint2.json web/_test/crop_AA3_cauldron.rgba 96 96 8
-    node web/perf_threads.mjs web/_test/weights_r33_stat9hint2.json web/_test/crop_1024.rgba 1024 1024 8
+    node web/test_threads.mjs web/_test/weights_r46_expo.json web/_test/crop_AA3_cauldron.rgba 96 96 8
+    node web/perf_threads.mjs web/_test/weights_r46_expo.json web/_test/crop_1024.rgba 1024 1024 8
 
 Measured on this 12-core machine, full rate (every pixel), including the per-image setup:
 

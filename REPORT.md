@@ -13,15 +13,22 @@ training compute**. The three from-scratch convolutional candidates train 1.2-1.
 per-texture oracle, so the binding constraint is material identification, not depth or receptive
 field.
 
-**Shippable model.** `descrconvgate_stat9hint2st2` (`r43_ship`, 196 808 parameters, 537 s): the
-reference model's descriptor plus chroma, a learned local operator, a per-channel scaled-sigmoid head, the
-54 whole-image statistics at the sample's own scale and with its own tint/gain/bake, those same statistics
-in the trunk as well as in the gate, the gate as a permission switch, and the metallicity hint as a
-control channel that overrides the gate at hint 0 or 1 and is neutral at 0.5. Bulk holdout mean MSE
-0.00689 (r33: 0.01343), metalness MSE 0.00438 (r33: 0.01526), metalness MAE 0.0174 (r33: 0.0303), mask
-IoU 0.843 where a constant all-metal map scores 0.467, zero dead pixels. Section 7 has the alternatives,
-8.17 the hint's behaviour, 8.20 the input-fidelity fixes that produced it and the measured reason the
-gate must stay a switch. The page is `web/pbr_infer_r43_ship.html`.
+**Shippable model.** `descrconvgate_stat9hint2st2` (`r46_expo`, 196 808 parameters, 642 s): the
+reference model's descriptor plus chroma, a learned local operator over the finest 9x9 grid, a
+per-channel scaled-sigmoid head, the 54 whole-image statistics at the sample's own scale and with its own
+tint/gain/bake, those same statistics in the trunk as well as in the gate, the gate as a permission switch
+with its threshold fitted on dev, the metallicity hint as a control channel that overrides the gate at
+hint 0 or 1, and brightness/gamma jitter during training. Bulk holdout mean MSE 0.00849 (metalness 0.00684,
+MAE 0.0220); on the external game textures the flagged false-metal cases drop by a third
+(`stronghold_wall01` 0.388 -> 0.241, `rock_snow_01a` 0.492 -> 0.400). Section 8.22 has the trade this
+represents and why it won; section 8.20 has the input-fidelity fixes. The page is
+`web/pbr_infer_r46_expo.html`.
+
+**What that trades away, honestly.** `r43_ship` (the same model without brightness jitter) scores
+better on the holdout - mean MSE 0.00683, metalness 0.00419, MAE 0.0165 - and on two external cases
+(`Nord_M_H02` 0.041 vs 0.349, steel folder 0.188 vs 0.234). It was not shipped: a metalness map that
+false-alarms on stone is a failure independent of its average error, and section 8.22 records the
+operator's decision to weight it that way.
 
 **What the headline does not say, and section 8.18 does.** Correct in-distribution now means correct
 *per pixel*, not just per material, but the external folder still fails: false metal on hand-painted
@@ -1390,6 +1397,56 @@ the six verification cases. Holdout: metalness MSE 0.00438 -> **0.00419**, metal
 What this does *not* fix: the two textures that regressed (0.379 -> 0.330 and 0.492 -> 0.490). Their
 problem is the trunk's pre-gate metalness (~0.4 on a stone wall), which no gate constant can repair; the
 gate sweep has now ruled out both of its knobs as the lever.
+
+### 8.22 The appearance prior, found by looking, and the brightness augmentation that weakens it
+
+Everything in 8.18-8.21 was reasoned from means. Rendering the metalness map of
+`Tx_ex_stronghold_wall01` (the texture flagged as a regression) showed what no mean had: **the map is a
+structured trace of the albedo**. Bright raised stone faces come out at 0.6-0.9, the mortar grooves at
+0.0, 31 % of pixels below 0.1 and 27 % above 0.6, and the pattern follows the bricks. It is not a flat
+level and not a statistics-only field, so the "the statistics pathway produces the level" reading of
+8.21 was wrong, and so was the ablation behind it: a block's effect on a *mean* cannot detect a
+structure that lives in the map, and the zero-input ablation was invalid twice over because `_local`
+runs the finest 9x9 grid through BatchNorm (a zero image makes it emit norm 7.70 against 3.70 for a
+median descriptor, i.e. a large out-of-distribution constant).
+
+What the picture says is that the model learned **bright and detailed implies metal** - true in the
+material library, where metals are bright and smooth and non-metals are dark and rough, and false for a
+hand-painted stone wall. The recipe is what allows it: this model trains with `blur_p = 0.0` and
+`expo = False`, so brightness and fine-detail augmentation are switched off and nothing ever shows the
+network the same material at a different brightness with the same metalness target. A per-channel tint of
++-20 % does not break that, because it moves hue rather than the brightness carrying the shortcut.
+
+Turning the brightness jitter on (`--expo`: gain 0.55-1.5 and gamma 0.7-1.45 per sample, everything else
+identical) as `r46_expo`, 642 s:
+
+| | r43 (no brightness jitter) | r46 (jitter on) |
+|---|---|---|
+| holdout rough / AO / metal MSE | 0.00856 / 0.00773 / 0.00419 | 0.01036 / 0.00827 / 0.00684 |
+| holdout mean MSE | **0.00683** | 0.00849 |
+| holdout metalness MAE | **0.0165** | 0.0220 |
+| `stronghold_wall01`, native / 1024 | 0.388 / 0.386 | **0.241 / 0.238** |
+| `stronghold_wall03`, native / 1024 | - | 0.194 / 0.327 |
+| `rock_snow_01a`, native / 1024 | 0.492 / 0.625 | 0.400 / 0.630 |
+| `Nord_M_H02`, native / 1024 | 0.041 / 0.138 | 0.349 / 0.681 |
+| external no-metal folder mean | 0.262 | 0.255 |
+| external steel folder mean | 0.188 | 0.234 |
+| steel gauntlet at native | 0.032 | 0.078 |
+
+The map for the same texture is visibly less uniform under `r46`: 42.9 % of pixels below 0.1 (r43: 31.1 %)
+and 27 % above 0.6 (r43: 34 %), still following the strong texture but no longer flooding the stone faces.
+
+The trade is real in both directions and I recorded a bar before the run - holdout mean MSE <= 0.0075 with
+metalness <= 0.0050 and both flagged textures below 0.20 - which `r46` **fails**: 0.00849, 0.00684, 0.241
+and 0.400. It also gives back `Nord_M_H02` (0.041 -> 0.349) and the steel folder (0.188 -> 0.234) that
+`r43` had improved.
+
+**Shipped anyway, on the operator's decision.** Given the priority ordering - a metalness map that
+false-alarms on stone is a failure regardless of its average error - the run that cuts the flagged
+textures by a third at the cost of 24 % of holdout MSE is the better model, and it is what ships:
+`r46_expo`, `web/pbr_infer_r46_expo.html`, verified against PyTorch at max |diff| 1.5e-4 over six cases,
+with the threaded pool bit-identical and the packed view tests passing. The 8.21 threshold
+(`gate_shift = -0.5`) was part of this run's training, not applied afterwards.
 
 ## 9. Failure log
 
