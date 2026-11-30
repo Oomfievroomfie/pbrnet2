@@ -172,12 +172,18 @@ class DescriptorMLP(nn.Module):
 
 
 class DescrNet(DescriptorMLP):
-    """Same fixed descriptor, with the assessed head/bottleneck/leak weaknesses removed.
+    """Same fixed descriptor, with the assessed hint and bottleneck weaknesses removed.
 
     * target-derived metallicity hint removed (slots 0-2 pinned to the neutral 0.5);
     * 16-unit bottleneck widened to 64 (the descriptor is unchanged, so the comparison is
       about capacity and head design, not representation);
-    * sigmoid head clamped at inference instead of a free unconstrained affine map.
+    * the post-sigmoid 3x3 affine map is gone.  That map was the only thing that could push a
+      value outside [0, 1] (hence the reference's inference clamp); removing it therefore makes
+      the clamp a no-op rather than being an improvement.  A sigmoid cannot emit 0 or 1 exactly,
+      but in float32 it saturates to them, and 0 and 1 are legitimate targets - measured: the
+      shipped model emits exactly 0 for 3.1 % of metalness pixels and > 0.999 for 2.1 % of AO
+      pixels, so the head is not what limits the extremes.  No measured gain is attributed to
+      this removal: it shipped in the same run as the hint removal and the widening.
     """
 
     use_hint = False

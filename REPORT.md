@@ -74,7 +74,7 @@ a per-pixel model can do better than a per-texture constant there.
 | # | name | params | delta | family |
 |---|---|---|---|---|
 | 0 | `baseline` (retrained) | 163 279 | - | fixed 672-d descriptor + 5-layer MLP, 16-unit bottleneck, free 3x3 affine head, target-derived metallicity hint |
-| 1 | `descrnet` | 166 531 | +2.0 % | same descriptor; hint removed, bottleneck 16 -> 64, sigmoid head clamped |
+| 1 | `descrnet` | 166 531 | +2.0 % | same descriptor; target-derived hint removed, bottleneck 16 -> 64, post-sigmoid 3x3 affine removed (a simplification, not a measured gain) |
 | 2 | `descrglobal` | 176 899 | +8.3 % | `descrnet` + a 54-number whole-texture octave fingerprint (mean and std of all 9 octaves) |
 | 3 | `descrcolour` | 171 715 | +5.2 % | `descrnet` + 27 explicit chroma features (section 8.1) |
 | 4 | `msunet` | 198 011 | +21.3 % | learned multi-scale encoder/decoder (5 stages, total stride 16), skips, GlobalView context vector |
