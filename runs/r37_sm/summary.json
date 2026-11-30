@@ -1,0 +1,11 @@
+{
+ "tag": "r37_sm",
+ "model": "descrconvgate_stat9hint2",
+ "n_params": 186440,
+ "steps": 5859,
+ "px_per_step": 1024,
+ "budget": 6000000.0,
+ "wall": 132.23194799991325,
+ "best_macro_mse": 0.009193928007325632,
+ "best_step": 5382
+}

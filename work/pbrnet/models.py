@@ -643,6 +643,70 @@ class DescrConvGateStat9Hint(DescrConvGateStat9):
         return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
 
 
+class DescrConvGateStat9HintStats(DescrConvGateStat9Hint):
+    """Section 8.18: give the *trunk* the same 54 statistics the gate reads.
+
+    The gate closes on 299 of 384 materials and nothing sits between 0.1 and 0.9, so the metalness map
+    is a per-material switch multiplying a field the loss never constrains where the gate is shut. With
+    the statistics in the trunk, a closed gate can no longer hide an unidentifiable map: the trunk sees
+    the same material fingerprint the gate does, so it can put the metalness level on the map itself and
+    the gate becomes a redundant safety net rather than the only source of the value.
+
+    Cost is 54 extra input columns (10 368 parameters), same hidden sizes, same training recipe.
+    """
+
+    stats_trunk = True
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        first = self.trunk[0]
+        self.trunk[0] = nn.Linear(first.in_features + self.gate_dim, first.out_features)
+        self.in_dim = self.in_dim + self.gate_dim
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError("descrconvgate_stat9hint2st needs the full 753-column layout")
+        hint = x[:, 0:1]
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = hint
+        z = torch.cat([desc, chroma, self._local(desc), s9, g], 1)
+        base = self.head(self.out(self.trunk(z)))
+        self.last_base = base
+        self.last_gate = self.gate(x)
+        return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
+
+
+class DescrConvGateStat9HintStatsNoGate(DescrConvGateStat9HintStats):
+    """Section 8.18 arm: statistics in the trunk, and the image-level gate no longer multiplies the map.
+
+    If the metalness level lives in the map, nothing needs to decide it per material, so the loss sees
+    the metalness channel directly at every pixel - no product that can hide an unidentified field. The
+    gate is still computed and reported, it just does not scale the output.
+    """
+
+    no_gate = True
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError("descrconvgate_stat9hint2stng needs the full 753-column layout")
+        hint = x[:, 0:1]
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = hint
+        z = torch.cat([desc, chroma, self._local(desc), s9, g], 1)
+        base = self.head(self.out(self.trunk(z)))
+        self.last_base = base
+        self.last_gate = self.gate(x)
+        # at hint 0 or 1 the human still owns the image-level level, which is the one thing the gate was
+        # doing; at 0.5 the map is the trunk's own opinion, unmodified
+        t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
+        level = (1.0 - t) * torch.ones_like(t) + t * hint
+        return torch.cat([base[:, :2], base[:, 2:3] * level], 1)
+
+
 class DescrConvGateStat9HintOverride(DescrConvGateStat9Hint):
     """Same as above, except the human's hint can overrule the image-level gate.
 
@@ -980,6 +1044,8 @@ REGISTRY = {
     "descrconvgate_stat9": DescrConvGateStat9,
     "descrconvgate_stat9hint": DescrConvGateStat9Hint,
     "descrconvgate_stat9hint2": DescrConvGateStat9HintOverride,
+    "descrconvgate_stat9hint2st": DescrConvGateStat9HintStats,
+    "descrconvgate_stat9hint2stng": DescrConvGateStat9HintStatsNoGate,
     "descrconvgategate_scaled": DescrConvGateStatClassScaled,
     "descrtex_scaled": DescrTexGateScaled,
     "descrnet_scaled": DescrNetScaled,

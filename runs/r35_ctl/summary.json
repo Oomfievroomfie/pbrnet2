@@ -1,0 +1,11 @@
+{
+ "tag": "r35_ctl",
+ "model": "descrconvgate_stat9hint2",
+ "n_params": 186440,
+ "steps": 5859,
+ "px_per_step": 1024,
+ "budget": 6000000.0,
+ "wall": 133.1505372999236,
+ "best_macro_mse": 0.014772130998419085,
+ "best_step": 5850
+}

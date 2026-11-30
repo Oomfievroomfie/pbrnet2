@@ -107,6 +107,32 @@ class PoolBatcher:
         self.tgt = np.load(POOL / "tgt.npy")
         self.setidx = np.load(POOL / "set.npy")
         self.gstats = np.load(ROOT / "data" / "gstats.npy")
+        # The pool is built at 1x, 0.5x and 0.25x (build_pool.py COUNT), so a sample's scale is
+        # recoverable from its offset within its own set. With --stats_scale the fingerprint is taken
+        # from the same scale as the descriptor, which is the only pairing that can occur at inference.
+        self.count_by_scale = (1000, 500, 250)
+        self.stats_scales = None
+        if cfg.get("stats_scale"):
+            expect = sum(self.count_by_scale)
+            counts = {m["count"] for m in meta}
+            if counts != {expect}:
+                raise SystemExit(f"pool layout changed (counts {counts}); fix count_by_scale")
+            self.stats_scales = np.load(ROOT / "data" / "gstats_scales.npy")
+            nset = len(DT.load_sets())
+            if self.stats_scales.shape != (nset, 3, 54):
+                raise SystemExit(f"gstats_scales shape {self.stats_scales.shape} != {(nset, 3, 54)}")
+            scale_of = np.zeros(int(self.setidx.max()) + 1, dtype=np.int64)
+            # position of each row inside its set, then its scale block
+            self.row_scale = np.zeros(len(self.setidx), dtype=np.int64)
+            for m in meta:
+                s0, n = m["start"], m["count"]
+                k = 0
+                for si, c in enumerate(self.count_by_scale):
+                    self.row_scale[s0 + k : s0 + k + c] = si
+                    k += c
+            print(f"  stats_scale on: fingerprints at 1x/0.5x/0.25x, "
+                  f"{int((self.row_scale == 1).sum())} half-scale and "
+                  f"{int((self.row_scale == 2).sum())} quarter-scale rows")
         if stathead is not None:
             raw = torch.from_numpy(np.stack([t[0] for t in (DT.load_thumbs(e) for e in DT.load_sets())])).float()
             self.thumbs32 = torch.nn.functional.adaptive_avg_pool2d(raw.permute(0, 3, 1, 2), 32)
@@ -139,8 +165,12 @@ class PoolBatcher:
             sel = self.idx[np.searchsorted(self.cumw, u)]
         else:
             sel = self.idx[self.rng.integers(0, len(self.idx), n)]
-        d = np.asarray(self.desc[np.sort(sel)], dtype=np.float32)
-        t = np.asarray(self.tgt[np.sort(sel)], dtype=np.float32)
+        # sort once, at the source: the row gathers below (desc, tgt, stats, smooth, thumbs, gate)
+        # must all refer to the same row, and unsorted `sel` silently paired the descriptor from
+        # sorted sel[j] with the statistics of unsorted sel[j]
+        sel = np.sort(sel)
+        d = np.asarray(self.desc[sel], dtype=np.float32)
+        t = np.asarray(self.tgt[sel], dtype=np.float32)
         if len(self.perms) > 1 and self.dihedral:
             P = self.perms[self.rng.integers(0, len(self.perms))]
             rgb = np.ascontiguousarray(d[:, 3:].reshape(n, 223, 3)[:, P])
@@ -177,8 +207,13 @@ class PoolBatcher:
         if self.colour:
             d = torch.cat([d, D.colour_feats(d)], 1)
         if self.stats:
-            d = torch.cat([d, torch.from_numpy(self.gstats[self.setidx[sel]])], 1)
-        ms = torch.from_numpy(self.msmooth[np.sort(sel)].astype(np.float32)) if self.msmooth is not None else None
+            si = self.setidx[sel]
+            if self.stats_scales is not None:
+                g = self.stats_scales[si, self.row_scale[sel]]
+            else:
+                g = self.gstats[si]
+            d = torch.cat([d, torch.from_numpy(np.asarray(g, dtype=np.float32))], 1)
+        ms = torch.from_numpy(self.msmooth[sel].astype(np.float32)) if self.msmooth is not None else None
         if self.texture:
             d = torch.cat([d, D.texture_feats_rgb(torch.from_numpy(tex_src))], 1)
         if self.stathead is not None:
@@ -240,7 +275,8 @@ def train(args):
             args.seed,
             cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
-                     stat_dropout=getattr(model, "stat_dropout", 0.0)),
+                     stat_dropout=getattr(model, "stat_dropout", 0.0),
+                     stats_scale=args.stats_scale),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
@@ -251,7 +287,8 @@ def train(args):
             args.seed,
             cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
-                     stat_dropout=getattr(model, "stat_dropout", 0.0)),
+                     stat_dropout=getattr(model, "stat_dropout", 0.0),
+                     stats_scale=args.stats_scale),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
@@ -384,6 +421,8 @@ def get_parser():
     p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")
     p.add_argument("--base_metal", type=float, default=0.0,
                    help="weight of the pre-gate metalness loss (makes the trunk identifiable alone)")
+    p.add_argument("--stats_scale", action="store_true",
+                   help="take the 54-statistics fingerprint from the sample's own scale (1x/0.5x/0.25x)")
     p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
     p.add_argument("--stat_ckpt", default=None, help="frozen pre-trained statistics head to condition on")
     p.add_argument("--smooth_metal", type=float, default=0.0,
