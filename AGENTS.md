@@ -85,9 +85,14 @@ conclusion, or the user's patience. Read this before measuring anything.
   process mid-run (it happened twice, once from a filter and once from a truncating `Select-Object`).
   Redirect to a log file and read that.
 * **Never `Start-Sleep`.** Use the job/`job_output` mechanism with `wait: true`.
-* **Assert the shape you think you have.** `reps = size // src` evaluated to 1, so a row labelled
-  2048x2048 timed a 1024 image; the giveaway was identical wall clocks for both sizes. Assert
-  `big.shape[:2] == (S, S)`.
+* **Assert the shape you think you have, and the layout too.** `reps = size // src` evaluated to 1, so
+  a row labelled 2048x2048 timed a 1024 image; the giveaway was identical wall clocks for both sizes.
+  Assert `big.shape[:2] == (S, S)`. The same applies to cached tables: `data/out_stats.npy` is
+  `[rough, ao, metal]` x `[means, stds, mads]` (groups of three channels), not (mean, std, MAD) per
+  channel. A prior was fitted to column 6 for a week-of-work believing it was metalness prevalence;
+  column 6 is roughness MAD. Before using any cached column, recompute two or three rows from the
+  source arrays and compare. The tell was corr(col 6, col 3) = 0.992 - two statistics of the same
+  channel - and "too good a correlation" is nearly always a bookkeeping error, not a discovery.
 * **One fresh process per memory measurement.** `psutil` peak working set is a high-water mark for
   the whole process, so earlier calls pollute later readings. `tracemalloc` reports 0 MB for torch
   tensors - useless here; use the OS working set.

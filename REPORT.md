@@ -684,7 +684,7 @@ verified zero gradient on all nine head tensors) and all on the same 25 M pixel 
 | none (`descrconvgate_noblur`, 8.9) | 184 392 | 0.01457 | 0.00959 | **0.01438** | **0.01285** | 0.0391 | 14.6 % |
 | nine numbers as per-pixel features | 195 197 | 0.01450 | 0.00988 | 0.01920 | 0.01453 | 0.0404 | 40.5 % |
 | nine numbers into the image-level gate | 193 757 | 0.01482 | 0.01002 | 0.01748 | 0.01411 | 0.0339 | 18.4 % |
-| three metalness numbers into the gate | 193 565 | 0.01420 | 0.00984 | 0.01770 | 0.01391 | 0.0348 | 30.4 % |
+| the last three columns of out_stats into the gate (these are the three MADs, not the metalness triplet - see 8.15 for the layout) | 193 565 | 0.01420 | 0.00984 | 0.01770 | 0.01391 | 0.0348 | 30.4 % |
 
 **What the numbers say.**
 
@@ -913,55 +913,73 @@ its dead pixels. On the evidence here the scaled head is the right base - 0 % de
 or better on the metalness MAE that tracks usability, and still improving at the end of its budget -
 and the frozen-statistics gate prior belongs on top of it rather than in the rejected list.
 
-### 8.15 A statistics prior that cannot memorise, and why it is not the answer
+### 8.15 A statistics prior that cannot memorise: which statistics are even predictable?
 
 The prior in 8.10 predicts nine per-material output statistics from a 32x32 thumbnail with a 9 077
 parameter convolutional head. With 384 materials it can key on identity, and the leave-materials-out
-test says exactly that: 1.27x the fold mean, i.e. worse than a constant.
+test says so: 1.27x the fold mean, i.e. worse than a constant.
 
-**A prior that cannot do that.** Six numbers computed from the same whole-texture statistics the model
+**First, the layout of the nine statistics, because assuming it wrong cost a round of this work.**
+`data/out_stats.npy` is three groups of three channels, not (mean, std, MAD) per channel:
+
+| columns | contents |
+|---|---|
+| 0..2 | roughness, AO, metalness **means** |
+| 3..5 | their **standard deviations** |
+| 6..8 | their **mean absolute deviations** |
+
+Verified by recomputing from the maps: `AA2_dagger` has roughness mean 0.5710 / std 0.1332 / MAD
+0.1163 against columns 0.5712 / 0.1332 / 0.1162.
+
+**A prior that cannot memorise.** Six numbers computed from the whole-texture statistics the model
 already receives - mean luma, saturation, fine-scale colour variation, coarse luma, channel spread,
-chroma ratio - into a ridge regression for one target, the material's metalness prevalence. Seven
-parameters against 384 materials, and a test that cannot be passed by memorising:
+chroma ratio - into a ridge regression, seven parameters against 384 materials, judged by
+leave-materials-out. Fitted separately to each of the nine statistics:
 
-| evaluation | MSE | fold-mean MSE | ratio |
+| statistic | prior MSE | fold-mean MSE | ratio |
 |---|---|---|---|
-| 5-fold over materials | 0.00265 | 0.00365 | 0.726 |
-| leave-one-family-out (130 families; all 35 `AA*` sets held out together) | 0.00294 | 0.00375 | **0.784** |
-| squared-exponential-style tiny MLP, h=4 / h=8 | 0.00266 / 0.00271 | 0.00365 | 0.730 / 0.744 |
+| roughness mean | 0.03001 | 0.02967 | 1.011 |
+| AO mean | 0.00676 | 0.00693 | 0.975 |
+| metalness mean | 0.04820 | 0.05210 | **0.925** |
+| roughness std | 0.00360 | 0.00466 | **0.772** |
+| AO std | 0.00486 | 0.00504 | 0.964 |
+| metalness std | 0.02265 | 0.02601 | 0.871 |
+| roughness MAD | 0.00294 | 0.00375 | 0.784 |
+| AO MAD | 0.00352 | 0.00364 | 0.968 |
+| metalness MAD | 0.01811 | 0.02061 | 0.879 |
 
-The MLPs do **no better than the linear fit**, which is the useful part: there is a real, weak,
-essentially linear transferable signal (22 % of variance under family holdout), and no capacity effect
-to confuse it with. The strongest single cue is material-level fine-scale colour variation
-(corr +0.51 with metalness prevalence) - note the opposite sign to the *pixel-level* fine-texture cue
-measured in 8.8 (-0.20), because a metal atlas is a busy image that is locally smooth.
+Leave-one-family-out (130 families, all 35 `AA*` sets held out together) gives the same picture, and
+a tiny MLP (h = 4, h = 8) does no better than the linear fit on the target measured (0.730 / 0.744
+against 0.726 row-wise, 0.784 family-wise for roughness MAD) - so there is a real, weak, essentially
+linear transferable signal with no capacity effect to confuse it.
 
-**Three ways of using it, all measured.**
+**What that says.** Metalness prevalence - the number the gate wants - is predictable at **0.925**,
+i.e. 7.5 % better than a constant, not the 22 % a first pass suggested: that first pass had been
+fitted to column 6, which is roughness MAD, and the near-unity correlation that gave it away
+(corr(col 6, col 3) = 0.992) is simply roughness MAD against roughness std, two statistics of the
+same channel. The most predictable quantities in the whole table are roughness std and MAD (0.77-0.78);
+the least predictable are the roughness mean and the AO statistics, which are close to constants
+already.
+
+**Three ways of using the prior, all worse than what exists.**
 
 | use | metalness MSE | mean | verdict |
 |---|---|---|---|
 | nothing (scaled head, 8.14) | 0.02096 | 0.01500 | - |
-| hard moment match: scale each map to the predicted prevalence, alpha 0.25 / 1.0 | 0.02693 / 0.05786 | 0.01699 / 0.02730 | much worse |
+| hard moment match to the predicted value, alpha 0.25 / 1.0 | 0.02693 / 0.05786 | 0.01699 / 0.02730 | much worse |
 | as the gate's only input (1->1, two parameters) | 0.02685 | 0.01720 | worse than the learned gate |
-| memorised nine-number head in the gate (8.14) | 0.01668 | 0.01349 | best on this data, 1.27x out of distribution |
+| memorised nine-number head in the gate (8.14) | 0.01668 | 0.01349 | best on this data, 1.27x out of sample |
 
-*Moment matching fails for a quantifiable reason*: explaining 22 % of the variance leaves a residual
-of 0.054 against a target spread of 0.060, so per-set rescaling multiplies the prior's noise rather
-than correcting the model. A weak signal must enter as something the optimiser can weight, not as a
-constraint.
-*Greedy parameter reduction fails too*: replacing the 54-input learned gate with two parameters on the
-prior costs metalness 0.02096 -> 0.02685. The learned gate was already extracting the transferable
-part of those statistics, and it does it better than the hand-fitted function.
-*And the memorised head still wins on this dataset* - which is the honest statement of the tension:
-per-material identity is genuinely informative here, and nothing that refuses to learn it competes
-with something that exploits it. The generalising prior is the one that would survive a new material;
-the memorised one is what scores well on 384 materials that are all in the training set.
+The moment-matching row is doubly invalid: it used the column-6 target, so it rescaled the metalness
+map by a predicted *roughness MAD* divided by the map's mean. Its failure is therefore not evidence
+against moment matching in principle, only against that implementation.
 
-**Conclusion.** A non-memorising statistics prior is real but weak (0.784 under family holdout), its
-hard use is counterproductive, and its soft use is redundant with the gate that already exists. The
-value of building it was to establish that number: a deployer who cannot rely on having seen the
-material should expect a metalness-prevalence prior to be about 22 % better than a constant, not the
-20 % metalness improvement the memorised head appears to give.
+**Conclusion.** A non-memorising statistics prior is real but weak, and its soft use is largely
+redundant with a gate that already reads the same whole-texture statistics through 1 793 parameters.
+The number worth keeping is the calibrated expectation: **a deployer without the training materials
+should expect a metalness-prevalence prior to be about 7.5 % better than a constant**, and that
+per-material identity (which the memorised head exploits for a 20 % metalness improvement on these
+384 materials) is not available to them.
 
 ## 9. Failure log
 
@@ -989,6 +1007,7 @@ material should expect a metalness-prevalence prior to be about 22 % better than
 | measuring a variant of the reference model | I ran the reference through the reduced-prediction-rate path and put it in the same table, then reported the result as "we are faster than the baseline" | the reference model is what the description specifies. A modified reference is a different model and cannot be quoted as the reference. The comparable numbers are the two models at the same setting, where this one costs 1.9x - and that is now what the report says |
 | comparing runs by checkpoint name without checking the name | the first baseline control used `r4_baseline` and gave 0.02448 where the report's reference row (0.02157) is `r7_baseline`; `final_results.json` also still carries r4's much older 0.05501 from before the descriptor pool was rebuilt | the report's reference row comes from `r7_baseline`. Controls have to name the run they are controlling, and stale entries in a results file have to be checked against the run they describe |
 | a "2048x2048" timing row | it read 4.29 s, identical to the 1024 row | `reps = 2048 // S` evaluates to 1 for S = 2048, so the tiled image was never grown and both rows timed a 1024 image. Now asserted with `big.shape[:2] == (S, S)` |
+| assuming the layout of `data/out_stats.npy` | a prior was fitted to column 6 believing it was metalness prevalence; column 6 is roughness MAD, so the statistic that was cross-validated, moment-matched and fed to a gate was the wrong one, and a "metalness prevalence is predictable at 0.784" claim had to be retracted to 0.925 | nothing checked the layout against the maps. The tell was corr(column 6, column 3) = 0.992 - two statistics of the same channel. Recompute two or three rows from the source arrays and compare before using any cached statistics table |
 | the description's memory figure treated as a requirement | I spent a round designing and building reduced-memory paths against "low hundreds of MB at 2K", including a compact pyramid that turned out to cost 1.6x the time | that figure is an estimate in the description, not a measurement - its author never ran one. The measured figures are 1.83 GB at 2K and 0.79 GB at 1K. Quoting an unmeasured target as the bar invites optimising against a number nobody stood behind; the report now reports the measurement and lists the levers without pretending one of them is owed |
 | running two Python processes at once, twice | the second time, `exact` inference at 2K read 40.6 s against 29.2 s on an idle machine, and the 2048x2048 and 1024x1024 gains were both wrong until re-measured alone | already in this log once, for training. Any timing measured while another job runs is discarded now, and jobs are started one at a time |
 | the first coarse-lattice holdout evaluator | it printed nothing for nine minutes and looked hung, so it was killed | it printed only once per complete 384-set pass, and each pass built a full-image map it did not need. Rewritten to evaluate only at the sample points (706 s for all three strides) with progress lines every 48 sets |
