@@ -137,7 +137,9 @@
           <option value="4">every 4th</option>
         </select>
       </div>
-      <div class="field"><span>WASM matmul</span><input type="checkbox" id="wasm" checked></div>
+      <div class="field"><span>Threads</span>
+        <select id="threads"><option value="1">1 (single)</option></select>
+      </div>
 
       <div class="buttons">
         <button id="run" disabled>Run inference</button>
@@ -154,7 +156,9 @@
         The hint is a control, not a prior. At <code>0.5</code> it is a constant and the pixels decide;
         at <code>0</code> or <code>1</code> it overrides the image-level metalness gate while the
         per-pixel network keeps the structure, so a plank can be read as metal. Predicting fewer
-        pixels blends a lattice up: faster, softer by a pixel or two.
+        pixels blends a lattice up: faster, softer by a pixel or two. Each worker runs the same model
+        over a band of rows and keeps its own copy of the image pyramid, so the row count is capped by
+        memory on large images; the result is identical either way.
       </div>
     </div>
   </section>
@@ -178,6 +182,9 @@ if (WASM_B64) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   globalThis.PBR_WASM = bytes;
 }
+// The pool workers are this same file's core plus web/worker.js, rebuilt from these two strings.
+globalThis.PBR_CORE_SRC = "// core.js - inference for the generated page.\n//\n// The per-pixel work runs in WebAssembly (pbr_kernels.wasm): extended image, compact pyramid, the\n// 672-number descriptor, chroma, the local operator, whole-image statistics and the dense matmuls.\n// JavaScript keeps the cheap per-image work (nine-statistic head, gate), the output head, the lattice\n// blending and the streaming loop.\n\n(function () {\n  \"use strict\";\n\n  // Set on the first init(): a worker gets its weights by message, after this file has loaded.\n  let W = null, META = null;\n\n  function b64f32(b64) {\n    const bin = atob(b64);\n    const bytes = new Uint8Array(bin.length);\n    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);\n    return new Float32Array(bytes.buffer);\n  }\n  function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }\n\n  let L = null, M = null, MEM = null, P = null, S = null, KERNELS = false;\n\n  function decode() {\n    L = {\n      trunk: W.trunk.map(o => ({ w: b64f32(o.w), b: b64f32(o.b) })),\n      out: { w: b64f32(W.out.w), b: b64f32(W.out.b) },\n      gate1: { w: b64f32(W.gate1.w), b: b64f32(W.gate1.b) },\n      gate2: { w: b64f32(W.gate2.w), b: b64f32(W.gate2.b) },\n      conv1: b64f32(W.conv1), conv2: b64f32(W.conv2),\n      bn1: { w: b64f32(W.bn1.w), b: b64f32(W.bn1.b), m: b64f32(W.bn1.m), v: b64f32(W.bn1.v), eps: W.bn1.eps },\n      bn2: { w: b64f32(W.bn2.w), b: b64f32(W.bn2.b), m: b64f32(W.bn2.m), v: b64f32(W.bn2.v), eps: W.bn2.eps },\n      stat: {\n        mu: b64f32(W.stat.mu), sd: b64f32(W.stat.sd), zmu: b64f32(W.stat.zmu),\n        w0: b64f32(W.stat.w0), b0: b64f32(W.stat.b0),\n        w1: b64f32(W.stat.w1), b1: b64f32(W.stat.b1),\n        w2: b64f32(W.stat.w2), b2: b64f32(W.stat.b2),\n      },\n    };\n  }\n\n  function instantiate() {\n    if (!globalThis.PBR_WASM || !globalThis.PBR_WASM.length) return;\n    try {\n      const inst = new WebAssembly.Instance(new WebAssembly.Module(globalThis.PBR_WASM), {});\n      M = inst.exports;\n      MEM = M.memory;\n      KERNELS = typeof M.row_features === \"function\";\n    } catch (e) {\n      M = null;\n      KERNELS = false;\n    }\n  }\n\n  function af(n) { return M.alloc(n * 4); }\n  function putF(a, p) { new Float32Array(MEM.buffer, p, a.length).set(a); }\n  function putI(a, p) { new Int32Array(MEM.buffer, p, a.length).set(a); }\n\n  function uploadKernels(w, h, nw) {\n    const offs = new Int32Array(META.offsets.length * 2);\n    META.offsets.forEach((o, i) => { offs[2 * i] = o[0]; offs[2 * i + 1] = o[1]; });\n    const pOff = af(offs.length); putI(offs, pOff);\n    const pStart = af(9); putI(new Int32Array(META.level_start), pStart);\n    const pCount = af(9); putI(new Int32Array(META.level_count), pCount);\n    const pZero = af(9); putI(new Int32Array(META.zero_slot), pZero);\n\n    const pC1 = af(L.conv1.length); putF(L.conv1, pC1);\n    const pC2 = af(L.conv2.length); putF(L.conv2, pC2);\n    const q1 = {}, q2 = {};\n    for (const k of [\"w\", \"b\", \"m\", \"v\"]) {\n      q1[k] = af(L.bn1[k].length); putF(L.bn1[k], q1[k]);\n      q2[k] = af(L.bn2[k].length); putF(L.bn2[k], q2[k]);\n    }\n    M.set_conv(1, pC1, 3, 12, q1.w, q1.b, q1.m, q1.v, L.bn1.eps);\n    M.set_conv(2, pC2, 12, 12, q2.w, q2.b, q2.m, q2.v, L.bn2.eps);\n\n    // weights go up transposed: wt[i * rows + o], which lets the SIMD kernel accumulate four\n    // outputs per broadcast of one input\n    const transpose = (w, rows, cols) => {\n      const t = new Float32Array(cols * rows);\n      for (let o = 0; o < rows; o++) {\n        for (let i = 0; i < cols; i++) t[i * rows + o] = w[o * cols + i];\n      }\n      return t;\n    };\n    const tw = L.trunk.map((l, idx) => {\n      const rows = l.b.length, cols = l.w.length / rows;\n      const wt = transpose(l.w, rows, cols);\n      const pw = af(wt.length); putF(wt, pw);\n      const pb = af(l.b.length); putF(l.b, pb);\n      return [pw, pb];\n    });\n    const outRows = L.out.b.length, outCols = L.out.w.length / outRows;\n    const outT = transpose(L.out.w, outRows, outCols);\n    const pow = af(outT.length); putF(outT, pow);\n    const pob = af(L.out.b.length); putF(L.out.b, pob);\n\n    const dims = [META.in_trunk, ...META.hidden];\n    const maxH = Math.max(...dims);\n    P = { tw, pow, pob, dims,\n          feat: af(nw * dims[0]), a: af(nw * maxH), b: af(nw * maxH),\n          out3: af(nw * 3), g54: af(54), s9: af(9) };\n    M.set_tables(pOff, pStart, pCount, pZero, w, h, META.ext);\n  }\n\n  function statHead(g) {\n    const Sc = L.stat;\n    const t = new Float32Array(32), u = new Float32Array(16), s9 = new Float32Array(9);\n    for (let i = 0; i < 32; i++) {\n      let v = Sc.b0[i];\n      const q = i * 54;\n      for (let j = 0; j < 54; j++) v += Sc.w0[q + j] * ((g[j] - Sc.mu[j]) / Sc.sd[j]);\n      t[i] = Math.tanh(v);\n    }\n    for (let i = 0; i < 16; i++) {\n      let v = Sc.b1[i];\n      const q = i * 32;\n      for (let j = 0; j < 32; j++) v += Sc.w1[q + j] * t[j];\n      u[i] = Math.tanh(v);\n    }\n    for (let i = 0; i < 9; i++) {\n      let v = Sc.b2[i] + Sc.zmu[i];\n      const q = i * 16;\n      for (let j = 0; j < 16; j++) v += Sc.w2[q + j] * u[j];\n      s9[i] = i < 3 ? sigmoid(v) : Math.exp(v);\n    }\n    return s9;\n  }\n\n  function gateValue(g, hint, s9) {\n    const inp = new Float32Array(64);\n    inp.set(g, 0); inp[54] = hint; inp.set(s9, 55);\n    const h = new Float32Array(32);\n    for (let i = 0; i < 32; i++) {\n      let v = L.gate1.b[i];\n      const q = i * 64;\n      for (let j = 0; j < 64; j++) v += L.gate1.w[q + j] * inp[j];\n      h[i] = Math.max(0, v);\n    }\n    let z = L.gate2.b[0];\n    for (let i = 0; i < 32; i++) z += L.gate2.w[i] * h[i];\n    const learned = sigmoid(z);\n    const t = Math.min(1, Math.abs(2 * hint - 1));\n    return (1 - t) * learned + t * hint;\n  }\n\n  function activate(v) {\n    if (META.out_act === \"scaled\") return Math.min(1, Math.max(0, 1.2 * sigmoid(v) - 0.1));\n    if (META.out_act === \"sigmoid\") return Math.min(1, Math.max(0, sigmoid(v)));\n    return Math.min(1, Math.max(0, v));\n  }\n\n  function init() {\n    if (!W) {\n      W = globalThis.PBR_WEIGHTS;\n      META = W && W.meta;\n    }\n    if (!L) decode();\n    if (!M) instantiate();\n    return { wasm: KERNELS, meta: META };\n  }\n\n  function prepare(rgba, w, h, opts) {\n    const o = opts || {};\n    init();\n    if (!KERNELS) throw new Error(\"the WebAssembly kernels failed to load\");\n    const mode = (o.mode || \"circular\") === \"circular\" ? 0 : 1;\n    const hint = o.hint === undefined ? 0.5 : o.hint;\n    const rate = o.rate || 1;\n    const nw = Math.ceil(w / rate), nh = Math.ceil(h / rate);\n\n    M.reset_all();\n    const pImg = af(w * h);\n    new Uint8Array(MEM.buffer, pImg, w * h * 4).set(rgba);\n    M.set_image(pImg, w, h, mode, META.ext);\n    M.build_pyramid();\n    uploadKernels(w, h, nw);\n    M.image_stats(P.g54);\n    const g = new Float32Array(54);\n    g.set(new Float32Array(MEM.buffer, P.g54, 54));\n    const s9 = statHead(g);\n    const gate = gateValue(g, hint, s9);\n    putF(s9, P.s9);\n\n    // A strip restricts this instance to one band of lattice rows; that is how a pool worker is told\n    // which rows are its own. With no strip this is the whole image, start to finish.\n    const strip = Array.isArray(o.strip) ? [Math.max(0, o.strip[0] | 0), Math.min(nh, o.strip[1] | 0)] : null;\n    S = { w, h, mode: o.mode || \"circular\", modeInt: mode, hint, rate, nw, nh,\n          g, s9, gate, coarse: new Float32Array(nw * nh * 3),\n          strip, row: strip ? strip[0] : 0, end: strip ? strip[1] : nh };\n    return { cols: nw, rows: nh, gate, stats: Array.from(s9), kernels: true };\n  }\n\n  function step(maxRows) {\n    if (!S) throw new Error(\"prepare() first\");\n    const end = Math.min(S.end, S.row + (maxRows || 1));\n    const dims = P.dims;\n    for (let j = S.row; j < end; j++) {\n      M.row_features(j * S.rate, 0, S.nw, S.rate, S.hint, dims[0], P.feat, P.s9);\n      let cur = P.feat, curDim = dims[0], a = P.a, b = P.b;\n      for (let layer = 0; layer < dims.length - 1; layer++) {\n        const rows = dims[layer + 1];\n        M.matmul_simd(cur, S.nw, curDim, P.tw[layer][0], P.tw[layer][1], a, rows);\n        M.leaky_inplace(a, S.nw * rows);\n        cur = a; curDim = rows;\n        const t = a; a = b; b = t;\n      }\n      M.matmul_simd(cur, S.nw, curDim, P.pow, P.pob, P.out3, 3);\n      const view = new Float32Array(MEM.buffer, P.out3, S.nw * 3);\n      for (let i = 0; i < S.nw; i++) {\n        const src = i * 3, dst = (j * S.nw + i) * 3;\n        S.coarse[dst] = activate(view[src]);\n        S.coarse[dst + 1] = activate(view[src + 1]);\n        S.coarse[dst + 2] = activate(view[src + 2]) * S.gate;\n      }\n    }\n    S.row = end;\n    const base = S.strip ? S.strip[0] : 0, span = S.end - base;\n    return { done: end >= S.end, progress: span ? (end - base) / span : 1,\n             row: end - base, rows: span };\n  }\n\n  function result() {\n    if (!S) throw new Error(\"prepare() first\");\n    const { w, h, nw, nh, rate, coarse } = S;\n    const out = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)];\n    for (let y = 0; y < h; y++) {\n      const jy = Math.min(Math.floor(y / rate), nh - 1), jy1 = Math.min(jy + 1, nh - 1);\n      const wy = rate === 1 ? 0 : (y - jy * rate) / rate;\n      for (let x = 0; x < w; x++) {\n        const jx = Math.min(Math.floor(x / rate), nw - 1), jx1 = Math.min(jx + 1, nw - 1);\n        const wx = rate === 1 ? 0 : (x - jx * rate) / rate;\n        for (let ch = 0; ch < 3; ch++) {\n          const a = coarse[(jy * nw + jx) * 3 + ch];\n          const b = coarse[(jy * nw + jx1) * 3 + ch];\n          const c = coarse[(jy1 * nw + jx) * 3 + ch];\n          const d = coarse[(jy1 * nw + jx1) * 3 + ch];\n          const left = a + (b - a) * wx, right = c + (d - c) * wx;\n          out[ch][y * w + x] = left + (right - left) * wy;\n        }\n      }\n    }\n    return { roughness: out[0], ao: out[1], metalness: out[2], w, h,\n             hint: S.hint, mode: S.mode, rate, gate: S.gate, stats: Array.from(S.s9) };\n  }\n\n  function lattice() {\n    if (!S) return null;\n    const done = S.threaded ? S.next.every((n, i) => n >= S.bands[i][1]) : S.row >= S.end;\n    return { cols: S.nw, rows: S.nh, data: S.coarse, row: S.threaded ? 0 : S.row, done };\n  }\n\n  function infer(rgba, w, h, opts) {\n    prepare(rgba, w, h, opts);\n    while (!step(64).done) { /* run to completion */ }\n    return result();\n  }\n\n  // intermediate values for one pixel, for the test harness\n  function debug(rgba, w, h, opts, px, py) {\n    prepare(rgba, w, h, Object.assign({ rate: 1 }, opts || {}));\n    const dims = P.dims;\n    M.row_features(py, px, 1, 1, S.hint, dims[0], P.feat, P.s9);\n    const feat = Array.from(new Float32Array(MEM.buffer, P.feat, dims[0]));\n    let cur = P.feat, curDim = dims[0], a = P.a, b = P.b;\n    for (let layer = 0; layer < dims.length - 1; layer++) {\n      const rows = dims[layer + 1];\n      M.matmul_simd(cur, 1, curDim, P.tw[layer][0], P.tw[layer][1], a, rows);\n      M.leaky_inplace(a, rows);\n      cur = a; curDim = rows;\n      const t = a; a = b; b = t;\n    }\n    M.matmul_simd(cur, 1, curDim, P.pow, P.pob, P.out3, 3);\n    return {\n      g: Array.from(S.g), s9: Array.from(S.s9), gate: S.gate,\n      desc: feat.slice(0, META.dim),\n      chroma: feat.slice(META.dim, META.dim + 27),\n      local: feat.slice(META.dim + 27, META.dim + 27 + 48),\n      logits: Array.from(new Float32Array(MEM.buffer, P.out3, 3)),\n    };\n  }\n\n  // ---- worker pool ---------------------------------------------------------\n  //\n  // Each worker runs this same core on its own WebAssembly instance, with its own copy of the image\n  // and pyramid, over one band of lattice rows. Rows are independent (a pixel's features come from\n  // the input image, not from other output pixels), so a band split gives the same numbers as one\n  // thread; the only shared state is the coarse buffer the main thread fills in.\n\n  let POOL = null, LAST_ERROR = null;\n\n  function poolSize() { return POOL ? POOL.workers.length : 0; }\n\n  function stopThreads() {\n    if (!POOL) return;\n    for (const w of POOL.workers) { try { w.terminate(); } catch (e) { /* already gone */ } }\n    POOL = null;\n  }\n\n  function ask(worker, msg) {\n    return new Promise((resolve, reject) => {\n      worker.onmessage = (e) => resolve(e.data);\n      worker.onerror = (e) => reject(new Error(\"worker: \" + ((e && e.message) || \"failed\")));\n      worker.postMessage(msg);\n    });\n  }\n\n  async function startThreads(n) {\n    stopThreads();\n    const src = globalThis.PBR_WORKER_SRC;\n    if (typeof Worker === \"undefined\" || !src) return 0;\n    init();\n    const count = Math.max(1, Math.min(n | 0, 32));\n    const blob = new Blob([globalThis.PBR_CORE_SRC + \"\\n\" + src], { type: \"application/javascript\" });\n    const url = URL.createObjectURL(blob);\n    const workers = [];\n    try {\n      for (let i = 0; i < count; i++) {\n        const w = new Worker(url);\n        const hello = await ask(w, { type: \"init\", weights: W, wasm: globalThis.PBR_WASM || null });\n        if (!hello || hello.type !== \"ready\" || !hello.wasm) throw new Error(\"worker has no kernels\");\n        workers.push(w);\n      }\n    } catch (e) {\n      for (const w of workers) { try { w.terminate(); } catch (e2) { /* already gone */ } }\n      URL.revokeObjectURL(url);\n      LAST_ERROR = String((e && e.message) || e);\n      if (typeof console !== \"undefined\") console.warn(\"worker pool failed:\", LAST_ERROR);\n      return 0;\n    }\n    URL.revokeObjectURL(url);\n    POOL = { workers };\n    return workers.length;\n  }\n\n  function strips(count, nh) {\n    const out = [];\n    for (let i = 0; i < count; i++) {\n      out.push([Math.floor(i * nh / count), Math.floor((i + 1) * nh / count)]);\n    }\n    return out;\n  }\n\n  async function prepareThreaded(rgba, w, h, opts) {\n    const o = opts || {};\n    if (!POOL) return prepare(rgba, w, h, opts);\n    const rate = o.rate || 1;\n    const nh = Math.ceil(h / rate), nw = Math.ceil(w / rate);\n    const bands = strips(POOL.workers.length, nh);\n    const infos = await Promise.all(POOL.workers.map((wk, i) => ask(wk, {\n      type: \"prepare\", rgba: new Uint8Array(rgba), w, h, mode: o.mode,\n      hint: o.hint === undefined ? 0.5 : o.hint, rate, strip: bands[i],\n    })));\n    const info = infos[0];\n    for (const x of infos) {\n      // the statistics are whole-image, so every worker must agree on them\n      if (x.rows !== info.rows || x.cols !== info.cols || Math.abs(x.gate - info.gate) > 1e-6) {\n        throw new Error(\"workers disagree on the image statistics\");\n      }\n    }\n    const hint = o.hint === undefined ? 0.5 : o.hint;\n    S = { w, h, mode: o.mode || \"circular\", hint, rate, nw: info.cols, nh: info.rows,\n          g: null, s9: info.stats, gate: info.gate,\n          coarse: new Float32Array(info.cols * info.rows * 3),\n          bands, next: bands.map(b => b[0]), row: 0, end: info.rows, threaded: true };\n    return { cols: info.cols, rows: info.rows, gate: info.gate, stats: info.stats,\n             kernels: true, threads: POOL.workers.length };\n  }\n\n  async function stepThreaded(maxRows) {\n    if (!S) throw new Error(\"prepare() first\");\n    if (!S.threaded || !POOL) return step(maxRows);\n    const per = Math.max(1, maxRows | 0);\n    const nw = S.nw;\n    const got = await Promise.all(POOL.workers.map((wk, i) => {\n      const band = S.bands[i], start = S.next[i];\n      const count = Math.min(per, band[1] - start);\n      if (count <= 0) return Promise.resolve(null);\n      return ask(wk, { type: \"run\", count }).then(d => ({ y0: start, data: d.data }));\n    }));\n    let done = 0;\n    for (let i = 0; i < got.length; i++) {\n      const r = got[i];\n      if (r && r.data && r.data.length) {\n        const count = r.data.length / (nw * 3);\n        S.coarse.set(r.data, r.y0 * nw * 3);\n        S.next[i] = r.y0 + count;\n      }\n      done += S.next[i] - S.bands[i][0];\n    }\n    const total = S.nh;\n    return { done: done >= total, progress: done / total, row: done, rows: total };\n  }\n\n  globalThis.PBR = { init, prepare, step, result, lattice, infer, debug,\n                     get META() { return META; },\n                     get lastError() { return LAST_ERROR; },\n                     poolSize, startThreads, stopThreads, prepareThreaded, stepThreaded };\n})();\n";
+globalThis.PBR_WORKER_SRC = "// Body of a pool worker. The page builds the worker source as core.js followed by this file, so a\n// worker is exactly the same inference code as the page, restricted to the lattice rows it is given.\n//\n// Protocol (main -> worker): init {weights, wasm}; prepare {rgba, w, h, mode, hint, rate, strip};\n// run {count}. Worker -> main: ready {wasm}; prepared {cols, rows, gate, stats}; rows {data} with the\n// rows of its band, in order, transferred.\n\nlet cols = 0;\n\nself.onmessage = (e) => {\n  const d = e.data;\n  if (d.type === \"init\") {\n    globalThis.PBR_WEIGHTS = d.weights;\n    if (d.wasm) globalThis.PBR_WASM = new Uint8Array(d.wasm);\n    const info = PBR.init();\n    self.postMessage({ type: \"ready\", wasm: info.wasm });\n    return;\n  }\n  if (d.type === \"prepare\") {\n    const info = PBR.prepare(d.rgba, d.w, d.h,\n      { mode: d.mode, hint: d.hint, rate: d.rate, strip: d.strip });\n    cols = info.cols;\n    self.postMessage({ type: \"prepared\", cols: info.cols, rows: info.rows,\n                       gate: info.gate, stats: info.stats });\n    return;\n  }\n  if (d.type === \"run\") {\n    const before = PBR.lattice().row;\n    PBR.step(d.count);\n    const L = PBR.lattice();\n    const count = L.row - before;\n    const data = L.data.slice(before * cols * 3, (before + count) * cols * 3);\n    self.postMessage({ type: \"rows\", count, data }, [data.buffer]);\n    return;\n  }\n};\n";
 // core.js - inference for the generated page.
 //
 // The per-pixel work runs in WebAssembly (pbr_kernels.wasm): extended image, compact pyramid, the
@@ -188,9 +195,8 @@ if (WASM_B64) {
 (function () {
   "use strict";
 
-  const W = globalThis.PBR_WEIGHTS;
-  const META = W.meta;
-  const EXT = META.ext;
+  // Set on the first init(): a worker gets its weights by message, after this file has loaded.
+  let W = null, META = null;
 
   function b64f32(b64) {
     const bin = atob(b64);
@@ -281,7 +287,7 @@ if (WASM_B64) {
     P = { tw, pow, pob, dims,
           feat: af(nw * dims[0]), a: af(nw * maxH), b: af(nw * maxH),
           out3: af(nw * 3), g54: af(54), s9: af(9) };
-    M.set_tables(pOff, pStart, pCount, pZero, w, h, EXT);
+    M.set_tables(pOff, pStart, pCount, pZero, w, h, META.ext);
   }
 
   function statHead(g) {
@@ -332,6 +338,10 @@ if (WASM_B64) {
   }
 
   function init() {
+    if (!W) {
+      W = globalThis.PBR_WEIGHTS;
+      META = W && W.meta;
+    }
     if (!L) decode();
     if (!M) instantiate();
     return { wasm: KERNELS, meta: META };
@@ -349,7 +359,7 @@ if (WASM_B64) {
     M.reset_all();
     const pImg = af(w * h);
     new Uint8Array(MEM.buffer, pImg, w * h * 4).set(rgba);
-    M.set_image(pImg, w, h, mode, EXT);
+    M.set_image(pImg, w, h, mode, META.ext);
     M.build_pyramid();
     uploadKernels(w, h, nw);
     M.image_stats(P.g54);
@@ -359,14 +369,18 @@ if (WASM_B64) {
     const gate = gateValue(g, hint, s9);
     putF(s9, P.s9);
 
+    // A strip restricts this instance to one band of lattice rows; that is how a pool worker is told
+    // which rows are its own. With no strip this is the whole image, start to finish.
+    const strip = Array.isArray(o.strip) ? [Math.max(0, o.strip[0] | 0), Math.min(nh, o.strip[1] | 0)] : null;
     S = { w, h, mode: o.mode || "circular", modeInt: mode, hint, rate, nw, nh,
-          g, s9, gate, coarse: new Float32Array(nw * nh * 3), row: 0 };
+          g, s9, gate, coarse: new Float32Array(nw * nh * 3),
+          strip, row: strip ? strip[0] : 0, end: strip ? strip[1] : nh };
     return { cols: nw, rows: nh, gate, stats: Array.from(s9), kernels: true };
   }
 
   function step(maxRows) {
     if (!S) throw new Error("prepare() first");
-    const end = Math.min(S.nh, S.row + (maxRows || 1));
+    const end = Math.min(S.end, S.row + (maxRows || 1));
     const dims = P.dims;
     for (let j = S.row; j < end; j++) {
       M.row_features(j * S.rate, 0, S.nw, S.rate, S.hint, dims[0], P.feat, P.s9);
@@ -388,7 +402,9 @@ if (WASM_B64) {
       }
     }
     S.row = end;
-    return { done: end >= S.nh, progress: end / S.nh, row: end, rows: S.nh };
+    const base = S.strip ? S.strip[0] : 0, span = S.end - base;
+    return { done: end >= S.end, progress: span ? (end - base) / span : 1,
+             row: end - base, rows: span };
   }
 
   function result() {
@@ -417,7 +433,8 @@ if (WASM_B64) {
 
   function lattice() {
     if (!S) return null;
-    return { cols: S.nw, rows: S.nh, data: S.coarse, row: S.row, done: S.row >= S.nh };
+    const done = S.threaded ? S.next.every((n, i) => n >= S.bands[i][1]) : S.row >= S.end;
+    return { cols: S.nw, rows: S.nh, data: S.coarse, row: S.threaded ? 0 : S.row, done };
   }
 
   function infer(rgba, w, h, opts) {
@@ -450,7 +467,122 @@ if (WASM_B64) {
     };
   }
 
-  globalThis.PBR = { init, prepare, step, result, lattice, infer, debug, META };
+  // ---- worker pool ---------------------------------------------------------
+  //
+  // Each worker runs this same core on its own WebAssembly instance, with its own copy of the image
+  // and pyramid, over one band of lattice rows. Rows are independent (a pixel's features come from
+  // the input image, not from other output pixels), so a band split gives the same numbers as one
+  // thread; the only shared state is the coarse buffer the main thread fills in.
+
+  let POOL = null, LAST_ERROR = null;
+
+  function poolSize() { return POOL ? POOL.workers.length : 0; }
+
+  function stopThreads() {
+    if (!POOL) return;
+    for (const w of POOL.workers) { try { w.terminate(); } catch (e) { /* already gone */ } }
+    POOL = null;
+  }
+
+  function ask(worker, msg) {
+    return new Promise((resolve, reject) => {
+      worker.onmessage = (e) => resolve(e.data);
+      worker.onerror = (e) => reject(new Error("worker: " + ((e && e.message) || "failed")));
+      worker.postMessage(msg);
+    });
+  }
+
+  async function startThreads(n) {
+    stopThreads();
+    const src = globalThis.PBR_WORKER_SRC;
+    if (typeof Worker === "undefined" || !src) return 0;
+    init();
+    const count = Math.max(1, Math.min(n | 0, 32));
+    const blob = new Blob([globalThis.PBR_CORE_SRC + "\n" + src], { type: "application/javascript" });
+    const url = URL.createObjectURL(blob);
+    const workers = [];
+    try {
+      for (let i = 0; i < count; i++) {
+        const w = new Worker(url);
+        const hello = await ask(w, { type: "init", weights: W, wasm: globalThis.PBR_WASM || null });
+        if (!hello || hello.type !== "ready" || !hello.wasm) throw new Error("worker has no kernels");
+        workers.push(w);
+      }
+    } catch (e) {
+      for (const w of workers) { try { w.terminate(); } catch (e2) { /* already gone */ } }
+      URL.revokeObjectURL(url);
+      LAST_ERROR = String((e && e.message) || e);
+      if (typeof console !== "undefined") console.warn("worker pool failed:", LAST_ERROR);
+      return 0;
+    }
+    URL.revokeObjectURL(url);
+    POOL = { workers };
+    return workers.length;
+  }
+
+  function strips(count, nh) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      out.push([Math.floor(i * nh / count), Math.floor((i + 1) * nh / count)]);
+    }
+    return out;
+  }
+
+  async function prepareThreaded(rgba, w, h, opts) {
+    const o = opts || {};
+    if (!POOL) return prepare(rgba, w, h, opts);
+    const rate = o.rate || 1;
+    const nh = Math.ceil(h / rate), nw = Math.ceil(w / rate);
+    const bands = strips(POOL.workers.length, nh);
+    const infos = await Promise.all(POOL.workers.map((wk, i) => ask(wk, {
+      type: "prepare", rgba: new Uint8Array(rgba), w, h, mode: o.mode,
+      hint: o.hint === undefined ? 0.5 : o.hint, rate, strip: bands[i],
+    })));
+    const info = infos[0];
+    for (const x of infos) {
+      // the statistics are whole-image, so every worker must agree on them
+      if (x.rows !== info.rows || x.cols !== info.cols || Math.abs(x.gate - info.gate) > 1e-6) {
+        throw new Error("workers disagree on the image statistics");
+      }
+    }
+    const hint = o.hint === undefined ? 0.5 : o.hint;
+    S = { w, h, mode: o.mode || "circular", hint, rate, nw: info.cols, nh: info.rows,
+          g: null, s9: info.stats, gate: info.gate,
+          coarse: new Float32Array(info.cols * info.rows * 3),
+          bands, next: bands.map(b => b[0]), row: 0, end: info.rows, threaded: true };
+    return { cols: info.cols, rows: info.rows, gate: info.gate, stats: info.stats,
+             kernels: true, threads: POOL.workers.length };
+  }
+
+  async function stepThreaded(maxRows) {
+    if (!S) throw new Error("prepare() first");
+    if (!S.threaded || !POOL) return step(maxRows);
+    const per = Math.max(1, maxRows | 0);
+    const nw = S.nw;
+    const got = await Promise.all(POOL.workers.map((wk, i) => {
+      const band = S.bands[i], start = S.next[i];
+      const count = Math.min(per, band[1] - start);
+      if (count <= 0) return Promise.resolve(null);
+      return ask(wk, { type: "run", count }).then(d => ({ y0: start, data: d.data }));
+    }));
+    let done = 0;
+    for (let i = 0; i < got.length; i++) {
+      const r = got[i];
+      if (r && r.data && r.data.length) {
+        const count = r.data.length / (nw * 3);
+        S.coarse.set(r.data, r.y0 * nw * 3);
+        S.next[i] = r.y0 + count;
+      }
+      done += S.next[i] - S.bands[i][0];
+    }
+    const total = S.nh;
+    return { done: done >= total, progress: done / total, row: done, rows: total };
+  }
+
+  globalThis.PBR = { init, prepare, step, result, lattice, infer, debug,
+                     get META() { return META; },
+                     get lastError() { return LAST_ERROR; },
+                     poolSize, startThreads, stopThreads, prepareThreaded, stepThreaded };
 })();
 
 
@@ -459,9 +591,35 @@ let image = null, cancelFlag = false, rafId = 0, lastMs = 0;
 
 (function setEngine() {
   const info = PBR.init();
-  $("engine").innerHTML = info.wasm ? "<b>WASM</b> matmul" : "JS fallback";
-  if (!info.wasm) { $("wasm").checked = false; $("wasm").disabled = true; }
+  $("engine").innerHTML = info.wasm ? "<b>WASM</b> kernels" : "no kernels";
 })();
+
+// How many workers are worth starting for this image. Each worker keeps its own copy of the
+// extended image and the pyramid, so the cap is a memory budget as much as a core count: about
+// 105 MB per worker at 1K and 200 MB at 2K, measured, and one core left for the UI.
+function threadCap(w, h) {
+  const hc = navigator.hardwareConcurrency || 4;
+  const perWorker = 3 * (w + 2 * PBR.META.ext) * (h + 2 * PBR.META.ext) * 4 * 2.2 + 60e6;
+  return Math.max(1, Math.min(hc, 12, Math.floor(1e9 / perWorker)));
+}
+
+function fillThreads(w, h) {
+  const sel = $("threads");
+  const cap = threadCap(w, h);
+  const want = Math.max(1, Math.min(cap, (navigator.hardwareConcurrency || 2) - 1, 8));
+  const keep = parseInt(sel.value, 10);
+  sel.innerHTML = "";
+  for (let n = 1; n <= cap; n++) {
+    const o = document.createElement("option");
+    o.value = String(n);
+    o.textContent = n === 1 ? "1 (single)" : n + " workers";
+    sel.appendChild(o);
+  }
+  sel.value = String(Math.min(Math.max(keep || want, 1), cap));
+  sel.title = cap < (navigator.hardwareConcurrency || 1)
+    ? "capped at " + cap + " by the memory each worker needs for this image"
+    : "";
+}
 
 function drawPlane(id, data, w, h, isPlane) {
   const c = $(id);
@@ -499,6 +657,7 @@ function drawLatticePreview() {
       img.data[p + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
+    $("i_packed").textContent = L.cols + " \u00d7 " + L.rows;
     return;
   }
   for (const [id, ch] of [["c_rough", 0], ["c_ao", 1], ["c_metal", 2]]) {
@@ -536,24 +695,38 @@ async function loadImage(file) {
   $("timing").textContent = "";
   lastResult = null;  // a new image invalidates the maps on screen
   $("downloads").innerHTML = "";
+  fillThreads(image.w, image.h);
 }
 
-function runInference() {
+async function runInference() {
   if (!image) return;
   cancelFlag = false;
+  applyFormat();   // the preview must draw into the view the select says is current
   $("run").disabled = true;
   $("cancel").disabled = false;
   $("downloads").innerHTML = "";
   $("prog").style.width = "0%";
-  globalThis.PBR_USE_WASM = $("wasm").checked;
+  const want = parseInt($("threads").value, 10) || 1;
   const t0 = performance.now();
-  let info;
+  const opts = {
+    mode: $("mode").value,
+    hint: parseFloat($("hint").value),
+    rate: parseInt($("rate").value, 10),
+  };
+  let info, threads = 0;
   try {
-    info = PBR.prepare(image.data, image.w, image.h, {
-      mode: $("mode").value,
-      hint: parseFloat($("hint").value),
-      rate: parseInt($("rate").value, 10),
-    });
+    if (want > 1) {
+      if (PBR.poolSize() === want) {   // reuse the pool: the workers only need the new image
+        threads = want;
+      } else {
+        $("timing").textContent = "starting " + want + " workers\u2026";
+        threads = await PBR.startThreads(want);
+      }
+    } else {
+      PBR.stopThreads();
+    }
+    info = threads > 1 ? await PBR.prepareThreaded(image.data, image.w, image.h, opts)
+                       : PBR.prepare(image.data, image.w, image.h, opts);
   } catch (e) {
     $("timing").textContent = "error: " + e.message;
     $("run").disabled = false;
@@ -561,15 +734,18 @@ function runInference() {
     return;
   }
   $("stats").textContent = "predicted material statistics: " +
-    info.stats.map((v) => v.toFixed(3)).join("  ") + "   gate " + info.gate.toFixed(3);
+    info.stats.map((v) => v.toFixed(3)).join("  ") + "   gate " + info.gate.toFixed(3) +
+    (threads > 1 ? "   \u00b7 " + threads + " workers" : "") +
+    (want > 1 && threads < want ? "   \u00b7 workers unavailable, single thread" : "");
+  if (want > 1 && threads < want && PBR.lastError) console.warn("pool:", PBR.lastError);
   const tPrep = performance.now() - t0;
 
-  const tick = () => {
+  const tick = async () => {
     if (cancelFlag) { finish(true); return; }
     const frameStart = performance.now();
     let res;
     do {
-      res = PBR.step(4);
+      res = threads > 1 ? await PBR.stepThreaded(2) : PBR.step(4);
     } while (!res.done && performance.now() - frameStart < 11);
     $("prog").style.width = (res.progress * 100).toFixed(1) + "%";
     drawLatticePreview();
@@ -606,17 +782,33 @@ function fillDownloads() {
   }
 }
 
+// Put the view into the shape the current output format needs: three maps, or the packed texture.
+// This has to follow the select, not the end of a run - a browser can restore a non-default format on
+// reload, and the streaming preview draws into whichever view is on screen.
+function applyFormat() {
+  const fmt = $("outfmt").value;
+  const views = $("views");
+  if (fmt === "separate") {
+    views.classList.remove("packed");
+  } else {
+    // ORM: R = AO, G = roughness, B = metalness.  MRO: R = metalness, G = roughness, B = AO.
+    views.classList.add("packed");
+    $("l_packed").textContent = fmt.toUpperCase() + " packed (R=" +
+      (fmt === "orm" ? "AO" : "metal") + ", G=rough, B=" + (fmt === "orm" ? "metal" : "AO") + ")";
+  }
+  fillDownloads();
+}
+
 // Show either the three maps or the packed texture, matching #outfmt.
 function render(res) {
+  applyFormat();
   if (!res) return;
   const fmt = $("outfmt").value;
   if (fmt === "separate") {
-    $("views").classList.remove("packed");
     drawPlane("c_rough", res.roughness, res.w, res.h, true);
     drawPlane("c_ao", res.ao, res.w, res.h, true);
     drawPlane("c_metal", res.metalness, res.w, res.h, true);
   } else {
-    // ORM: R = AO, G = roughness, B = metalness.  MRO: R = metalness, G = roughness, B = AO.
     const packed = new Uint8ClampedArray(res.w * res.h * 4);
     for (let i = 0, p = 0; i < res.w * res.h; i++, p += 4) {
       packed[p] = (fmt === "orm" ? res.ao[i] : res.metalness[i]) * 255;
@@ -624,13 +816,9 @@ function render(res) {
       packed[p + 2] = (fmt === "orm" ? res.metalness[i] : res.ao[i]) * 255;
       packed[p + 3] = 255;
     }
-    $("views").classList.add("packed");
     drawPlane("c_packed", packed, res.w, res.h, false);
-    $("l_packed").textContent = fmt.toUpperCase() + " packed (R=" +
-      (fmt === "orm" ? "AO" : "metal") + ", G=rough, B=" + (fmt === "orm" ? "metal" : "AO") + ")";
     $("i_packed").textContent = res.w + " \u00d7 " + res.h;
   }
-  fillDownloads();
 }
 
 function finish(cancelled) {
@@ -657,8 +845,12 @@ drop.ondrop = (e) => {
 };
 $("run").onclick = runInference;
 $("cancel").onclick = () => { cancelFlag = true; };
-// Switching format redraws what is already computed; no need to run the model again.
-$("outfmt").onchange = () => { if (lastResult) render(lastResult); };
+// Switching format redraws what is already computed, and always moves the views - including before the
+// first run, when the browser may have restored a format the page did not default to.
+$("outfmt").onchange = () => { render(lastResult); };
+applyFormat();
+// A browser restores form state after this script has run, so re-apply once that has happened.
+if (typeof addEventListener === "function") addEventListener("pageshow", applyFormat);
 </script>
 </body>
 </html>

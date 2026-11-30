@@ -50,8 +50,8 @@ const document = {
 };
 
 const src = "let lastResult = null;\n" +
-  ["drawPlane", "fillDownloads", "drawLatticePreview", "render"].map(grab).join("\n") +
-  "\nreturn { render, fillDownloads, drawLatticePreview };";
+  ["drawPlane", "fillDownloads", "applyFormat", "drawLatticePreview", "render"].map(grab).join("\n") +
+  "\nreturn { render, fillDownloads, applyFormat, drawLatticePreview };";
 const lattice = { cols: 2, rows: 2, data: new Float32Array([0.25, 0.5, 0.75, 0.25, 0.5, 0.75, 0.25, 0.5, 0.75, 0.25, 0.5, 0.75]) };
 const api = new Function("$", "document", "PBR", src)(el, document, { lattice: () => lattice });
 
@@ -99,6 +99,19 @@ check("preview size", el("c_packed").width, 2);
 el("outfmt").value = "separate";
 api.drawLatticePreview();
 check("preview separate G", el("c_rough").lastImage.data[0], 0.25 * 255);
+
+// The view must follow the select with no result in hand: a browser can restore a non-default format
+// on reload, and the first run's preview draws into whatever view is on screen.
+api.render(null);
+check("format applied with no result (packed)", el("views").classList.contains("packed") ? 1 : 0, 0);
+el("outfmt").value = "orm";
+api.applyFormat();
+check("applyFormat orm shows packed", el("views").classList.contains("packed") ? 1 : 0, 1);
+check("applyFormat orm label", /ORM packed/.test(el("l_packed").textContent) ? 1 : 0, 1);
+if (el("downloads").children.length !== 1) { bad++; console.log("FAIL applyFormat downloads"); }
+el("outfmt").value = "separate";
+api.render(null);
+check("applyFormat separate hides packed", el("views").classList.contains("packed") ? 1 : 0, 0);
 
 console.log(bad ? `\nFAIL: ${bad} checks` : "\nPASS: packed and separate views render the right channels");
 process.exit(bad ? 1 : 0);

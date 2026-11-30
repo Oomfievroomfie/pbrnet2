@@ -104,9 +104,12 @@ def main():
         print("warning: no wasm kernel found, the page will run the JS fallback only")
 
     core = (ROOT / "web" / "core.js").read_text(encoding="utf-8")
+    worker = (ROOT / "web" / "worker.js").read_text(encoding="utf-8")
     tpl = (ROOT / a.template).read_text(encoding="utf-8")
     html = (tpl
             .replace("/*__CORE__*/", core)
+            .replace("__CORE_SRC__", json.dumps(core))
+            .replace("__WORKER_SRC__", json.dumps(worker))
             .replace("__WEIGHTS__", json.dumps(weights))
             .replace("__WASM__", wasm_b64)
             .replace("__TAG__", tag)

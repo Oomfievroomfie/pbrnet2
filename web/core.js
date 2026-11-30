@@ -8,9 +8,8 @@
 (function () {
   "use strict";
 
-  const W = globalThis.PBR_WEIGHTS;
-  const META = W.meta;
-  const EXT = META.ext;
+  // Set on the first init(): a worker gets its weights by message, after this file has loaded.
+  let W = null, META = null;
 
   function b64f32(b64) {
     const bin = atob(b64);
@@ -101,7 +100,7 @@
     P = { tw, pow, pob, dims,
           feat: af(nw * dims[0]), a: af(nw * maxH), b: af(nw * maxH),
           out3: af(nw * 3), g54: af(54), s9: af(9) };
-    M.set_tables(pOff, pStart, pCount, pZero, w, h, EXT);
+    M.set_tables(pOff, pStart, pCount, pZero, w, h, META.ext);
   }
 
   function statHead(g) {
@@ -152,6 +151,10 @@
   }
 
   function init() {
+    if (!W) {
+      W = globalThis.PBR_WEIGHTS;
+      META = W && W.meta;
+    }
     if (!L) decode();
     if (!M) instantiate();
     return { wasm: KERNELS, meta: META };
@@ -169,7 +172,7 @@
     M.reset_all();
     const pImg = af(w * h);
     new Uint8Array(MEM.buffer, pImg, w * h * 4).set(rgba);
-    M.set_image(pImg, w, h, mode, EXT);
+    M.set_image(pImg, w, h, mode, META.ext);
     M.build_pyramid();
     uploadKernels(w, h, nw);
     M.image_stats(P.g54);
@@ -179,14 +182,18 @@
     const gate = gateValue(g, hint, s9);
     putF(s9, P.s9);
 
+    // A strip restricts this instance to one band of lattice rows; that is how a pool worker is told
+    // which rows are its own. With no strip this is the whole image, start to finish.
+    const strip = Array.isArray(o.strip) ? [Math.max(0, o.strip[0] | 0), Math.min(nh, o.strip[1] | 0)] : null;
     S = { w, h, mode: o.mode || "circular", modeInt: mode, hint, rate, nw, nh,
-          g, s9, gate, coarse: new Float32Array(nw * nh * 3), row: 0 };
+          g, s9, gate, coarse: new Float32Array(nw * nh * 3),
+          strip, row: strip ? strip[0] : 0, end: strip ? strip[1] : nh };
     return { cols: nw, rows: nh, gate, stats: Array.from(s9), kernels: true };
   }
 
   function step(maxRows) {
     if (!S) throw new Error("prepare() first");
-    const end = Math.min(S.nh, S.row + (maxRows || 1));
+    const end = Math.min(S.end, S.row + (maxRows || 1));
     const dims = P.dims;
     for (let j = S.row; j < end; j++) {
       M.row_features(j * S.rate, 0, S.nw, S.rate, S.hint, dims[0], P.feat, P.s9);
@@ -208,7 +215,9 @@
       }
     }
     S.row = end;
-    return { done: end >= S.nh, progress: end / S.nh, row: end, rows: S.nh };
+    const base = S.strip ? S.strip[0] : 0, span = S.end - base;
+    return { done: end >= S.end, progress: span ? (end - base) / span : 1,
+             row: end - base, rows: span };
   }
 
   function result() {
@@ -237,7 +246,8 @@
 
   function lattice() {
     if (!S) return null;
-    return { cols: S.nw, rows: S.nh, data: S.coarse, row: S.row, done: S.row >= S.nh };
+    const done = S.threaded ? S.next.every((n, i) => n >= S.bands[i][1]) : S.row >= S.end;
+    return { cols: S.nw, rows: S.nh, data: S.coarse, row: S.threaded ? 0 : S.row, done };
   }
 
   function infer(rgba, w, h, opts) {
@@ -270,5 +280,120 @@
     };
   }
 
-  globalThis.PBR = { init, prepare, step, result, lattice, infer, debug, META };
+  // ---- worker pool ---------------------------------------------------------
+  //
+  // Each worker runs this same core on its own WebAssembly instance, with its own copy of the image
+  // and pyramid, over one band of lattice rows. Rows are independent (a pixel's features come from
+  // the input image, not from other output pixels), so a band split gives the same numbers as one
+  // thread; the only shared state is the coarse buffer the main thread fills in.
+
+  let POOL = null, LAST_ERROR = null;
+
+  function poolSize() { return POOL ? POOL.workers.length : 0; }
+
+  function stopThreads() {
+    if (!POOL) return;
+    for (const w of POOL.workers) { try { w.terminate(); } catch (e) { /* already gone */ } }
+    POOL = null;
+  }
+
+  function ask(worker, msg) {
+    return new Promise((resolve, reject) => {
+      worker.onmessage = (e) => resolve(e.data);
+      worker.onerror = (e) => reject(new Error("worker: " + ((e && e.message) || "failed")));
+      worker.postMessage(msg);
+    });
+  }
+
+  async function startThreads(n) {
+    stopThreads();
+    const src = globalThis.PBR_WORKER_SRC;
+    if (typeof Worker === "undefined" || !src) return 0;
+    init();
+    const count = Math.max(1, Math.min(n | 0, 32));
+    const blob = new Blob([globalThis.PBR_CORE_SRC + "\n" + src], { type: "application/javascript" });
+    const url = URL.createObjectURL(blob);
+    const workers = [];
+    try {
+      for (let i = 0; i < count; i++) {
+        const w = new Worker(url);
+        const hello = await ask(w, { type: "init", weights: W, wasm: globalThis.PBR_WASM || null });
+        if (!hello || hello.type !== "ready" || !hello.wasm) throw new Error("worker has no kernels");
+        workers.push(w);
+      }
+    } catch (e) {
+      for (const w of workers) { try { w.terminate(); } catch (e2) { /* already gone */ } }
+      URL.revokeObjectURL(url);
+      LAST_ERROR = String((e && e.message) || e);
+      if (typeof console !== "undefined") console.warn("worker pool failed:", LAST_ERROR);
+      return 0;
+    }
+    URL.revokeObjectURL(url);
+    POOL = { workers };
+    return workers.length;
+  }
+
+  function strips(count, nh) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      out.push([Math.floor(i * nh / count), Math.floor((i + 1) * nh / count)]);
+    }
+    return out;
+  }
+
+  async function prepareThreaded(rgba, w, h, opts) {
+    const o = opts || {};
+    if (!POOL) return prepare(rgba, w, h, opts);
+    const rate = o.rate || 1;
+    const nh = Math.ceil(h / rate), nw = Math.ceil(w / rate);
+    const bands = strips(POOL.workers.length, nh);
+    const infos = await Promise.all(POOL.workers.map((wk, i) => ask(wk, {
+      type: "prepare", rgba: new Uint8Array(rgba), w, h, mode: o.mode,
+      hint: o.hint === undefined ? 0.5 : o.hint, rate, strip: bands[i],
+    })));
+    const info = infos[0];
+    for (const x of infos) {
+      // the statistics are whole-image, so every worker must agree on them
+      if (x.rows !== info.rows || x.cols !== info.cols || Math.abs(x.gate - info.gate) > 1e-6) {
+        throw new Error("workers disagree on the image statistics");
+      }
+    }
+    const hint = o.hint === undefined ? 0.5 : o.hint;
+    S = { w, h, mode: o.mode || "circular", hint, rate, nw: info.cols, nh: info.rows,
+          g: null, s9: info.stats, gate: info.gate,
+          coarse: new Float32Array(info.cols * info.rows * 3),
+          bands, next: bands.map(b => b[0]), row: 0, end: info.rows, threaded: true };
+    return { cols: info.cols, rows: info.rows, gate: info.gate, stats: info.stats,
+             kernels: true, threads: POOL.workers.length };
+  }
+
+  async function stepThreaded(maxRows) {
+    if (!S) throw new Error("prepare() first");
+    if (!S.threaded || !POOL) return step(maxRows);
+    const per = Math.max(1, maxRows | 0);
+    const nw = S.nw;
+    const got = await Promise.all(POOL.workers.map((wk, i) => {
+      const band = S.bands[i], start = S.next[i];
+      const count = Math.min(per, band[1] - start);
+      if (count <= 0) return Promise.resolve(null);
+      return ask(wk, { type: "run", count }).then(d => ({ y0: start, data: d.data }));
+    }));
+    let done = 0;
+    for (let i = 0; i < got.length; i++) {
+      const r = got[i];
+      if (r && r.data && r.data.length) {
+        const count = r.data.length / (nw * 3);
+        S.coarse.set(r.data, r.y0 * nw * 3);
+        S.next[i] = r.y0 + count;
+      }
+      done += S.next[i] - S.bands[i][0];
+    }
+    const total = S.nh;
+    return { done: done >= total, progress: done / total, row: done, rows: total };
+  }
+
+  globalThis.PBR = { init, prepare, step, result, lattice, infer, debug,
+                     get META() { return META; },
+                     get lastError() { return LAST_ERROR; },
+                     poolSize, startThreads, stopThreads, prepareThreaded, stepThreaded };
 })();

@@ -137,7 +137,9 @@
           <option value="4">every 4th</option>
         </select>
       </div>
-      <div class="field"><span>WASM matmul</span><input type="checkbox" id="wasm" checked></div>
+      <div class="field"><span>Threads</span>
+        <select id="threads"><option value="1">1 (single)</option></select>
+      </div>
 
       <div class="buttons">
         <button id="run" disabled>Run inference</button>
@@ -154,7 +156,9 @@
         The hint is a control, not a prior. At <code>0.5</code> it is a constant and the pixels decide;
         at <code>0</code> or <code>1</code> it overrides the image-level metalness gate while the
         per-pixel network keeps the structure, so a plank can be read as metal. Predicting fewer
-        pixels blends a lattice up: faster, softer by a pixel or two.
+        pixels blends a lattice up: faster, softer by a pixel or two. Each worker runs the same model
+        over a band of rows and keeps its own copy of the image pyramid, so the row count is capped by
+        memory on large images; the result is identical either way.
       </div>
     </div>
   </section>
@@ -178,6 +182,9 @@ if (WASM_B64) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   globalThis.PBR_WASM = bytes;
 }
+// The pool workers are this same file's core plus web/worker.js, rebuilt from these two strings.
+globalThis.PBR_CORE_SRC = __CORE_SRC__;
+globalThis.PBR_WORKER_SRC = __WORKER_SRC__;
 /*__CORE__*/
 
 const $ = (id) => document.getElementById(id);
@@ -185,9 +192,35 @@ let image = null, cancelFlag = false, rafId = 0, lastMs = 0;
 
 (function setEngine() {
   const info = PBR.init();
-  $("engine").innerHTML = info.wasm ? "<b>WASM</b> matmul" : "JS fallback";
-  if (!info.wasm) { $("wasm").checked = false; $("wasm").disabled = true; }
+  $("engine").innerHTML = info.wasm ? "<b>WASM</b> kernels" : "no kernels";
 })();
+
+// How many workers are worth starting for this image. Each worker keeps its own copy of the
+// extended image and the pyramid, so the cap is a memory budget as much as a core count: about
+// 105 MB per worker at 1K and 200 MB at 2K, measured, and one core left for the UI.
+function threadCap(w, h) {
+  const hc = navigator.hardwareConcurrency || 4;
+  const perWorker = 3 * (w + 2 * PBR.META.ext) * (h + 2 * PBR.META.ext) * 4 * 2.2 + 60e6;
+  return Math.max(1, Math.min(hc, 12, Math.floor(1e9 / perWorker)));
+}
+
+function fillThreads(w, h) {
+  const sel = $("threads");
+  const cap = threadCap(w, h);
+  const want = Math.max(1, Math.min(cap, (navigator.hardwareConcurrency || 2) - 1, 8));
+  const keep = parseInt(sel.value, 10);
+  sel.innerHTML = "";
+  for (let n = 1; n <= cap; n++) {
+    const o = document.createElement("option");
+    o.value = String(n);
+    o.textContent = n === 1 ? "1 (single)" : n + " workers";
+    sel.appendChild(o);
+  }
+  sel.value = String(Math.min(Math.max(keep || want, 1), cap));
+  sel.title = cap < (navigator.hardwareConcurrency || 1)
+    ? "capped at " + cap + " by the memory each worker needs for this image"
+    : "";
+}
 
 function drawPlane(id, data, w, h, isPlane) {
   const c = $(id);
@@ -225,6 +258,7 @@ function drawLatticePreview() {
       img.data[p + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
+    $("i_packed").textContent = L.cols + " \u00d7 " + L.rows;
     return;
   }
   for (const [id, ch] of [["c_rough", 0], ["c_ao", 1], ["c_metal", 2]]) {
@@ -262,24 +296,38 @@ async function loadImage(file) {
   $("timing").textContent = "";
   lastResult = null;  // a new image invalidates the maps on screen
   $("downloads").innerHTML = "";
+  fillThreads(image.w, image.h);
 }
 
-function runInference() {
+async function runInference() {
   if (!image) return;
   cancelFlag = false;
+  applyFormat();   // the preview must draw into the view the select says is current
   $("run").disabled = true;
   $("cancel").disabled = false;
   $("downloads").innerHTML = "";
   $("prog").style.width = "0%";
-  globalThis.PBR_USE_WASM = $("wasm").checked;
+  const want = parseInt($("threads").value, 10) || 1;
   const t0 = performance.now();
-  let info;
+  const opts = {
+    mode: $("mode").value,
+    hint: parseFloat($("hint").value),
+    rate: parseInt($("rate").value, 10),
+  };
+  let info, threads = 0;
   try {
-    info = PBR.prepare(image.data, image.w, image.h, {
-      mode: $("mode").value,
-      hint: parseFloat($("hint").value),
-      rate: parseInt($("rate").value, 10),
-    });
+    if (want > 1) {
+      if (PBR.poolSize() === want) {   // reuse the pool: the workers only need the new image
+        threads = want;
+      } else {
+        $("timing").textContent = "starting " + want + " workers\u2026";
+        threads = await PBR.startThreads(want);
+      }
+    } else {
+      PBR.stopThreads();
+    }
+    info = threads > 1 ? await PBR.prepareThreaded(image.data, image.w, image.h, opts)
+                       : PBR.prepare(image.data, image.w, image.h, opts);
   } catch (e) {
     $("timing").textContent = "error: " + e.message;
     $("run").disabled = false;
@@ -287,15 +335,18 @@ function runInference() {
     return;
   }
   $("stats").textContent = "predicted material statistics: " +
-    info.stats.map((v) => v.toFixed(3)).join("  ") + "   gate " + info.gate.toFixed(3);
+    info.stats.map((v) => v.toFixed(3)).join("  ") + "   gate " + info.gate.toFixed(3) +
+    (threads > 1 ? "   \u00b7 " + threads + " workers" : "") +
+    (want > 1 && threads < want ? "   \u00b7 workers unavailable, single thread" : "");
+  if (want > 1 && threads < want && PBR.lastError) console.warn("pool:", PBR.lastError);
   const tPrep = performance.now() - t0;
 
-  const tick = () => {
+  const tick = async () => {
     if (cancelFlag) { finish(true); return; }
     const frameStart = performance.now();
     let res;
     do {
-      res = PBR.step(4);
+      res = threads > 1 ? await PBR.stepThreaded(2) : PBR.step(4);
     } while (!res.done && performance.now() - frameStart < 11);
     $("prog").style.width = (res.progress * 100).toFixed(1) + "%";
     drawLatticePreview();
@@ -332,17 +383,33 @@ function fillDownloads() {
   }
 }
 
+// Put the view into the shape the current output format needs: three maps, or the packed texture.
+// This has to follow the select, not the end of a run - a browser can restore a non-default format on
+// reload, and the streaming preview draws into whichever view is on screen.
+function applyFormat() {
+  const fmt = $("outfmt").value;
+  const views = $("views");
+  if (fmt === "separate") {
+    views.classList.remove("packed");
+  } else {
+    // ORM: R = AO, G = roughness, B = metalness.  MRO: R = metalness, G = roughness, B = AO.
+    views.classList.add("packed");
+    $("l_packed").textContent = fmt.toUpperCase() + " packed (R=" +
+      (fmt === "orm" ? "AO" : "metal") + ", G=rough, B=" + (fmt === "orm" ? "metal" : "AO") + ")";
+  }
+  fillDownloads();
+}
+
 // Show either the three maps or the packed texture, matching #outfmt.
 function render(res) {
+  applyFormat();
   if (!res) return;
   const fmt = $("outfmt").value;
   if (fmt === "separate") {
-    $("views").classList.remove("packed");
     drawPlane("c_rough", res.roughness, res.w, res.h, true);
     drawPlane("c_ao", res.ao, res.w, res.h, true);
     drawPlane("c_metal", res.metalness, res.w, res.h, true);
   } else {
-    // ORM: R = AO, G = roughness, B = metalness.  MRO: R = metalness, G = roughness, B = AO.
     const packed = new Uint8ClampedArray(res.w * res.h * 4);
     for (let i = 0, p = 0; i < res.w * res.h; i++, p += 4) {
       packed[p] = (fmt === "orm" ? res.ao[i] : res.metalness[i]) * 255;
@@ -350,13 +417,9 @@ function render(res) {
       packed[p + 2] = (fmt === "orm" ? res.metalness[i] : res.ao[i]) * 255;
       packed[p + 3] = 255;
     }
-    $("views").classList.add("packed");
     drawPlane("c_packed", packed, res.w, res.h, false);
-    $("l_packed").textContent = fmt.toUpperCase() + " packed (R=" +
-      (fmt === "orm" ? "AO" : "metal") + ", G=rough, B=" + (fmt === "orm" ? "metal" : "AO") + ")";
     $("i_packed").textContent = res.w + " \u00d7 " + res.h;
   }
-  fillDownloads();
 }
 
 function finish(cancelled) {
@@ -383,8 +446,12 @@ drop.ondrop = (e) => {
 };
 $("run").onclick = runInference;
 $("cancel").onclick = () => { cancelFlag = true; };
-// Switching format redraws what is already computed; no need to run the model again.
-$("outfmt").onchange = () => { if (lastResult) render(lastResult); };
+// Switching format redraws what is already computed, and always moves the views - including before the
+// first run, when the browser may have restored a format the page did not default to.
+$("outfmt").onchange = () => { render(lastResult); };
+applyFormat();
+// A browser restores form state after this script has run, so re-apply once that has happened.
+if (typeof addEventListener === "function") addEventListener("pageshow", applyFormat);
 </script>
 </body>
 </html>
