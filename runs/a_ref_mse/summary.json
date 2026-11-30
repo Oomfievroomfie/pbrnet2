@@ -1,0 +1,11 @@
+{
+ "tag": "a_ref_mse",
+ "model": "baseline",
+ "n_params": 163279,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 261.39769720006734,
+ "best_macro_mse": 0.014605383263247044,
+ "best_step": 24414
+}

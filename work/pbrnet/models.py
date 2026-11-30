@@ -193,6 +193,36 @@ class DescrNet(DescriptorMLP):
         super().__init__(hidden)
 
 
+class BaselineNoHint(DescriptorMLP):
+    """Reference architecture with only the target-derived hint removed."""
+
+    use_hint = False
+
+
+class BaselineWide(DescriptorMLP):
+    """Reference architecture with only the 16-unit bottleneck widened to 64."""
+
+    def __init__(self, hidden=(192, 128, 64, 64)):
+        super().__init__(hidden)
+
+
+class BaseNoHintNoAffine(DescriptorMLP):
+    """Reference architecture with the hint and the post-sigmoid affine removed, bottleneck 16.
+
+    This is the combination that leaves out the bottleneck widening, which costs about 5 % on its
+    own (section 8.12).
+    """
+
+    use_hint = False
+    affine_head = False
+
+
+class BaselineNoAffine(DescriptorMLP):
+    """Reference architecture with only the post-sigmoid 3x3 affine removed."""
+
+    affine_head = False
+
+
 class DescrNetColour(DescrNet):
     """DescrNet plus 27 explicit chroma features (per-octave saturation, r-b, g-b).
 
@@ -670,6 +700,10 @@ class PixelCtx(Base):
 REGISTRY = {
     "baseline": DescriptorMLP,
     "descrnet": DescrNet,
+    "base_nohint": BaselineNoHint,
+    "base_wide": BaselineWide,
+    "base_noaffine": BaselineNoAffine,
+    "base_nohint_noaff": BaseNoHintNoAffine,
     "descrglobal": DescrGlobalNet,
     "descrcolour": DescrNetColour,
     "descrgate": DescrGateNet,
