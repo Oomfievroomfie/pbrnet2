@@ -1,0 +1,11 @@
+{
+ "tag": "r31_stat9",
+ "model": "descrconvgate_stat9",
+ "n_params": 186120,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 481.1907265998889,
+ "best_macro_mse": 0.009454320602544742,
+ "best_step": 24414
+}

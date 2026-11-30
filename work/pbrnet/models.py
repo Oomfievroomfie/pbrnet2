@@ -535,6 +535,65 @@ class DescrConvGateStatClass(DescrConvGateNet):
         return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
 
 
+class DescrConvGateStat9(DescrConvGateNet):
+    """Nine output statistics computed from the image statistics by a small smooth head.
+
+    The memorised head of 8.10 is a convolutional network over a 32x32 thumbnail with 9 077 parameters
+    for 384 materials, i.e. enough to key on identity. This replaces it with 2 441 parameters mapping
+    the 54 whole-texture statistics - which the model already receives - to the same nine numbers
+    ([rough, AO, metal] x [mean, std, MAD]), with transformed targets and weight decay. It cannot be a
+    per-material table: 2 441 parameters cannot store 384 rows of nine, and every input is already an
+    aggregate of the image.
+
+    Layout matches DescrConvGateStatClass so the only difference from a memorised-head run is where
+    the nine numbers come from: descriptor+chroma (699) + local (48) + the nine statistics in the
+    trunk, and the gate reads the 54 statistics.
+    """
+
+    out_act = "scaled"
+    stat_dim = 9
+    pre_end = 753
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / "stathead9.npz")
+        for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
+            self.register_buffer(f"sh_{key}", torch.from_numpy(ck[key]))
+        first = self.trunk[0]
+        self.trunk[0] = nn.Linear(first.in_features + self.stat_dim, first.out_features)
+        self.in_dim = self.in_dim + self.stat_dim
+        self.g1 = nn.Linear(self.gate_dim, 32)
+        self.g2 = nn.Linear(32, 1)
+        nn.init.zeros_(self.g2.weight)
+        nn.init.constant_(self.g2.bias, 2.0)
+
+    def head9(self, g):
+        """54 whole-texture statistics -> nine statistics in raw units."""
+        z = (g - self.sh_mu) / self.sh_sd
+        z = torch.tanh(z @ self.sh_w0.T + self.sh_b0)
+        z = torch.tanh(z @ self.sh_w1.T + self.sh_b1)
+        z = z @ self.sh_w2.T + self.sh_b2 + self.sh_zmu
+        # inverse of the target transform: means through a logit, std/MAD through log
+        mean_cols = torch.sigmoid(z[:, 0:3])
+        std_cols = torch.exp(z[:, 3:9])
+        return torch.cat([mean_cols, std_cols], 1)
+
+    def gate(self, x):
+        return torch.sigmoid(self.g2(torch.relu(self.g1(x[:, 699 : self.pre_end]))))
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError("descrconvgate_stat9 needs the full 753-column layout "
+                               "(descriptor+chroma+local, then the 54 whole-texture statistics)")
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = 0.5
+        z = torch.cat([desc, chroma, self._local(desc), s9], 1)
+        base = self.head(self.out(self.trunk(z)))
+        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+
+
 class DescrConvGateStatMetal(DescrConvGateStatClass):
     """Gate-only prior using just the three memorised *metalness* statistics.
 
@@ -844,6 +903,7 @@ REGISTRY = {
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,
     "descrconvgate_prior": DescrConvGatePrior,
+    "descrconvgate_stat9": DescrConvGateStat9,
     "descrconvgategate_scaled": DescrConvGateStatClassScaled,
     "descrtex_scaled": DescrTexGateScaled,
     "descrnet_scaled": DescrNetScaled,
