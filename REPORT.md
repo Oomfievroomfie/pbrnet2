@@ -1338,6 +1338,59 @@ where PyTorch clamps the product. Invisible while the gate was exactly 1.0; with
 showed as 0.02 on saturated metal pixels. Fixed (`activate` no longer clamps; `clamp01` is applied after
 the gate), and `work/verify_web.py` passes again at max |diff| 1.3e-4 over six cases.
 
+### 8.21 The gate's threshold, in place: one scalar, no retraining
+
+Section 8.20 left the gate as a hard switch trained against `metalness mean > 0.01`, and showed that
+replacing it with a calibrated number costs 2.6-4.6x on the priority channel because a multiplier can
+only attenuate. That comparison only covered the two ends of a family, though. The gate is
+`sigmoid(z)`, so the family is
+
+    level = sigmoid((z - b) / T)
+
+with `b` the decision threshold and `T` the slope. Both are inference-time constants: no retraining, one
+sigmoid, and *the same checkpoint*. `work/gate_soften.py` measures the family on the holdout points the
+report uses (786 432 px), taking the trunk's pre-gate metalness exactly (gate forced to 1 at hint 0.5, so
+the hint slots stay correct); at `b = 0, T = 1` it reproduces the shipped metalness MSE bit for bit
+(0.00438), which is the check that the harness is measuring the real thing.
+
+Softening the *slope* is a bad trade - it pays on the holdout and buys little outside:
+
+| T (b = 0) | holdout metal MSE | external no-metal | `stronghold_wall01` | `rock_snow_01a` |
+|---|---|---|---|---|
+| 1.0 | 0.00438 | 0.213 | 0.379 | 0.492 |
+| 2.0 | 0.00557 (+27 %) | 0.191 | 0.318 | 0.464 |
+| 4.0 | 0.00924 (+111 %) | 0.167 | 0.283 | 0.393 |
+| 8.0 | 0.01419 (+224 %) | 0.150 | 0.264 | 0.328 |
+
+Even at T = 8 those two textures are at 0.26-0.33, because their logits sit at `z ~ +3.5`: softening a
+boundary does nothing for a case that is far on the wrong side. What this shows is that the flooding is
+not a slope problem.
+
+Moving the *threshold* is cheaper, because the training materials have extreme logits (|z| up to 25) and
+barely notice, while the unfamiliar textures sit near the boundary. Fitted on **dev** and reported on
+**hold**, with `T = 1`:
+
+| b | dev metal MSE | hold metal MSE | external no-metal | external steel |
+|---|---|---|---|---|
+| 0.0 (shipped) | 0.00438 | 0.00438 | 0.213 | 0.119 |
+| **+0.5 (fitted)** | **0.00421** | **0.00419** | **0.199** | **0.104** |
+| +2.0 | 0.00858 | 0.00886 | 0.145 | 0.070 |
+| +4.0 | 0.02310 | 0.02680 | 0.085 | 0.017 |
+
+`b = +0.5` is the one point that improves both: the priority channel gets 4 % better *and* the external
+false metalness gets 7 % better, because the 1 %-of-pixels label put the boundary too low and the dev split
+says so out of sample. Larger shifts keep buying external restraint at a steep price in real metal, which
+is the same ceiling effect as 8.20 in a different guise.
+
+Shipped as `gate_shift = -0.5` (a logit offset in `DescrConvGateStat9Hint2Stats.gate`), carried in the
+export as `META.gate_shift` and applied by the page, so PyTorch and the page still agree to 1.2e-4 over
+the six verification cases. Holdout: metalness MSE 0.00438 -> **0.00419**, metalness MAE 0.0174 ->
+**0.0165**, holdout mean MSE 0.00689 -> **0.00683**, mask IoU unchanged at 0.841.
+
+What this does *not* fix: the two textures that regressed (0.379 -> 0.330 and 0.492 -> 0.490). Their
+problem is the trunk's pre-gate metalness (~0.4 on a stone wall), which no gate constant can repair; the
+gate sweep has now ruled out both of its knobs as the lever.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |

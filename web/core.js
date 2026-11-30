@@ -170,7 +170,8 @@
     }
     let z = L.gate2.b[0];
     for (let i = 0; i < 32; i++) z += L.gate2.w[i] * h[i];
-    const learned = sigmoid(z);
+    // gate_shift is the threshold fitted on dev (section 8.21); 0 reproduces the pre-8.21 behaviour
+    const learned = sigmoid(z + (META.gate_shift || 0));
     const t = Math.min(1, Math.abs(2 * hint - 1));
     return (1 - t) * learned + t * hint;
   }

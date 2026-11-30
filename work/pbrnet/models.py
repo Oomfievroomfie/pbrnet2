@@ -715,13 +715,22 @@ class DescrConvGateStat9Hint2Stats(DescrConvGateStat9HintStats):
     trunk:
 
         gate = (1 - t) * gate_image + t * hint,   t = clamp(|2 * hint - 1|, 0, 1)
+
+    `gate_shift` is the gate's decision threshold, in logits. Its target was `metalness mean > 0.01`, so
+    the boundary the sigmoid learned is an artefact of that arbitrary cut rather than of the error.
+    Section 8.21: -0.5 was fitted on dev and improves *both* hold metalness MSE (0.00438 -> 0.00419) and
+    the external folder, without retraining. A weight of zero, i.e. the pre-8.21 behaviour, is
+    `gate_shift = 0.0`.
     """
+
+    gate_shift = -0.5   # fitted on dev (section 8.21): the 1 %-of-pixels label put the boundary too low
 
     def gate(self, x):
         g = x[:, 699 : self.pre_end]
         s9 = self.head9(g)
         hint = x[:, 0:1]
-        learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([g, hint, s9], 1)))))
+        learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([g, hint, s9], 1))))
+                                + self.gate_shift)
         t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
         return (1.0 - t) * learned + t * hint
 

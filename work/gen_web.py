@@ -98,6 +98,7 @@ def main():
             "base_feat": int(D.DIM + 27 + 48 + 9),
             "hidden": [int(l.weight.shape[0]) for l in model.trunk if isinstance(l, torch.nn.Linear)],
             "out_act": model.out_act,
+            "gate_shift": float(getattr(model, "gate_shift", 0.0)),
             "gate_dim": int(model.g1.in_features),
             "has_hint": bool(model.use_hint),
         },
