@@ -1,8 +1,8 @@
 # Web frontend generator
 
 `work/gen_web.py` reads a trained run and writes one self-contained HTML file: weights embedded,
-no server, no dependencies. It currently generates the shippable model,
-`runs/r33_stat9hint2` -> `web/pbr_infer_r33_stat9hint2.html` (1018 KB).
+WASM kernels embedded, no server, no dependencies. It currently generates the shippable model,
+`runs/r33_stat9hint2` -> `web/pbr_infer_r33_stat9hint2.html` (1030 KB).
 
     python work/gen_web.py --run runs/r33_stat9hint2 --out web/pbr_infer_r33_stat9hint2.html
 
@@ -36,19 +36,18 @@ no server, no dependencies. It currently generates the shippable model,
 
 * metal hint: 0.5 unknown / 0 non-metallic / 1 metallic (the override)
 * boundary: wrap or clamp, matching the two inference modes
-* output: three PNGs, or a packed ORM / MRO texture
+* output format: three separate maps, or a packed ORM / MRO texture
 * predicted pixels: every pixel, every 2nd, every 4th (the last two blend a lattice up; measured in
   report section 8.11 as free on the metric and visibly softer at every 4th)
 * WASM on/off, drag-and-drop, progress, cancel, per-run timing
 
-## WASM
+What is on screen follows the output format. In `separate` mode the three channel views stay up; in
+`orm` / `mro` mode they are replaced by a single view of the packed texture, drawn from the same buffer
+that the download button writes, and the in-progress preview packs the lattice the same way so the
+texture does not change at the last frame. Changing the format re-renders the finished result instead
+of re-running the model.
 
-`web/wasm_gen.py` hand-encodes the module bytes - no C toolchain - for two variable-size kernels,
-`matmul(hin, hinlen, w, b, out, houtlen)` and `matmul_batch(hin, n, hinlen, w, b, out, houtlen)`,
-with a growable exported memory. Sizes are arguments, so one 400-byte module serves every layer of any
-model in this family. `node web/test_wasm.mjs` checks it against a JS reference (3.6e-8).
-
-## Verification
+## Correctness
 
 `work/verify_web.py` generates the page, then runs the same JS in node against PyTorch on a crop of a
 real texture, for both boundary modes and hints 0/0.5/1:
@@ -60,14 +59,37 @@ Current result: max |diff| <= 1.4e-4, mean 4e-6, zero NaNs, all six cases.
 `work/mirror.py` compares every stage (statistics, descriptor, chroma, local operator, trunk) against
 the PyTorch implementation on one pixel, which is what localised the bugs during development.
 
+`web/test_render.mjs` loads the generated page's own `render()`, `fillDownloads()` and
+`drawLatticePreview()` against DOM stubs and checks which canvas each format fills and with which
+channel in which slot, so the packed view is verified by the shipped code rather than by a copy of it.
+
+`work/packed_look.py` writes the packed image the page displays, for looking at it directly.
+
+## WASM
+
+`web/pbr_kernels.c` is compiled by `web/build_kernels.ps1` with
+`--target=wasm32 -O3 -msimd128 -funroll-loops -nostdlib`, exports every geometry kernel:
+
+    alloc mark reset reset_all set_image build_pyramid level_w level_h ext_w ext_h ext_ptr
+    set_tables set_conv row_features image_stats fetch leaky_inplace matmul_batch matmul_simd
+
+i.e. extended image, compact pyramid, per-row features (descriptor, chroma, local operator, statistics
+tail `s9`), whole-image statistics, and the SIMD matmul. Every size is an argument, so nothing is
+specialised to one image. `work/test_kernels_allpx.py` + `web/test_kernels.mjs` check it against PyTorch at six
+pixels (descriptor 1e-6, chroma exact, local 1e-6, logits 1e-6).
+
+`web/wasm_gen.py` also hand-encodes a 400-byte module (no C toolchain) with the same two matmul
+signatures, kept as a check on the encoding; `node web/test_wasm.mjs` verifies it against a JS
+reference (3.6e-8).
+
 ## Performance and streaming
 
 The page streams rather than blocking: `prepare()` does the per-image work, `step(n)` processes lattice
 rows, and the UI drives it from a requestAnimationFrame loop with an 11 ms budget per frame, so progress
-moves, the maps redraw from the partial lattice every frame, and Cancel stops at a frame boundary while
+moves, the views redraw from the partial lattice every frame, and Cancel stops at a frame boundary while
 still returning what was computed. `PBR.lattice()` exposes the coarse buffer for the preview.
 
-Measured on a 512x512 crop, everything per-pixel inside WebAssembly:
+Measured on a 512x512 crop, all per-pixel work inside WebAssembly:
 
 | rate | setup | inference | per pixel | 512x512 total |
 |---|---|---|---|---|
@@ -79,75 +101,10 @@ Two things mattered:
 
 * **Transposed weights plus an explicit f32x4 kernel** (`matmul_simd`): the weights are stored as
   `wt[i * houtlen + o]` so one broadcast of `x[i]` accumulates sixteen outputs (four v128 vectors).
-  Benchmark on a 756x192 layer: 1.90 GMAC/s scalar, **18.58 GMAC/s vectorised**, and bit-identical
-  output. Compiling the scalar dot-product form with `-msimd128` does nothing, because the compiler
-  will not vectorise an accumulation across the inner loop - the vectorisation has to be written.
+  Benchmark on a 756x192 layer: 1.90 GMAC/s scalar, **18.58 GMAC/s vectorised**, bit-identical output.
+  Compiling the scalar dot-product form with `-msimd128` does nothing, because the compiler will not
+  vectorise an accumulation across the inner loop - the vectorisation has to be written.
 * This took the whole page from 108 us/px to 23.6 us/px.
 
 For reference, PyTorch on this CPU runs the same trunk at ~4.5 us/px with a threaded SIMD BLAS, so the
 page is still several times slower at full rate, but no longer by an order of magnitude.
-
-## Verification
-
-`work/verify_web.py` generates the page, then runs the same JS in node against PyTorch on a crop of a
-real texture, for both boundary modes and hints 0/0.5/1:
-
-    python work/verify_web.py r33_stat9hint2 AA3_cauldron 96
-
-Current result: max |diff| <= 1.4e-4, mean 4e-6, zero NaNs, all six cases.
-
-`work/mirror.py` compares every stage (statistics, descriptor, chroma, local operator, trunk) against
-the PyTorch implementation on one pixel, which is what localised the bugs during development.
-
-## Performance and streaming
-
-The page streams rather than blocking: `prepare()` does the per-image work, `step(n)` processes lattice
-rows, and the UI drives it from a requestAnimationFrame loop with an 11 ms budget per frame, so progress
-moves, the maps redraw from the partial lattice every frame, and Cancel stops at a frame boundary while
-still returning what was computed. `PBR.lattice()` exposes the coarse buffer for the preview.
-
-Measured on a 512x512 crop, all per-pixel work inside WebAssembly:
-
-| rate | setup | inference | per pixel |
-|---|---|---|---|
-| every pixel | 55 ms | 28.3 s | 108 us |
-| every 2nd | 31 ms | 7.0 s | 27 us |
-
-That is matmul-bound, not descriptor-bound. The trunk is 756->192->128->64->64->3, i.e. about 182 000
-multiply-adds per pixel, and it runs in scalar wasm: roughly 1.7 GMAC/s. Compiling with `-msimd128`
-changes nothing, because clang will not vectorise a dot-product accumulation. The fix is a transposed
-weight layout with an explicit f32x4 kernel (accumulate four outputs per broadcast of one input), which
-is not written yet.
-
-For comparison, the same model in PyTorch on this CPU reaches ~4.5 us/px for the trunk, because it uses
-a threaded SIMD BLAS. So the page is roughly 20x slower than PyTorch at full rate, which the rate
-control and streaming make usable but do not fix.
-
-## Verification
-
-`work/verify_web.py` generates the page, then runs the same JS in node against PyTorch on a crop of a
-real texture, for both boundary modes and hints 0/0.5/1:
-
-    python work/verify_web.py r33_stat9hint2 AA3_cauldron 96
-
-Current result: max |diff| <= 1.4e-4, mean 4e-6, zero NaNs, all six cases.
-
-`work/mirror.py` compares every stage (statistics, descriptor, chroma, local operator, trunk) against
-the PyTorch implementation on one pixel, which is what localised the bugs during development.
-
-## Performance and streaming
-
-~150 us/px, dominated by building features in JavaScript; the hand-written WASM matmuls account for
-~22 % of that.
-
-The page streams rather than blocking: `prepare()` does the per-image work, `step(n)` processes lattice
-rows, and the UI calls it from a requestAnimationFrame loop with an 11 ms budget per frame, so the
-progress bar moves, the maps redraw from the partial lattice every frame, and Cancel stops at a frame
-boundary while still returning what was computed. `PBR.lattice()` exposes the coarse buffer for that
-preview.
-
-`web/pbr_kernels.c` (built by `web/build_kernels.ps1`) is a C transcription of the geometry kernels -
-extended image, compact pyramid, descriptor, chroma, local operator, whole-image statistics - with every
-size passed as an argument. Its pyramid and statistics match PyTorch to 5e-6 in node, but the per-pixel
-descriptor path is not wired into the page yet, which still uses the verified JavaScript feature
-builder. Wiring it, and moving the descriptor itself into WASM, is the outstanding performance work.

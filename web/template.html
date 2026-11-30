@@ -91,6 +91,10 @@
     flex: 0 0 auto; font-size: 12px; color: var(--dim); padding: 6px 2px 0;
     display: flex; justify-content: space-between; gap: 8px;
   }
+  /* separate maps by default; the packed texture replaces the three channel views */
+  #v_packed { display: none; }
+  section.views.packed .ch { display: none; }
+  section.views.packed #v_packed { display: flex; }
 </style>
 </head>
 <body>
@@ -155,11 +159,12 @@
     </div>
   </section>
 
-  <section class="views">
-    <div class="view"><canvas id="c_albedo"></canvas><div class="cap"><span>albedo</span><span id="i_albedo"></span></div></div>
-    <div class="view"><canvas id="c_rough"></canvas><div class="cap"><span>Roughness</span><span id="i_rough"></span></div></div>
-    <div class="view"><canvas id="c_ao"></canvas><div class="cap"><span>Ambient Occlusion</span><span id="i_ao"></span></div></div>
-    <div class="view"><canvas id="c_metal"></canvas><div class="cap"><span>Metalness</span><span id="i_metal"></span></div></div>
+  <section class="views" id="views">
+    <div class="view" id="v_albedo"><canvas id="c_albedo"></canvas><div class="cap"><span>albedo</span><span id="i_albedo"></span></div></div>
+    <div class="view ch" id="v_rough"><canvas id="c_rough"></canvas><div class="cap"><span>Roughness</span><span id="i_rough"></span></div></div>
+    <div class="view ch" id="v_ao"><canvas id="c_ao"></canvas><div class="cap"><span>Ambient Occlusion</span><span id="i_ao"></span></div></div>
+    <div class="view ch" id="v_metal"><canvas id="c_metal"></canvas><div class="cap"><span>Metalness</span><span id="i_metal"></span></div></div>
+    <div class="view packed" id="v_packed"><canvas id="c_packed"></canvas><div class="cap"><span id="l_packed">packed</span><span id="i_packed"></span></div></div>
   </section>
 </main>
 
@@ -205,6 +210,23 @@ function drawPlane(id, data, w, h, isPlane) {
 function drawLatticePreview() {
   const L = PBR.lattice();
   if (!L) return;
+  const fmt = $("outfmt").value;
+  if (fmt !== "separate") {
+    // Same packing as the finished map, so the streaming preview shows the texture that will be saved.
+    const c = $("c_packed");
+    c.width = L.cols; c.height = L.rows;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(L.cols, L.rows);
+    for (let i = 0, p = 0; i < L.cols * L.rows; i++, p += 4) {
+      const r = L.data[i * 3], a = L.data[i * 3 + 1], m = L.data[i * 3 + 2];
+      img.data[p] = Math.round(Math.max(0, Math.min(1, fmt === "orm" ? a : m)) * 255);
+      img.data[p + 1] = Math.round(Math.max(0, Math.min(1, r)) * 255);
+      img.data[p + 2] = Math.round(Math.max(0, Math.min(1, fmt === "orm" ? m : a)) * 255);
+      img.data[p + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return;
+  }
   for (const [id, ch] of [["c_rough", 0], ["c_ao", 1], ["c_metal", 2]]) {
     const c = $(id);
     c.width = L.cols; c.height = L.rows;
@@ -238,6 +260,8 @@ async function loadImage(file) {
   $("i_albedo").textContent = image.w + " \u00d7 " + image.h;
   $("run").disabled = false;
   $("timing").textContent = "";
+  lastResult = null;  // a new image invalidates the maps on screen
+  $("downloads").innerHTML = "";
 }
 
 function runInference() {
@@ -285,14 +309,10 @@ function runInference() {
   rafId = requestAnimationFrame(tick);
 }
 
-function finish(cancelled) {
-  cancelAnimationFrame(rafId);
-  $("run").disabled = false;
-  $("cancel").disabled = true;
-  const res = PBR.result();
-  drawPlane("c_rough", res.roughness, res.w, res.h, true);
-  drawPlane("c_ao", res.ao, res.w, res.h, true);
-  drawPlane("c_metal", res.metalness, res.w, res.h, true);
+let lastResult = null;
+
+// Fill #downloads with one button per file the current format produces.
+function fillDownloads() {
   const fmt = $("outfmt").value;
   const box = $("downloads");
   box.innerHTML = "";
@@ -305,24 +325,47 @@ function finish(cancelled) {
       box.appendChild(b);
     }
   } else {
-    const c = document.createElement("canvas");
-    c.width = res.w; c.height = res.h;
-    const ctx = c.getContext("2d");
-    const d = ctx.createImageData(res.w, res.h);
-    for (let i = 0, p = 0; i < res.w * res.h; i++, p += 4) {
-      const red = fmt === "orm" ? res.ao[i] : res.metalness[i];
-      const blue = fmt === "orm" ? res.metalness[i] : res.ao[i];
-      d.data[p] = red * 255;
-      d.data[p + 1] = res.roughness[i] * 255;
-      d.data[p + 2] = blue * 255;
-      d.data[p + 3] = 255;
-    }
-    ctx.putImageData(d, 0, 0);
     const b = document.createElement("button");
     b.textContent = fmt.toUpperCase() + " packed";
-    b.onclick = () => download(c, "__TAG___" + fmt + ".png");
+    b.onclick = () => download($("c_packed"), "__TAG___" + fmt + ".png");
     box.appendChild(b);
   }
+}
+
+// Show either the three maps or the packed texture, matching #outfmt.
+function render(res) {
+  if (!res) return;
+  const fmt = $("outfmt").value;
+  if (fmt === "separate") {
+    $("views").classList.remove("packed");
+    drawPlane("c_rough", res.roughness, res.w, res.h, true);
+    drawPlane("c_ao", res.ao, res.w, res.h, true);
+    drawPlane("c_metal", res.metalness, res.w, res.h, true);
+  } else {
+    // ORM: R = AO, G = roughness, B = metalness.  MRO: R = metalness, G = roughness, B = AO.
+    const packed = new Uint8ClampedArray(res.w * res.h * 4);
+    for (let i = 0, p = 0; i < res.w * res.h; i++, p += 4) {
+      packed[p] = (fmt === "orm" ? res.ao[i] : res.metalness[i]) * 255;
+      packed[p + 1] = res.roughness[i] * 255;
+      packed[p + 2] = (fmt === "orm" ? res.metalness[i] : res.ao[i]) * 255;
+      packed[p + 3] = 255;
+    }
+    $("views").classList.add("packed");
+    drawPlane("c_packed", packed, res.w, res.h, false);
+    $("l_packed").textContent = fmt.toUpperCase() + " packed (R=" +
+      (fmt === "orm" ? "AO" : "metal") + ", G=rough, B=" + (fmt === "orm" ? "metal" : "AO") + ")";
+    $("i_packed").textContent = res.w + " \u00d7 " + res.h;
+  }
+  fillDownloads();
+}
+
+function finish(cancelled) {
+  cancelAnimationFrame(rafId);
+  $("run").disabled = false;
+  $("cancel").disabled = true;
+  const res = PBR.result();
+  lastResult = res;
+  render(res);
   $("timing").textContent =
     (cancelled ? "cancelled at " : "done in ") + (lastMs / 1000).toFixed(2) + " s \u00b7 " +
     res.w + " \u00d7 " + res.h + " \u00b7 every " + res.rate + " px";
@@ -340,6 +383,8 @@ drop.ondrop = (e) => {
 };
 $("run").onclick = runInference;
 $("cancel").onclick = () => { cancelFlag = true; };
+// Switching format redraws what is already computed; no need to run the model again.
+$("outfmt").onchange = () => { if (lastResult) render(lastResult); };
 </script>
 </body>
 </html>
