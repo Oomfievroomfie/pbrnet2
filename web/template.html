@@ -2,111 +2,164 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PBRNet Inference - __TAG__</title>
 <style>
-  :root { --bg:#17181c; --panel:#1f2127; --line:#2c2f37; --text:#e6e7ea; --dim:#9aa0ab;
-          --accent:#3d6fd1; --accent2:#2c55a4; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
-  header { padding:14px 18px; border-bottom:1px solid var(--line); display:flex;
-           gap:14px; align-items:baseline; flex-wrap:wrap; }
-  h1 { font-size:16px; margin:0; font-weight:600; }
-  .meta { color:var(--dim); font-size:12px; }
-  main { display:grid; grid-template-columns:290px 1fr; gap:16px; padding:16px; align-items:start; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
-  .drop { border:1px dashed var(--line); border-radius:8px; padding:12px; text-align:center;
-          color:var(--dim); cursor:pointer; }
-  .drop.hot { border-color:var(--accent); color:var(--text); }
-  label.row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:10px 0; }
-  select, input[type=range] { background:#14151a; color:var(--text); border:1px solid var(--line);
-                              border-radius:6px; padding:5px 6px; font:inherit; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 12px;
-           font:inherit; cursor:pointer; }
-  button:disabled { background:#2b2f3a; color:#6b7280; cursor:default; }
-  button.ghost { background:#252832; }
-  .views { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-  .view { background:#101116; border:1px solid var(--line); border-radius:8px; padding:8px; }
-  .view canvas { width:100%; image-rendering:pixelated; display:block; border-radius:4px; }
-  .cap { color:var(--dim); font-size:12px; margin-top:6px; }
-  .bar { height:6px; background:#252832; border-radius:3px; overflow:hidden; margin-top:10px; }
-  .bar > div { height:100%; width:0; background:var(--accent); transition:width .1s; }
-  .small { font-size:12px; color:var(--dim); }
-  .warn { color:#e0b341; }
-  code { background:#14151a; padding:1px 4px; border-radius:4px; }
+  :root {
+    --bg: #14161a; --panel: #1c1f26; --panel2: #171a20; --line: #2a2e37;
+    --text: #e8eaee; --dim: #98a0ad; --accent: #4c7dd6; --ok: #4fa06a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel2);
+    flex: 0 0 auto;
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  header .meta { color: var(--dim); font-size: 12px; }
+  header .engine { margin-left: auto; font-size: 12px; color: var(--dim); }
+  header .engine b { color: var(--ok); font-weight: 600; }
+
+  main {
+    flex: 1 1 auto; min-height: 0; display: grid;
+    grid-template-columns: 288px minmax(0, 1fr); gap: 14px; padding: 14px;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+    body { overflow: auto; height: auto; }
+  }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px; min-width: 0;
+  }
+  .side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+
+  .drop {
+    border: 1px dashed var(--line); border-radius: 8px; padding: 18px 10px;
+    text-align: center; color: var(--dim); cursor: pointer; transition: .12s; background: var(--panel2);
+  }
+  .drop:hover, .drop.hot { border-color: var(--accent); color: var(--text); background: #1a2130; }
+  .drop small { display: block; margin-top: 4px; font-size: 12px; }
+
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 9px 0; }
+  .field > span { color: var(--dim); font-size: 13px; }
+  select {
+    background: #12141a; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 8px; font: inherit; max-width: 165px;
+  }
+  input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  .buttons { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button {
+    background: var(--accent); color: #fff; border: 0; border-radius: 7px;
+    padding: 8px 13px; font: inherit; font-weight: 500; cursor: pointer; transition: .12s;
+  }
+  button:hover:not(:disabled) { background: #5a8ae0; }
+  button.ghost { background: #262a34; }
+  button.ghost:hover:not(:disabled) { background: #313641; }
+  button:disabled { background: #23262e; color: #6b7280; cursor: default; }
+
+  .progress { height: 5px; background: #23262e; border-radius: 3px; overflow: hidden; margin-top: 12px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .08s linear; }
+
+  .readout { font-size: 12px; color: var(--dim); margin-top: 8px; word-break: break-word; }
+  .note { font-size: 12px; color: var(--dim); line-height: 1.45; }
+  .note code { background: #12141a; padding: 1px 4px; border-radius: 4px; color: #c8d0dd; }
+  #downloads button { font-size: 12px; padding: 6px 9px; }
+
+  .views {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr); gap: 12px; min-height: 0;
+  }
+  .view {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  }
+  .view canvas {
+    flex: 1 1 auto; min-height: 0; width: 100%; height: 100%;
+    object-fit: contain; display: block; border-radius: 6px; background: #0e1014;
+    image-rendering: pixelated;
+  }
+  .cap {
+    flex: 0 0 auto; font-size: 12px; color: var(--dim); padding: 6px 2px 0;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>PBRNet Inference</h1>
-  <span class="meta">__TAG__ &middot; __MODEL__ &middot; __PARAMS__ parameters &middot; generated by work/gen_web.py</span>
-  <span class="meta" id="engine"></span>
+  <span class="meta">__TAG__ &middot; __MODEL__ &middot; __PARAMS__ parameters</span>
+  <span class="engine" id="engine">starting&hellip;</span>
 </header>
+
 <main>
-  <section class="panel">
-    <div class="drop" id="drop">Drop an albedo image here<br><span class="small">or click to choose a file</span></div>
-    <input type="file" id="file" accept="image/*" hidden>
+  <section class="side">
+    <div class="panel">
+      <div class="drop" id="drop">Drop an albedo image<small>or click to choose a file</small></div>
+      <input type="file" id="file" accept="image/*" hidden>
 
-    <label class="row">Metal hint
-      <select id="hint">
-        <option value="0.5" selected>Unknown (0.5)</option>
-        <option value="0">Non-metallic (0.0)</option>
-        <option value="1">Metallic (1.0)</option>
-      </select>
-    </label>
-    <div class="small">0.5 lets the pixels decide. 0 and 1 are manual overrides: the human's
-      assertion wins over the image, and the map keeps its structure.</div>
+      <div class="field"><span>Metal hint</span>
+        <select id="hint">
+          <option value="0.5" selected>Unknown (0.5)</option>
+          <option value="0">Non-metallic (0.0)</option>
+          <option value="1">Metallic (1.0)</option>
+        </select>
+      </div>
+      <div class="field"><span>Boundary</span>
+        <select id="mode">
+          <option value="circular" selected>Wrap</option>
+          <option value="replicate">Clamp</option>
+        </select>
+      </div>
+      <div class="field"><span>Output</span>
+        <select id="outfmt">
+          <option value="separate" selected>Separate maps</option>
+          <option value="orm">Packed ORM</option>
+          <option value="mro">Packed MRO</option>
+        </select>
+      </div>
+      <div class="field"><span>Predicted pixels</span>
+        <select id="rate">
+          <option value="1">every pixel</option>
+          <option value="2" selected>every 2nd</option>
+          <option value="4">every 4th</option>
+        </select>
+      </div>
+      <div class="field"><span>WASM matmul</span><input type="checkbox" id="wasm" checked></div>
 
-    <label class="row">Boundary
-      <select id="mode">
-        <option value="circular" selected>Wrap (circular)</option>
-        <option value="replicate">Clamp (replicate)</option>
-      </select>
-    </label>
-
-    <label class="row">Output
-      <select id="outfmt">
-        <option value="separate" selected>Separate channels</option>
-        <option value="orm">ORM (R=AO, G=rough, B=metal)</option>
-        <option value="mro">MRO (R=metal, G=rough, B=AO)</option>
-      </select>
-    </label>
-
-    <label class="row">Predicted pixels
-      <select id="rate">
-        <option value="1">every pixel (slowest, sharpest)</option>
-        <option value="2" selected>every 2nd, blended (3.7x faster)</option>
-        <option value="4">every 4th, blended (9x faster)</option>
-      </select>
-    </label>
-
-    <label class="row">WASM kernel
-      <input type="checkbox" id="wasm" checked>
-    </label>
-
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button id="run" disabled>Run Inference</button>
-      <button id="cancel" class="ghost" disabled>Cancel</button>
+      <div class="buttons">
+        <button id="run" disabled>Run inference</button>
+        <button id="cancel" class="ghost" disabled>Cancel</button>
+      </div>
+      <div class="progress"><div id="prog"></div></div>
+      <div class="readout" id="timing">&nbsp;</div>
+      <div class="readout" id="stats">&nbsp;</div>
+      <div class="buttons" id="downloads"></div>
     </div>
-    <div class="bar"><div id="prog"></div></div>
-    <div class="small" id="timing" style="margin-top:8px;">&nbsp;</div>
-    <div class="small" id="stats" style="margin-top:6px;">&nbsp;</div>
-    <div id="downloads" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+
+    <div class="panel">
+      <div class="note">
+        The hint is a control, not a prior. At <code>0.5</code> it is a constant and the pixels decide;
+        at <code>0</code> or <code>1</code> it overrides the image-level metalness gate while the
+        per-pixel network keeps the structure, so a plank can be read as metal. Predicting fewer
+        pixels blends a lattice up: faster, softer by a pixel or two.
+      </div>
+    </div>
   </section>
 
-  <section>
-    <div class="views">
-      <div class="view"><canvas id="c_albedo"></canvas><div class="cap">albedo</div></div>
-      <div class="view"><canvas id="c_rough"></canvas><div class="cap">Roughness</div></div>
-      <div class="view"><canvas id="c_ao"></canvas><div class="cap">Ambient Occlusion</div></div>
-      <div class="view"><canvas id="c_metal"></canvas><div class="cap">Metalness</div></div>
-    </div>
-    <div class="panel" style="margin-top:12px;">
-      <div class="small">The hint is a control, not a prior: at 0.5 it is a constant and carries no
-      information, at 0 or 1 it overrides the image-level metalness gate while the per-pixel network
-      still supplies the structure. "Predicted pixels" below 1 trades output resolution for speed -
-      the model is only evaluated on a lattice and the result is blended, which softens 1-2 px detail.</div>
-    </div>
+  <section class="views">
+    <div class="view"><canvas id="c_albedo"></canvas><div class="cap"><span>albedo</span><span id="i_albedo"></span></div></div>
+    <div class="view"><canvas id="c_rough"></canvas><div class="cap"><span>Roughness</span><span id="i_rough"></span></div></div>
+    <div class="view"><canvas id="c_ao"></canvas><div class="cap"><span>Ambient Occlusion</span><span id="i_ao"></span></div></div>
+    <div class="view"><canvas id="c_metal"></canvas><div class="cap"><span>Metalness</span><span id="i_metal"></span></div></div>
   </section>
 </main>
 
@@ -122,14 +175,54 @@ if (WASM_B64) {
 }
 /*__CORE__*/
 
-const $ = id => document.getElementById(id);
-let image = null, running = false, cancelled = false;
+const $ = (id) => document.getElementById(id);
+let image = null, cancelFlag = false, rafId = 0, lastMs = 0;
 
-function setEngine() {
+(function setEngine() {
   const info = PBR.init();
-  $("engine").textContent = info.wasm ? "\u2022 WASM matmul active" : "\u2022 JS fallback";
-  if (!info.wasm) $("wasm").checked = false;
-  $("wasm").disabled = !info.wasm;
+  $("engine").innerHTML = info.wasm ? "<b>WASM</b> matmul" : "JS fallback";
+  if (!info.wasm) { $("wasm").checked = false; $("wasm").disabled = true; }
+})();
+
+function drawPlane(id, data, w, h, isPlane) {
+  const c = $(id);
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(w, h);
+  if (!data) { ctx.putImageData(img, 0, 0); return; }
+  for (let i = 0, p = 0; i < w * h; i++, p += 4) {
+    if (!isPlane) {
+      img.data[p] = data[p]; img.data[p + 1] = data[p + 1]; img.data[p + 2] = data[p + 2];
+    } else {
+      const v = Math.max(0, Math.min(1, data[i])) * 255;
+      img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v;
+    }
+    img.data[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function drawLatticePreview() {
+  const L = PBR.lattice();
+  if (!L) return;
+  for (const [id, ch] of [["c_rough", 0], ["c_ao", 1], ["c_metal", 2]]) {
+    const c = $(id);
+    c.width = L.cols; c.height = L.rows;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(L.cols, L.rows);
+    for (let i = 0, p = 0; i < L.cols * L.rows; i++, p += 4) {
+      const v = Math.round(Math.max(0, Math.min(1, L.data[i * 3 + ch])) * 255);
+      img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v; img.data[p + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+}
+
+function download(canvas, name) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
 }
 
 async function loadImage(file) {
@@ -140,109 +233,113 @@ async function loadImage(file) {
   c.width = img.naturalWidth; c.height = img.naturalHeight;
   const ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
-  image = { img, canvas: c, ctx, w: c.width, h: c.height,
-            data: ctx.getImageData(0, 0, c.width, c.height).data };
-  drawTo("c_albedo", image.data, image.w, image.h, "rgb");
+  image = { w: c.width, h: c.height, data: ctx.getImageData(0, 0, c.width, c.height).data };
+  drawPlane("c_albedo", image.data, image.w, image.h, false);
+  $("i_albedo").textContent = image.w + " \u00d7 " + image.h;
   $("run").disabled = false;
-  $("timing").textContent = `${image.w} x ${image.h} loaded`;
+  $("timing").textContent = "";
 }
 
-function drawTo(id, data, w, h, mode, out) {
-  const c = $(id);
-  c.width = w; c.height = h;
-  const ctx = c.getContext("2d");
-  const imgData = ctx.createImageData(w, h);
-  if (!data) { ctx.putImageData(imgData, 0, 0); return; }
-  for (let i = 0, p = 0; i < w * h; i++, p += 4) {
-    if (mode === "rgb") {
-      imgData.data[p] = data[p]; imgData.data[p + 1] = data[p + 1]; imgData.data[p + 2] = data[p + 2];
-    } else {
-      const v = Math.round(Math.max(0, Math.min(1, data[i])) * 255);
-      imgData.data[p] = v; imgData.data[p + 1] = v; imgData.data[p + 2] = v;
-    }
-    imgData.data[p + 3] = 255;
-  }
-  ctx.putImageData(imgData, 0, 0);
-}
-
-function downloadCanvas(canvas, name) {
-  const a = document.createElement("a");
-  a.download = name;
-  a.href = canvas.toDataURL("image/png");
-  a.click();
-}
-
-async function run() {
+function runInference() {
   if (!image) return;
-  running = true; cancelled = false;
-  $("run").disabled = true; $("cancel").disabled = false; $("downloads").innerHTML = "";
+  cancelFlag = false;
+  $("run").disabled = true;
+  $("cancel").disabled = false;
+  $("downloads").innerHTML = "";
+  $("prog").style.width = "0%";
   globalThis.PBR_USE_WASM = $("wasm").checked;
-  const hint = parseFloat($("hint").value);
-  const mode = $("mode").value;
-  const rate = parseInt($("rate").value, 10);
   const t0 = performance.now();
+  let info;
   try {
-    const res = PBR.infer(image.data, image.w, image.h, {
-      mode, hint, rate,
-      onProgress: p => { $("prog").style.width = (p * 100).toFixed(1) + "%"; },
-      shouldStop: () => cancelled,
+    info = PBR.prepare(image.data, image.w, image.h, {
+      mode: $("mode").value,
+      hint: parseFloat($("hint").value),
+      rate: parseInt($("rate").value, 10),
     });
-    const dt = (performance.now() - t0) / 1000;
-    drawTo("c_rough", res.roughness, res.w, res.h, "gray");
-    drawTo("c_ao", res.ao, res.w, res.h, "gray");
-    drawTo("c_metal", res.metalness, res.w, res.h, "gray");
-    $("timing").textContent =
-      `${res.w} x ${res.h} at rate ${rate} in ${dt.toFixed(2)} s` +
-      (rate > 1 ? "  (blended from every " + rate + "th pixel)" : "");
-    $("stats").textContent = "predicted statistics: " +
-      res.stats.map(v => v.toFixed(3)).join(" ");
-    const fmt = $("outfmt").value;
-    if (fmt === "separate") {
-      for (const [id, name] of [["c_rough", "roughness"], ["c_ao", "ao"], ["c_metal", "metalness"]]) {
-        const b = document.createElement("button");
-        b.className = "ghost"; b.textContent = name + ".png";
-        b.onclick = () => downloadCanvas($(id), `__TAG___${name}.png`);
-        $("downloads").appendChild(b);
-      }
-    } else {
-      const c = document.createElement("canvas");
-      c.width = res.w; c.height = res.h;
-      const ctx = c.getContext("2d");
-      const d = ctx.createImageData(res.w, res.h);
-      for (let i = 0, p = 0; i < res.w * res.h; i++, p += 4) {
-        const r = fmt === "orm" ? res.ao[i] : res.metalness[i];
-        const m = fmt === "orm" ? res.metalness[i] : res.ao[i];
-        d.data[p] = Math.round(r * 255);
-        d.data[p + 1] = Math.round(res.roughness[i] * 255);
-        d.data[p + 2] = Math.round(m * 255);
-        d.data[p + 3] = 255;
-      }
-      ctx.putImageData(d, 0, 0);
-      const b = document.createElement("button");
-      b.textContent = fmt.toUpperCase() + " packed png";
-      b.onclick = () => downloadCanvas(c, `__TAG___${fmt}.png`);
-      $("downloads").appendChild(b);
-    }
   } catch (e) {
     $("timing").textContent = "error: " + e.message;
-  } finally {
-    running = false;
-    $("run").disabled = false; $("cancel").disabled = true;
+    $("run").disabled = false;
+    $("cancel").disabled = true;
+    return;
   }
+  $("stats").textContent = "predicted material statistics: " +
+    info.stats.map((v) => v.toFixed(3)).join("  ") + "   gate " + info.gate.toFixed(3);
+  const tPrep = performance.now() - t0;
+
+  const tick = () => {
+    if (cancelFlag) { finish(true); return; }
+    const frameStart = performance.now();
+    let res;
+    do {
+      res = PBR.step(4);
+    } while (!res.done && performance.now() - frameStart < 11);
+    $("prog").style.width = (res.progress * 100).toFixed(1) + "%";
+    drawLatticePreview();
+    lastMs = performance.now() - t0;
+    $("timing").textContent =
+      Math.round(res.progress * 100) + "% of " + res.rows + " rows \u00b7 " +
+      (lastMs / 1000).toFixed(1) + " s \u00b7 setup " + Math.round(tPrep) + " ms";
+    if (res.done) finish(false);
+    else rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+function finish(cancelled) {
+  cancelAnimationFrame(rafId);
+  $("run").disabled = false;
+  $("cancel").disabled = true;
+  const res = PBR.result();
+  drawPlane("c_rough", res.roughness, res.w, res.h, true);
+  drawPlane("c_ao", res.ao, res.w, res.h, true);
+  drawPlane("c_metal", res.metalness, res.w, res.h, true);
+  const fmt = $("outfmt").value;
+  const box = $("downloads");
+  box.innerHTML = "";
+  if (fmt === "separate") {
+    for (const [id, name] of [["c_rough", "roughness"], ["c_ao", "ao"], ["c_metal", "metalness"]]) {
+      const b = document.createElement("button");
+      b.className = "ghost";
+      b.textContent = name + ".png";
+      b.onclick = () => download($(id), "__TAG___" + name + ".png");
+      box.appendChild(b);
+    }
+  } else {
+    const c = document.createElement("canvas");
+    c.width = res.w; c.height = res.h;
+    const ctx = c.getContext("2d");
+    const d = ctx.createImageData(res.w, res.h);
+    for (let i = 0, p = 0; i < res.w * res.h; i++, p += 4) {
+      const red = fmt === "orm" ? res.ao[i] : res.metalness[i];
+      const blue = fmt === "orm" ? res.metalness[i] : res.ao[i];
+      d.data[p] = red * 255;
+      d.data[p + 1] = res.roughness[i] * 255;
+      d.data[p + 2] = blue * 255;
+      d.data[p + 3] = 255;
+    }
+    ctx.putImageData(d, 0, 0);
+    const b = document.createElement("button");
+    b.textContent = fmt.toUpperCase() + " packed";
+    b.onclick = () => download(c, "__TAG___" + fmt + ".png");
+    box.appendChild(b);
+  }
+  $("timing").textContent =
+    (cancelled ? "cancelled at " : "done in ") + (lastMs / 1000).toFixed(2) + " s \u00b7 " +
+    res.w + " \u00d7 " + res.h + " \u00b7 every " + res.rate + " px";
 }
 
 const drop = $("drop");
 drop.onclick = () => $("file").click();
-$("file").onchange = e => { if (e.target.files[0]) loadImage(e.target.files[0]); };
-drop.ondragover = e => { e.preventDefault(); drop.classList.add("hot"); };
+$("file").onchange = (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); };
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("hot"); };
 drop.ondragleave = () => drop.classList.remove("hot");
-drop.ondrop = e => {
-  e.preventDefault(); drop.classList.remove("hot");
+drop.ondrop = (e) => {
+  e.preventDefault();
+  drop.classList.remove("hot");
   if (e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
 };
-$("run").onclick = run;
-$("cancel").onclick = () => { cancelled = true; };
-setEngine();
+$("run").onclick = runInference;
+$("cancel").onclick = () => { cancelFlag = true; };
 </script>
 </body>
 </html>

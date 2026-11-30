@@ -51,7 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="runs/r33_stat9hint2")
     ap.add_argument("--out", default="web/pbr_infer_stat9hint2.html")
-    ap.add_argument("--wasm", default="web/matmul.wasm")
+    ap.add_argument("--wasm", default="web/pbr_kernels.wasm")
     ap.add_argument("--template", default="web/template.html")
     ap.add_argument("--emit-core", default=None, help="also write the JS core as a .mjs module")
     a = ap.parse_args()

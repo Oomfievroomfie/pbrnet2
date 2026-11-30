@@ -437,50 +437,63 @@
     return { wasm: !!WASM, meta: META };
   }
 
-  function infer(rgba, w, h, opts) {
+  // prepare() does the per-image work and returns the lattice size; step() processes rows and
+  // reports progress so the page can yield between chunks; result() blends the lattice up.
+  let S = null;
+
+  function prepare(rgba, w, h, opts) {
     const o = opts || {};
     if (!L) decode();
     const mode = o.mode || "circular";
     const hint = o.hint === undefined ? 0.5 : o.hint;
     const rate = o.rate || 1;
     if (globalThis.PBR_USE_WASM !== false) init();
-
     const pyr = buildPyramid(rgba, w, h, mode);
     const g = imageStats(pyr, w, h);
     const s9 = statHead(g);
     const gate = gateValue(g, hint, s9);
-
     const nw = Math.ceil(w / rate), nh = Math.ceil(h / rate);
-    const coarse = new Float32Array(nw * nh * 3);
-    const scratch = new Float32Array(META.in_trunk);
-    const centres = new Float32Array(27);
+    S = { pyr, w, h, mode, hint, rate, nw, nh, gate, s9,
+          coarse: new Float32Array(nw * nh * 3), row: 0,
+          scratch: new Float32Array(META.in_trunk), centres: new Float32Array(27) };
+    return { cols: nw, rows: nh, gate, stats: Array.from(s9) };
+  }
 
-    for (let j = 0; j < nh; j++) {
+  function step(maxRows) {
+    if (!S) throw new Error("prepare() first");
+    const { pyr, w, h, mode, hint, rate, nw, scratch, centres } = S;
+    const end = Math.min(S.nh, S.row + (maxRows || 1));
+    for (let j = S.row; j < end; j++) {
       const batch = new Float32Array(nw * META.in_trunk);
       for (let i = 0; i < nw; i++) {
         const px = scratch;
         px.centres = centres;
         buildFeatures(pyr, Math.min(w - 1, i * rate), Math.min(h - 1, j * rate), w, h, mode, hint, px);
         localOp(px, px, DIM + 27);
-        px.set(s9, DIM + 27 + 48);
+        px.set(S.s9, DIM + 27 + 48);
         batch.set(px, i * META.in_trunk);
       }
       const px3 = runTrunk(batch, nw);
       for (let i = 0; i < nw; i++) {
         const src = i * 3, dst = (j * nw + i) * 3;   // px3 is per row, coarse is global
-        coarse[dst] = activate(px3[src]);
-        coarse[dst + 1] = activate(px3[src + 1]);
-        coarse[dst + 2] = activate(px3[src + 2]) * gate;
+        S.coarse[dst] = activate(px3[src]);
+        S.coarse[dst + 1] = activate(px3[src + 1]);
+        S.coarse[dst + 2] = activate(px3[src + 2]) * S.gate;
       }
-      if (o.onProgress) o.onProgress((j + 1) / nh);
     }
+    S.row = end;
+    return { done: end >= S.nh, progress: end / S.nh, row: end, rows: S.nh };
+  }
 
+  function result() {
+    if (!S) throw new Error("prepare() first");
+    const { w, h, nw, nh, rate, coarse } = S;
     const out = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)];
     for (let y = 0; y < h; y++) {
+      const jy = Math.min(Math.floor(y / rate), nh - 1), jy1 = Math.min(jy + 1, nh - 1);
+      const wy = rate === 1 ? 0 : (y - jy * rate) / rate;
       for (let x = 0; x < w; x++) {
-        const jy = Math.min(Math.floor(y / rate), nh - 1), jx = Math.min(Math.floor(x / rate), nw - 1);
-        const jy1 = Math.min(jy + 1, nh - 1), jx1 = Math.min(jx + 1, nw - 1);
-        const wy = rate === 1 ? 0 : (y - jy * rate) / rate;
+        const jx = Math.min(Math.floor(x / rate), nw - 1), jx1 = Math.min(jx + 1, nw - 1);
         const wx = rate === 1 ? 0 : (x - jx * rate) / rate;
         for (let ch = 0; ch < 3; ch++) {
           const a = coarse[(jy * nw + jx) * 3 + ch];
@@ -492,14 +505,24 @@
         }
       }
     }
-    return {
-      roughness: out[0], ao: out[1], metalness: out[2],
-      w, h, hint, mode, rate, gate,
-      stats: Array.from(s9),
-    };
+    return { roughness: out[0], ao: out[1], metalness: out[2],
+             w, h, hint: S.hint, mode: S.mode, rate, gate: S.gate, stats: Array.from(S.s9) };
   }
 
-  globalThis.PBR = { init, infer, META,
+  // the coarse lattice, for the page's progressive preview
+  function lattice() {
+    if (!S) return null;
+    return { cols: S.nw, rows: S.nh, data: S.coarse, row: S.row, done: S.row >= S.nh };
+  }
+
+  // whole image in one call, for the test harness and for small images
+  function infer(rgba, w, h, opts) {
+    prepare(rgba, w, h, opts);
+    while (!step(64).done) { /* run to completion */ }
+    return result();
+  }
+
+  globalThis.PBR = { init, prepare, step, result, lattice, infer, META,
     // intermediate values for one pixel, for the test harness
     debug(rgba, w, h, mode, hint, px, py) {
       if (!L) decode();
