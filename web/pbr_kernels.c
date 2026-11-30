@@ -7,17 +7,31 @@
 #define EXPORT __attribute__((visibility("default")))
 extern unsigned char __heap_base;
 
-static int g_top = 0, g_mark = 0;
+static int g_top = 0, g_mark = 0, g_up2_scratch = 0;
+
+// Grow linear memory if needed. wasm exposes this as an instruction, so the allocator can own it
+// instead of JS guessing sizes.
+static int ensure(int end) {
+    int have = (int)__builtin_wasm_memory_size(0) * 65536;
+    if (end <= have) return 1;
+    int pages = (end - have + 65535) / 65536;
+    return __builtin_wasm_memory_grow(0, pages) >= 0;
+}
 
 EXPORT int alloc(int bytes) {
     int aligned = (bytes + 15) & ~15;
     int base = (int)((unsigned long)&__heap_base) + g_top;
+    int end = base + aligned;
+    if (!ensure(end)) return 0;
     g_top += aligned;
     return base;
 }
 EXPORT void mark(void) { g_mark = g_top; }
 EXPORT void reset(void) { g_top = g_mark; }
-EXPORT void reset_all(void) { g_top = 0; }
+EXPORT void reset_all(void) {
+    g_top = 0;
+    g_up2_scratch = 0;   // otherwise the next image overwrites the previous scratch
+}
 
 typedef struct { int p, w, h; } Buf;
 static float *fp(int off) { return (float *)off; }
@@ -96,13 +110,12 @@ static Buf down2(Buf a) {
 // phase-0 upsample, rows then columns, truncated to (tw, th): the reference's _up2.
 // The result is consumed immediately to build the next decimation, so one scratch buffer serves every
 // level - otherwise the bump allocator would keep a full-size buffer per level alive.
-static int up2_scratch = 0;
 static Buf up2(Buf a, int tw, int th) {
     Buf o;
     o.w = tw;
     o.h = th;
-    if (!up2_scratch) up2_scratch = alloc(3 * tw * th * 4);
-    o.p = up2_scratch;
+    if (!g_up2_scratch) g_up2_scratch = alloc(3 * tw * th * 4);
+    o.p = g_up2_scratch;
     float *d = fp(o.p), *s = fp(a.p);
     const int ap = a.w * a.h, op = tw * th;
     for (int ch = 0; ch < 3; ch++) {
@@ -231,7 +244,7 @@ static void conv_bn_relu(const float *in, int cin, int ih, int iw, const float *
 
 // ---------------------------------------------------------------- one row of features
 // Per pixel: [0..671] descriptor with the hint in slots 0..2, [672..698] chroma, [699..746] local.
-EXPORT void row_features(int y, int x0, int nw, int rate, float hint, int desc_cw, int out_ptr) {
+EXPORT void row_features(int y, int x0, int nw, int rate, float hint, int desc_cw, int out_ptr, int s9_ptr) {
     float *out = fp(out_ptr);
     float rgb[3], centres[27], grid[243];
     float h1[12 * 49], h2[12 * 25];
@@ -264,8 +277,9 @@ EXPORT void row_features(int y, int x0, int nw, int rate, float hint, int desc_c
             dst[672 + 3 * k + 1] = r - b;
             dst[672 + 3 * k + 2] = g - b;
         }
+        // channel-planar: the conv kernels index planes as src[c * ih * iw + ...]
         for (int p = 0; p < 81; p++)
-            for (int c = 0; c < 3; c++) grid[p * 3 + c] = dst[3 + p * 3 + c];
+            for (int c = 0; c < 3; c++) grid[c * 81 + p] = dst[3 + p * 3 + c];
         conv_bn_relu(grid, c1_in, 9, 9, fp(c1_p), c1_out, fp(bn1_p), fp(bn1_b), fp(bn1_m), fp(bn1_v),
                      bn1_eps, h1);
         conv_bn_relu(h1, c2_in, 7, 7, fp(c2_p), c2_out, fp(bn2_p), fp(bn2_b), fp(bn2_m), fp(bn2_v),
@@ -282,6 +296,11 @@ EXPORT void row_features(int y, int x0, int nw, int rate, float hint, int desc_c
             }
             dst[699 + 24 + o] = mad / 49.0f;
             dst[699 + 36 + o] = mean / 49.0f;
+        }
+        // the nine statistics the statistics head produced for the whole image
+        if (s9_ptr) {
+            const float *s9 = fp(s9_ptr);
+            for (int i9 = 0; i9 < 9; i9++) dst[747 + i9] = s9[i9];
         }
     }
 }

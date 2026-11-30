@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $clang = 'C:\msys64\clang64\bin\clang.exe'
 $args = @(
-  '--target=wasm32', '-O3', '-nostdlib',
+  '--target=wasm32', '-O3', '-msimd128', '-funroll-loops', '-nostdlib',
   '-Wl,--no-entry',
     '-Wl,--export=alloc', '-Wl,--export=mark', '-Wl,--export=reset', '-Wl,--export=reset_all',
   '-Wl,--export=set_image', '-Wl,--export=build_pyramid',
