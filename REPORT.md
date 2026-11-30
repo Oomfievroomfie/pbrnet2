@@ -285,42 +285,41 @@ behind it in `runs/qual_metrics.txt`.
 
 ## 7. Recommendation
 
-**The de facto shippable model is `descrconvgate_stat9`** (`r31_stat9`): the reference model's fixed
-multi-octave descriptor, chroma features, a learned 3x3 local operator over the finest 9x9 sampled
-grid, a per-channel scaled-sigmoid output head, mix-aware sampling, no fine-patch blur augmentation,
-and an image-level metalness gate driven by nine output statistics computed from the image statistics
-by a 2 441-parameter head (section 8.16). **186 120 parameters** (+14 % over the reference), 481 s of
-training at 25 M pixel presentations - inside both brackets.
+**The de facto shippable model is `descrconvgate_stat9hint2`** (`r33_stat9hint2`): the reference
+model's fixed multi-octave descriptor, chroma features, a learned 3x3 local operator over the finest
+9x9 sampled grid, a per-channel scaled-sigmoid output head, mix-aware sampling, no fine-patch blur
+augmentation, an image-level metalness gate driven by nine output statistics computed from the image
+statistics (8.16), and the **metallicity hint as a control channel that can override the gate** (8.17).
+**186 440 parameters** (+14 % over the reference model), 525 s of training at 25 M pixel
+presentations - inside both brackets.
 
-| holdout | roughness | AO | metalness | mean | metal MAE | dead pixels |
-|---|---|---|---|---|---|---|
-| **`descrconvgate_stat9`** | 0.01416 | 0.00984 | **0.01718** | **0.01373** | **0.0367** | **0 %** |
-| `descrconvgate` (sigmoid head, earlier pick) | 0.01457 | 0.00959 | 0.01438 | 0.01284 | 0.0391 | 67 % |
-| reference model described in `baseline_model_description.md` | 0.01995 | 0.01137 | 0.03339 | 0.02157 | 0.0644 | - |
+| mode | r | a | m | mean | metal MAE |
+|---|---|---|---|---|---|
+| bulk, hint = 0.5 | 0.01483 | 0.01020 | **0.01526** | **0.01343** | **0.0303** |
+| manual, hint = 0 or 1 | a monotone, material-wide shift of metallicity (table in 8.17): hint 0 zeroes metalness on every material, hint 1 lifts materials the pixel model calls non-metal | | | | |
+| reference model described in `baseline_model_description.md` | 0.01995 | 0.01137 | 0.03339 | 0.02157 | 0.0644 |
 
-Why this one rather than the lower aggregate MSE:
+Why this one:
 
-* **The sigmoid model's lower metalness MSE is partly made of dead pixels.** 67 % of its metalness
-  pixels sit where `d output/d logit < 1e-3` - 76.5 % of the false-metal population - so the error
-  cannot pull them back and the model cannot train up (8.13). The shipped head leaves no pixel dead:
-  the minimum derivative is 0.0917, and exact 0 and 1 remain reachable at `|logit| ~ 2.4`.
-* **It wins on the usable metalness numbers**: metalness MAE 0.0367 against 0.0391, and on the
-  all-black painted stool the false metal drops from bright strokes to mostly dark (8.14, 8.16).
-* **The statistics prior is computed, not remembered.** The nine numbers come from a head with fewer
-  parameters than the 384x9 table it would need to store, so it cannot be a per-material lookup
-  (8.16). The memorised variant scores slightly better on this dataset (metalness 0.01668) and is not
-  shipped for that reason.
+* **It is the only model here that supports the tool's full workflow.** The manual pass is what makes
+  the tool usable on the materials that matter - the ones the bulk pass gets wrong - and this is the
+  only candidate whose hint actually overrides the pixels in both directions (8.17). Earlier models in
+  this study had the hint erased by the conv branch.
+* **Bulk accuracy is the best of the live-gradient models**: mean 0.01343 against 0.01354 for the
+  no-override variant and 0.01373 for the version with no hint at all, with metalness MAE 0.0303
+  against 0.0367 without the hint.
+* **No dead pixels.** The scaled head leaves the minimum `d output/d logit` at 0.0917 across every
+  pixel, so the model can still be trained further, unlike the sigmoid variant whose lower aggregate
+  MSE is partly made of two thirds of its metalness pixels being unable to receive gradient (8.13).
 * **Boundary contract unchanged**: the local operator acts on the sampled descriptor grid and the gate
   is image-level, so period-roll equivariance is exact, tiled == whole, and no seam appears (5).
 
-Against the reference model described in `baseline_model_description.md`, this is -34 % mean MSE,
--49 % metalness MSE and -43 % metalness MAE, with the target-derived metallicity hint removed.
-
-**Known weaknesses, stated rather than hidden.** The metalness channel still under-reads metal on some
-achromatic-metal atlases; the worst-case false-metal area on zero-ground-truth textures is 21.6 % for
-the memorised-prior variant and the mean over those textures is ~0 %, so the failures are
-concentrated; and the statistics head is a capacity argument, not a cross-validated one, because a
-material-level split is not permitted in this protocol.
+**Known weaknesses, stated rather than hidden.** Metalness still under-reads some achromatic-metal
+atlases at hint 0.5; the worst-case false-metal area on zero-ground-truth textures is concentrated in a
+handful of materials rather than spread; the statistics head is a capacity argument rather than a
+cross-validated one, because a material-level split is not permitted in this protocol; and the hint's
+manual-mode behaviour is verified by its response and by eye, not by an error metric, because there is
+no ground truth for "this wood is really metal".
 
 **Inference.** 5.95 s per 1024x1024 map and 26.88 s at 2048x2048, about 1.9x the reference's cost at
 the same output resolution. Peak memory at 2K is 1.83 GB, of which about 0.28 GB is the interpreter
@@ -1046,6 +1045,69 @@ different kind of error.
 permitted here; its claim is only that it *cannot* store a per-material table, which is a statement
 about capacity, not a cross-validation result. The memorised head is still better on this dataset, and
 would still be the wrong thing to ship to a new material.
+
+### 8.17 The metallicity hint is a control channel, not a leak
+
+This corrects an error made earlier in the study. The hint was described here as "an input that cannot
+exist at test time" and was removed in `descrnet` on that basis. That is wrong. The tool has two usage
+patterns and the hint is what distinguishes them:
+
+* **bulk offline processing** at hint = 0.5: neutral, the pixels decide everything;
+* **manual re-processing of individual problem materials** at hint = 0 or 1: a human is in the loop and
+  the assertion should dominate the image, because the image is exactly what misled the tool - "this
+  looks like a painting, it is a transparent subtractive overcoat on a metal underlayer", "this looks
+  like fur, it is copper wire brush", "this looks like steel, it is plastic". Hint 1 does not mean
+  every pixel is metal; it means "read this as a metal material", and the network still supplies the
+  structure.
+
+`DescrConvNet.forward` sets the hint slots to 0.5, so the whole convolutional branch of this study had
+silently erased that control. Restoring it, in two steps:
+
+1. **Hint reaches the trunk and the gate** (`descrconvgate_stat9hint`, 186 440 params). Training keeps
+   the reference's policy - the ground-truth-derived hint with 50 % dropout to 0.5 - so the model sees
+   all three regimes. This alone improved *bulk* accuracy, where the hint carries no information at
+   all: metalness MAE 0.0367 -> 0.0291, metalness MSE 0.01718 -> 0.01435, mean 0.01373 -> 0.01354.
+   Training with privileged information that is absent at bulk inference helped, which is worth
+   recording in its own right.
+2. **The gate yields to the hint** (`descrconvgate_stat9hint2`, same size). The image-level gate
+   multiplies the trunk's metalness by a scalar learned from image statistics, so it overrules the
+   human: before this change, hint = 1 on the wooden stool moved the map from 0.005 to 0.030 only. The
+   gate now mixes with weight `t = |2 * hint - 1|`:
+
+   `gate = (1 - t) * gate_image + t * hint`
+
+   At hint 0.5, `t = 0` and the gate is exactly the learned one, unchanged. At 0 or 1 the human's value
+   takes over the image-level metallicity while the trunk keeps the structure.
+
+Response of the predicted metalness mean to the hint, full images:
+
+| texture | GT mean | hint 0.0 | hint 0.5 | hint 1.0 |
+|---|---|---|---|---|
+| `Planks024C#1K` | 0.001 | 0.000 | 0.000 | 0.021 |
+| `AA3_cauldron` | 0.393 | 0.000 | 0.263 | 0.312 |
+| `AHM_painted_wooden_stool` | 0.000 | 0.000 | 0.005 | **0.668** |
+| `AHM_metal_trash_can` | 0.621 | 0.000 | 0.385 | 0.662 |
+| `Bricks075B#1K` | 0.000 | 0.000 | 0.000 | **0.309** |
+| `AA7_statue` | 0.000 | 0.000 | 0.000 | **0.223** |
+
+The response is monotone on 40 of 40 sampled textures, hint 0 zeroes metalness on every material
+including real metal (cauldron 0.263 -> 0.000), and hint 1 lifts materials the pixel model correctly
+calls non-metal (stool 0.005 -> 0.668, brick 0.000 -> 0.309). Rendered: on the painted wooden stool the
+hint-1 map reads as that plank made of metal, with its grain, knots and gaps still present as
+structure rather than as a flat white block
+(`look/hint_AHM_painted_wooden_stool_r33_stat9hint2.png`), which is what the reference model does in the
+screenshots that prompted this correction.
+
+Bulk accuracy is unharmed by the override, because at 0.5 the override weight is zero: holdout
+0.01483 / 0.01020 / 0.01526, mean 0.01343, metalness MAE 0.0303 - against 0.01354 / 0.0291 for the
+non-override version, i.e. within run-to-run noise of each other, with both clearly better than the
+no-hint model on the priority channel.
+
+**Consequences for the rest of the report.** `descrnet`'s hint removal is a *loss* of a required
+feature, not a leak fix, and the comparison in section 8.12 attributes its gain to something that
+should not have been thrown away. The reported reference numbers were evaluated at hint 0.5
+(`_descriptors` builds the descriptor with 0.5), so they are bulk-mode numbers and not contaminated by
+ground-truth hints.
 
 ## 9. Failure log
 

@@ -594,6 +594,73 @@ class DescrConvGateStat9(DescrConvGateNet):
         return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
 
 
+class DescrConvGateStat9Hint(DescrConvGateStat9):
+    """The shipped design with the metallicity hint restored as a control channel.
+
+    The reference model's hint is not a leak: it is the tool's manual override. Bulk work runs at 0.5
+    (neutral, pixels decide); re-processing a known-wrong material sets 0 or 1 and the human's
+    assertion should dominate, even when the pixels look otherwise ("it looks like fur, it is copper
+    wire brush"; "it looks like steel, it is plastic"). The hint shifts how metallific the map is; the
+    network still supplies the structure, so 1.0 does not mean "every pixel is metal".
+
+    `DescrConvNet.forward` sets the hint slots to 0.5, which removes that control from the conv
+    family entirely. Here the hint reaches both the trunk (through its own slots) and the gate, since
+    the gate is the part that decides image-level metallicity and would otherwise ignore the human.
+    """
+
+    use_hint = True
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        self.g1 = nn.Linear(self.gate_dim + 1 + self.stat_dim, 32)
+        nn.init.kaiming_uniform_(self.g1.weight, a=5 ** 0.5)
+        nn.init.zeros_(self.g2.weight)
+        nn.init.constant_(self.g2.bias, 2.0)
+
+    def gate(self, x):
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        hint = x[:, 0:1]
+        return torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([g, hint, s9], 1)))))
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError("descrconvgate_stat9hint needs the full 753-column layout")
+        hint = x[:, 0:1]
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = hint  # the hint is the control input, not something to erase
+        z = torch.cat([desc, chroma, self._local(desc), s9], 1)
+        base = self.head(self.out(self.trunk(z)))
+        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+
+
+class DescrConvGateStat9HintOverride(DescrConvGateStat9Hint):
+    """Same as above, except the human's hint can overrule the image-level gate.
+
+    The gate multiplies the trunk's metalness by one scalar learned from image statistics, so a
+    confident pixel model overrules the hint: on wood, hint = 1 barely moved the map (0.000 -> 0.030)
+    even though the instruction was "this is a metal material". The override makes the gate yield in
+    proportion to how specific the hint is:
+
+        gate = (1 - t) * gate_image + t * hint,   t = clamp(|2 * hint - 1|, 0, 1)
+
+    At hint 0.5 (bulk) t = 0 and the gate is exactly the learned one, unchanged. At 0 or 1 the
+    human's value takes over the image-level metallicity while the trunk still supplies the spatial
+    structure, so hint = 1 on a wooden plank yields that plank read as metal rather than a flat white
+    block, and hint = 0 yields no metal at all.
+    """
+
+    def gate(self, x):
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        hint = x[:, 0:1]
+        learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([g, hint, s9], 1)))))
+        t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
+        return (1.0 - t) * learned + t * hint
+
+
 class DescrConvGateStatMetal(DescrConvGateStatClass):
     """Gate-only prior using just the three memorised *metalness* statistics.
 
@@ -904,6 +971,8 @@ REGISTRY = {
     "descrconvgate_scaled": DescrConvGateScaled,
     "descrconvgate_prior": DescrConvGatePrior,
     "descrconvgate_stat9": DescrConvGateStat9,
+    "descrconvgate_stat9hint": DescrConvGateStat9Hint,
+    "descrconvgate_stat9hint2": DescrConvGateStat9HintOverride,
     "descrconvgategate_scaled": DescrConvGateStatClassScaled,
     "descrtex_scaled": DescrTexGateScaled,
     "descrnet_scaled": DescrNetScaled,

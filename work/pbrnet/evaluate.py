@@ -92,7 +92,7 @@ def _setstats(mode):
     return tab
 
 
-def _descriptors(points, mode, stats=False, colour=False, texture=False):
+def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.5):
     """Baseline inputs for a point set, cached on disk."""
     key = hashlib.sha1(
         json.dumps([[p["entry"]["set"], p["y0"], p["x0"], p["size"], len(p["ys"]), int(p["ys"].sum())] for p in points]).encode()
@@ -135,7 +135,7 @@ def _descriptors(points, mode, stats=False, colour=False, texture=False):
                     H,
                     W,
                     mode,
-                    torch.full((len(p["ys"]),), 0.5),
+                    torch.full((len(p["ys"]),), float(hint)),
                 ).numpy()
             )
     arr = np.concatenate(chunks, 0).astype(np.float16)
@@ -167,18 +167,19 @@ def with_stats_head(model, desc, pts):
     return np.concatenate([np.asarray(desc, dtype=np.float32), extra], 1)
 
 
-def _desc_key(points, mode):
+def _desc_key(points, mode, hint=0.5):
     return (
         hashlib.sha1(
             json.dumps(
                 [[p["entry"]["set"], p["y0"], p["x0"], p["size"], len(p["ys"]), int(p["ys"].sum())] for p in points]
             ).encode()
             + mode.encode()
+            + f"|{float(hint):.3f}".encode()
         ).hexdigest()[:16]
     )
 
 
-def build_descriptor_cache(spec_names, splits, mode="circular", verbose=True):
+def build_descriptor_cache(spec_names, splits, mode="circular", verbose=True, hint=0.5):
     """Fill the descriptor caches for several evaluation specs in ONE pass over the sets.
 
     Each set's octave pyramid costs ~39 ms (nine full-resolution levels), so building the
@@ -189,7 +190,7 @@ def build_descriptor_cache(spec_names, splits, mode="circular", verbose=True):
     todo = []
     for name in spec_names:
         pts = points_for(name, splits)
-        f = CACHE / f"{_desc_key(pts, mode)}.npy"
+        f = CACHE / f"{_desc_key(pts, mode, hint)}.npy"
         if not f.exists():
             todo.append((name, pts, f))
     if not todo:
@@ -223,7 +224,7 @@ def build_descriptor_cache(spec_names, splits, mode="circular", verbose=True):
                     H,
                     W,
                     mode,
-                    torch.full((len(p["ys"]),), 0.5),
+                    torch.full((len(p["ys"]),), float(hint)),
                 ).numpy()
         if verbose and k % 64 == 0:
             print(f"  {k}/{len(sets)} sets  {time.perf_counter()-t0:.1f}s", flush=True)
@@ -233,14 +234,14 @@ def build_descriptor_cache(spec_names, splits, mode="circular", verbose=True):
             print(f"  wrote {f.name}  {out[name].shape}  {time.perf_counter()-t0:.1f}s", flush=True)
 
 
-def evaluate(model, spec_name, splits, mode="circular", points=None):
+def evaluate(model, spec_name, splits, mode="circular", points=None, hint=0.5):
     spec = SPECS[spec_name] if isinstance(spec_name, str) else spec_name
     pts = points if points is not None else (points_for(spec_name, splits) if isinstance(spec_name, str) else _points(spec, splits))
     is_base = getattr(model, "descriptor_model", False)
     tgt = np.concatenate([p["tgt"] for p in pts], 0)
     preds = []
     if is_base:
-        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False), getattr(model, "needs_texture", False))
+        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False), getattr(model, "needs_texture", False), hint=hint)
         desc = with_stats_head(model, desc, pts)
         model.eval()
         outs = []

@@ -99,7 +99,7 @@ def descriptor_at(img, ys, xs, mode="circular", hint=0.5, pyr=None):
 
 
 @torch.no_grad()
-def _full_descriptor(model, img, mode, rows=16):
+def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     """The baseline's exact-domain path.
 
     The octave pyramid is built on an explicitly extended image (`EXT` pixels of the run's
@@ -117,7 +117,7 @@ def _full_descriptor(model, img, mode, rows=16):
         y1 = min(H, y0 + rows)
         ys = torch.arange(y0, y1).repeat_interleave(W)
         xs = torch.arange(0, W).repeat(y1 - y0)
-        d = D.sample_exact(pyr, ys, xs, H, W, mode, torch.full((len(ys),), 0.5))
+        d = D.sample_exact(pyr, ys, xs, H, W, mode, torch.full((len(ys),), float(hint)))
         if colour:
             d = torch.cat([d, D.colour_feats(d)], 1)
         if st is not None:
@@ -175,7 +175,7 @@ def blended_input_map(model, img, mode="circular", stride=2, rows=16, coarse_out
 
 
 @torch.no_grad()
-def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16):
+def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16, hint=0.5):
     """Predict every `stride`-th pixel, then blend the three maps to full resolution.
 
     This is a prediction at a reduced rate - a quarter as many pixels at stride 2 - not a cheaper
@@ -197,7 +197,7 @@ def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16):
         b1 = min(ny, b0 + block)
         gy, gx = torch.meshgrid(ys_nodes[b0:b1], xs_nodes, indexing="ij")
         gy, gx = gy.reshape(-1), gx.reshape(-1)
-        d = D.sample_exact(pyr, gy, gx, H, W, mode, torch.full((len(gy),), 0.5))
+        d = D.sample_exact(pyr, gy, gx, H, W, mode, torch.full((len(gy),), float(hint)))
         if colour:
             d = torch.cat([d, D.colour_feats(d)], 1)
         if st is not None:
@@ -219,10 +219,11 @@ def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16):
 
 
 @torch.no_grad()
-def full_map(model, img, mode="circular", tile=512, rows=16, reset_global=True):
+def full_map(model, img, mode="circular", tile=512, rows=16, reset_global=True,
+             hint=0.5):
     """Resolution-exact full-image prediction for any registered model."""
     if getattr(model, "descriptor_model", False):
-        return _full_descriptor(model, img, mode, rows)
+        return _full_descriptor(model, img, mode, rows, hint=hint)
     return predict_full(model, img, mode, tile, reset_global)
 
 
