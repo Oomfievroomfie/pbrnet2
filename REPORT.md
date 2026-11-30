@@ -13,6 +13,13 @@ training compute**. The three from-scratch convolutional candidates train 1.2-1.
 per-texture oracle, so the binding constraint is material identification, not depth or receptive
 field.
 
+**Shippable model.** `descrconvgate_stat9hint2` (`r33_stat9hint2`, 186 440 parameters, 525 s):
+the reference model's descriptor plus chroma, a learned local operator, a per-channel scaled-sigmoid
+head, a gate driven by nine computed output statistics, and the metallicity hint as a control channel
+that overrides the gate at hint 0 or 1 and is neutral at 0.5. Bulk holdout mean MSE 0.01343,
+metalness MAE 0.0303, zero dead pixels. Section 7 has the details and the alternatives; section 8.17
+has the hint's measured behaviour.
+
 **Protocol correction.** An earlier version of this work used a material-disjoint split (38 dev /
 38 holdout / 3 qualitative-only texture sets). That was wrong for this dataset and the results
 below are retrained without it; see section 1.
@@ -348,9 +355,11 @@ The rest of this section is unchanged from the previous round and applies equall
   MAE (0.0737 vs 0.0795), stable across seeds and mirrored on the selection-side sample set.
 * Reaches the reference's accuracy after 11.9 M pixel presentations and 137 s instead of 25 M and
   298 s - 2.2x less training compute - and then keeps improving.
-* Removes the reference model's worst deployment wart: the metallicity hint is derived from the
-  ground-truth metalness map, cannot exist at test time, and leaves the shipped reference trained on
-  an input distribution it will never see. `descrnet` never sees it and does better.
+* Removes the reference model's helper input entirely. This report previously called that helper
+  "an input that cannot exist at test time"; section 8.17 corrects that - at test time the hint is the
+  operator's manual override, and removing it costs a required feature. What the removal does establish
+  is that the *bulk* path does not need it: at hint 0.5 this line of models reaches the reference's
+  accuracy from pixels alone, so the hint's value is the manual pass, not the bulk pass.
 * Exactly boundary-correct in both modes (period-roll equivariance exactly 0.0, locality 0.0,
   tiled == whole), tile-free by construction, single forward pass, deterministic, 166 531 params.
 * Costs: 17 s and about 1.2 GB at 2048x2048 (fixable to a few hundred MB by storing the octave
@@ -848,13 +857,13 @@ recipe:
 
 | output head | r | a | m | mean | metal MAE | metal@0 exactly 0 | metal@1 MAE | worst zero-GT false metal |
 |---|---|---|---|---|---|---|---|---|
-| **sigmoid (shipped)** | 0.01457 | 0.00959 | **0.01438** | **0.01284** | 0.0391 | 3.5 % | **0.2032** | **14.6 %** |
+| sigmoid (earlier pick) | 0.01457 | 0.00959 | **0.01438** | **0.01284** | 0.0391 | 3.5 % | **0.2032** | **14.6 %** |
 | sigmoid + 3x1 logit gain | 0.01477 | 0.01000 | 0.01957 | 0.01478 | 0.0405 | 3.7 % | 0.2552 | - |
 | linear, clamp at inference only | 0.01446 | 0.00993 | 0.02028 | 0.01489 | 0.0414 | 13.6 % | 0.2217 | - |
 | linear, clamped inside the loss | 0.01513 | 0.01014 | 0.01720 | 0.01415 | **0.0366** | **90.1 %** | 0.2360 | 18.4 % |
 | 1.2 * sigmoid(x) - 0.1 | **0.01426** | **0.00978** | 0.02096 | 0.01500 | 0.0435 | 31.6 % | 0.2597 | 46.7 % |
 
-What each one did, and why none is shipped:
+What each one did, and why the shipped head is the scaled sigmoid and none of these:
 
 * **Per-channel logit gain (3x1, before the sigmoid).** The optimiser used it to *soften*: learned
   gains came out at 0.19 / 0.41 / 0.85, below their 1.0 initialisation, and metalness MSE got worse.
@@ -905,7 +914,7 @@ same ideas were re-run on the `1.2*sigmoid(x) - 0.1` head, which leaves **0 %** 
 Under the saturated head it *cost* metalness (0.01438 -> 0.01948 in 8.10); with gradients flowing it
 *improves every channel*, metalness by 20 % against the same architecture without it. The rendered
 evidence is much stronger than the metric: on `AHM_painted_wooden_stool`, whose ground truth is black
-everywhere, the shipped sigmoid model paints mid-grey metal strokes across the whole plank, the
+everywhere, the earlier sigmoid model paints mid-grey metal strokes across the whole plank, the
 scaled head without the prior blows them out to bright blobs (46.7 % of the image above 0.5), and the
 scaled head with the prior comes out almost entirely black. That is the false-metal failure being
 removed rather than averaged.
@@ -919,7 +928,7 @@ budget, which by the rule in section 4 of the notes means plateaued rather than 
 **Two caveats that must travel with the prior's win.** It is per-material memorisation: the same
 head under leave-materials-out CV is worse than predicting the fold mean (ratio 1.27, 8.10), so the
 stool is fixed because that material was seen, not because the mechanism generalises. And the
-worst-case false-metal area is still worse than the shipped model's (21.6 % on `PavingStones115A`
+worst-case false-metal area is still worse than the earlier sigmoid model's (21.6 % on `PavingStones115A`
 against 14.6 % on `AA7_statue`): it suppresses materials whose memorised statistic says "no metal"
 and leaves the rest as they were.
 
