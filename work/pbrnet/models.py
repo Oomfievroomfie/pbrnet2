@@ -9,6 +9,9 @@ Every model exposes:
 """
 from __future__ import annotations
 
+import numpy as np
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -599,6 +602,48 @@ class DescrTexGateScaled(DescrTexGateNet):
     out_act = "scaled"
 
 
+class DescrConvGatePrior(DescrConvGateNet):
+    """Gate on the generalising metalness-prevalence prior alone (2 parameters).
+
+    The prior is computed from the same 54 whole-texture statistics the model already receives, using
+    fixed coefficients fitted in work/fit_prior.py: six image statistics (luma, saturation,
+    fine-scale energy, coarse luma, channel spread, chroma ratio) into a ridge regression whose
+    family-grouped cross-validation is 0.784x the fold mean.  Nothing here can memorise a material.
+    """
+
+    out_act = "scaled"
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        super().__init__(hidden, hid)
+        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / "prior_ridge.npz")
+        self.register_buffer("prior_mu", torch.from_numpy(ck["mu"]))
+        self.register_buffer("prior_sd", torch.from_numpy(ck["sd"]))
+        self.register_buffer("prior_w", torch.from_numpy(ck["w"]))
+        self.g1 = nn.Linear(1, 1)
+        nn.init.zeros_(self.g1.weight)
+        nn.init.constant_(self.g1.bias, 2.0)
+
+    def prior(self, gstats):
+        """gstats [N,54] -> predicted metalness prevalence [N]."""
+        g = gstats
+        luma = g[:, 0:3].mean(1)
+        mx = g[:, 0:3].amax(1)
+        mn = g[:, 0:3].amin(1)
+        sat = (mx - mn) / mx.clamp_min(1e-6)
+        fine = g[:, 3:6].mean(1)
+        coarse = g[:, 24:27].mean(1)
+        spread = g[:, 0:3].std(1)
+        chroma = mx / g[:, 0:3].mean(1).clamp_min(1e-6)
+        f = torch.stack([luma, sat, fine, coarse, spread, chroma], 1)
+        z = (f - self.prior_mu) / self.prior_sd
+        z = torch.cat([z, torch.ones(z.shape[0], 1)], 1)
+        return (z @ self.prior_w).clamp(0.0, 1.0)
+
+    def gate(self, x):
+        p = self.prior(x[:, 699:]).unsqueeze(1)
+        return torch.sigmoid(self.g1(p))
+
+
 class DescrGlobalNet(DescriptorMLP):
     """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
 
@@ -798,6 +843,7 @@ REGISTRY = {
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,
+    "descrconvgate_prior": DescrConvGatePrior,
     "descrconvgategate_scaled": DescrConvGateStatClassScaled,
     "descrtex_scaled": DescrTexGateScaled,
     "descrnet_scaled": DescrNetScaled,

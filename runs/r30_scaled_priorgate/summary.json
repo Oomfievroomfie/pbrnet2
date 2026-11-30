@@ -1,0 +1,11 @@
+{
+ "tag": "r30_scaled_priorgate",
+ "model": "descrconvgate_prior",
+ "n_params": 182634,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 523.0628898998257,
+ "best_macro_mse": 0.011275454338149792,
+ "best_step": 21472
+}
