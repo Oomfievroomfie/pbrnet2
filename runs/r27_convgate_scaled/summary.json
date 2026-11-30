@@ -1,0 +1,11 @@
+{
+ "tag": "r27_convgate_scaled",
+ "model": "descrconvgate_scaled",
+ "n_params": 184392,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 489.5016044001095,
+ "best_macro_mse": 0.010513436349844169,
+ "best_step": 24400
+}

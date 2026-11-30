@@ -140,6 +140,7 @@ class DescriptorMLP(nn.Module):
     descriptor_model = True
     use_hint = True
     affine_head = True
+    out_gain = False
 
     def __init__(self, hidden=(192, 128, 64, 16)):
         super().__init__()
@@ -155,6 +156,32 @@ class DescriptorMLP(nn.Module):
             nn.init.zeros_(self.affine.bias)
         else:
             self.affine = None
+        if self.out_gain:
+            # one gain and one bias per output channel, on the logits: 3x1, not 3x3
+            self.logit_gain = nn.Parameter(torch.ones(3))
+            self.logit_bias = nn.Parameter(torch.zeros(3))
+
+    out_act = "sigmoid"
+
+    def head(self, pre):
+        """Logit -> output.
+
+        `sigmoid` is the reference's head; `linear` predicts the value directly, which can emit
+        exactly 0 or exactly 1 and keeps the MSE gradient of magnitude 2(pred - target) at those
+        targets instead of damping it by sigmoid'(logit). The [0, 1] range is enforced at inference
+        by `predict`, not inside the loss.
+        """
+        if getattr(self, "logit_gain", None) is not None:
+            pre = pre * self.logit_gain + self.logit_bias
+        if self.out_act == "sigmoid":
+            return torch.sigmoid(pre)
+        if self.out_act == "scaled":
+            return 1.2 * torch.sigmoid(pre) - 0.1
+        if self.out_act == "linear_clamped":
+            # the metric clamps to [0, 1], so the loss should too: an overshoot past 1 costs nothing
+            # in the metric, and penalising it only teaches the model to hedge below 1
+            return pre.clamp(0.0, 1.0)
+        return pre
 
     @property
     def n_params(self):
@@ -164,7 +191,7 @@ class DescriptorMLP(nn.Module):
         if not self.use_hint:
             x = x.clone()
             x[:, :3] = 0.5
-        p = torch.sigmoid(self.out(self.trunk(x)))
+        p = self.head(self.out(self.trunk(x)))
         return self.affine(p) if self.affine is not None else p
 
     def predict(self, x, thumb=None):
@@ -221,6 +248,12 @@ class BaselineNoAffine(DescriptorMLP):
     """Reference architecture with only the post-sigmoid 3x3 affine removed."""
 
     affine_head = False
+
+
+class DescrNetGain(DescrNet):
+    """descrnet plus the per-channel logit gain (3x1 before the sigmoid)."""
+
+    out_gain = True
 
 
 class DescrNetColour(DescrNet):
@@ -397,7 +430,7 @@ class DescrConvNet(DescrNet):
         desc, chroma = x[:, :672].clone(), x[:, 672:699]
         desc[:, :3] = 0.5  # no target-derived hint, same as the parent model
         z = torch.cat([desc, chroma, self._local(desc)], 1)
-        return torch.sigmoid(self.out(self.trunk(z)))
+        return self.head(self.out(self.trunk(z)))
 
 
 class DescrConvGateNet(DescrConvNet):
@@ -458,7 +491,7 @@ class DescrConvGateStat(DescrConvGateNet):
         desc, chroma = x[:, :672].clone(), x[:, 672:699]
         desc[:, :3] = 0.5
         z = torch.cat([desc, chroma, self._local(desc), x[:, self.pre_end :]], 1)
-        base = torch.sigmoid(self.out(self.trunk(z)))
+        base = self.head(self.out(self.trunk(z)))
         return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
 
 
@@ -516,6 +549,42 @@ class DescrConvGateStatMetal(DescrConvGateStatClass):
         return torch.sigmoid(
             self.g2(torch.relu(self.g1(torch.cat([x[:, 699 : self.pre_end], x[:, self.pre_end + 6 :]], 1))))
         )
+
+
+class DescrConvGateGain(DescrConvGateNet):
+    """The recommended design plus the per-channel logit gain (3x1 before the sigmoid)."""
+
+    out_gain = True
+
+
+class DescrConvGateLin(DescrConvGateNet):
+    """The recommended design with a linear output head (clamped to [0, 1] at inference)."""
+
+    out_act = "linear"
+
+
+class DescrConvGateScaled(DescrConvGateNet):
+    """The recommended design with 1.2 * sigmoid(logit) - 0.1 as the output head."""
+
+    out_act = "scaled"
+
+
+class DescrNetScaled(DescrNet):
+    """descrnet with the scaled sigmoid head, for the same comparison one level down."""
+
+    out_act = "scaled"
+
+
+class DescrConvGateLinClamp(DescrConvGateNet):
+    """The recommended design with a linear head clamped inside the loss as well as at inference."""
+
+    out_act = "linear_clamped"
+
+
+class DescrNetLin(DescrNet):
+    """descrnet with a linear output head, for the same comparison one level down."""
+
+    out_act = "linear"
 
 
 class DescrGlobalNet(DescriptorMLP):
@@ -700,6 +769,8 @@ class PixelCtx(Base):
 REGISTRY = {
     "baseline": DescriptorMLP,
     "descrnet": DescrNet,
+    "descrnet_gain": DescrNetGain,
+    "descrnet_lin": DescrNetLin,
     "base_nohint": BaselineNoHint,
     "base_wide": BaselineWide,
     "base_noaffine": BaselineNoAffine,
@@ -712,6 +783,11 @@ REGISTRY = {
     "descrtex": DescrTexGateNet,
     "descrconv": DescrConvNet,
     "descrconvgate": DescrConvGateNet,
+    "descrconvgate_lin": DescrConvGateLin,
+    "descrconvgate_linclamp": DescrConvGateLinClamp,
+    "descrconvgate_scaled": DescrConvGateScaled,
+    "descrnet_scaled": DescrNetScaled,
+    "descrconvgate_gain": DescrConvGateGain,
     "descrconvgs": DescrConvGateStat,
     "descrconvgategate": DescrConvGateStatClass,
     "descrconvgatemetal": DescrConvGateStatMetal,

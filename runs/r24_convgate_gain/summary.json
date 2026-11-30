@@ -1,0 +1,11 @@
+{
+ "tag": "r24_convgate_gain",
+ "model": "descrconvgate_gain",
+ "n_params": 184398,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 492.9884395999834,
+ "best_macro_mse": 0.01035668545549833,
+ "best_step": 24400
+}
