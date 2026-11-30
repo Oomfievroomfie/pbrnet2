@@ -594,15 +594,19 @@ globalThis.PBR_WORKER_SRC = "// Body of a pool worker. The page builds the worke
 
 const $ = (id) => document.getElementById(id);
 let image = null, cancelFlag = false, rafId = 0, lastMs = 0;
+let threadsChosen = false;   // until the operator picks a count, the default is 4
 
 (function setEngine() {
   const info = PBR.init();
   $("engine").innerHTML = info.wasm ? "<b>WASM</b> kernels" : "no kernels";
 })();
+// Fill the thread list before an image is known, assuming a 1K texture; loadImage re-fills it with the
+// cap for the real size.
+fillThreads(1024, 1024);
 
 // How many workers are worth starting for this image. Each worker keeps its own copy of the
 // extended image and the pyramid, so the cap is a memory budget as much as a core count: about
-// 105 MB per worker at 1K and 200 MB at 2K, measured, and one core left for the UI.
+// 105 MB per worker at 1K and 200 MB at 2K, measured.
 function threadCap(w, h) {
   const hc = navigator.hardwareConcurrency || 4;
   const perWorker = 3 * (w + 2 * PBR.META.ext) * (h + 2 * PBR.META.ext) * 4 * 2.2 + 60e6;
@@ -612,8 +616,8 @@ function threadCap(w, h) {
 function fillThreads(w, h) {
   const sel = $("threads");
   const cap = threadCap(w, h);
-  const want = Math.max(1, Math.min(cap, (navigator.hardwareConcurrency || 2) - 1, 8));
-  const keep = parseInt(sel.value, 10);
+  const want = Math.max(1, Math.min(cap, 4));   // default 4, fewer only if memory caps it lower
+  const keep = threadsChosen ? parseInt(sel.value, 10) : NaN;
   sel.innerHTML = "";
   for (let n = 1; n <= cap; n++) {
     const o = document.createElement("option");
@@ -864,6 +868,7 @@ $("cancel").onclick = () => { cancelFlag = true; };
 // Switching format redraws what is already computed, and always moves the views - including before the
 // first run, when the browser may have restored a format the page did not default to.
 $("outfmt").onchange = () => { render(lastResult); };
+$("threads").onchange = () => { threadsChosen = true; };
 applyFormat();
 // A browser restores form state after this script has run, so re-apply once that has happened.
 if (typeof addEventListener === "function") addEventListener("pageshow", applyFormat);

@@ -94,6 +94,9 @@ const packedBefore = page.$("views").classList.contains("packed");
 console.log("views.packed before any run:", packedBefore, "(format", JSON.stringify(page.$("outfmt").value) + ")");
 
 await page.loadImage({});
+const defaultThreads = page.$("threads").value;
+console.log("default thread count:", defaultThreads,
+  "options:", page.$("threads").children.map((o) => o.value).join(","));
 page.$("threads").value = THREADS;
 const FMT = PREFILL || "orm";
 const packedMode = FMT !== "separate";
@@ -134,6 +137,7 @@ const want = [
   [packedBefore === packedMode, `views matched the format before the first run`],
   [parseInt(THREADS, 10) <= 1 || new RegExp(`\\b${THREADS} workers\\b`).test(stats),
     `stats report ${THREADS} workers ("${stats.slice(-30)}")`],
+  [defaultThreads === "4", `the default thread count is 4 ("${defaultThreads}")`],
   [/predicted material statistics/.test(stats), "statistics line present"],
 ];
 for (const [ok, what] of want) {

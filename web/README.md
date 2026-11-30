@@ -37,7 +37,7 @@ WASM kernels embedded, no server, no dependencies. It currently generates the sh
 * metal hint: 0.5 unknown / 0 non-metallic / 1 metallic (the override)
 * boundary: wrap or clamp, matching the two inference modes
 * output format: three separate maps, or a packed ORM / MRO texture
-* threads: 1 to `min(cores - 1, 8, memory cap)`; the default uses the machine
+* threads: 1 to `min(cores, 12, memory cap)`; the default is 4, or fewer when memory caps it lower
 * predicted pixels: every pixel, every 2nd, every 4th (the last two blend a lattice up; measured in
   report section 8.11 as free on the metric and visibly softer at every 4th)
 * drag-and-drop, progress, cancel, per-run timing
@@ -97,8 +97,9 @@ Measured on this 12-core machine, full rate (every pixel), including the per-ima
 
 The cap is memory, not cores: a worker holds about 105 MB at 1K and 200 MB at 2K (measured RSS at 8
 workers/1K: 945 MB), so the page caps the pool at `1 GB / per-worker estimate`, at
-`hardwareConcurrency`, and at 12. If a worker fails to start the page falls back to one thread and says
-so in the readout instead of failing the run.
+`hardwareConcurrency`, and at 12. The default is **4** workers (fewer only when the memory cap is
+lower), and a count the operator picks is kept as the image size changes. If a worker fails to start the
+page falls back to one thread and says so in the readout instead of failing the run.
 
 ## WASM
 
