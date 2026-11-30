@@ -1,0 +1,11 @@
+{
+ "tag": "r29_scaled_w2",
+ "model": "descrconvgate_scaled",
+ "n_params": 184392,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 507.14117999980226,
+ "best_macro_mse": 0.010478488456878614,
+ "best_step": 24400
+}

@@ -1,0 +1,11 @@
+{
+ "tag": "r29_scaled_statgate",
+ "model": "descrconvgategate_scaled",
+ "n_params": 193757,
+ "steps": 24414,
+ "px_per_step": 1024,
+ "budget": 25000000.0,
+ "wall": 699.9897443000227,
+ "best_macro_mse": 0.009488326636721809,
+ "best_step": 24400
+}

@@ -41,6 +41,9 @@ HEADS = {
     "r27_convgate_scaled": "scaled",
     "r28_scaled_ft": "scaled",
     "r28_sigmoid_ft": "sigmoid",
+    "r29_scaled_w2": "scaled",
+    "r29_scaled_tex": "scaled",
+    "r29_scaled_statgate": "scaled",
 }
 for tag, head in HEADS.items():
     model, cfg = RUN.load_run(tag)

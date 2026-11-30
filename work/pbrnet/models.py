@@ -587,6 +587,18 @@ class DescrNetLin(DescrNet):
     out_act = "linear"
 
 
+class DescrConvGateStatClassScaled(DescrConvGateStatClass):
+    """The frozen-statistics gate prior on the live-gradient head (section 8.10, retested)."""
+
+    out_act = "scaled"
+
+
+class DescrTexGateScaled(DescrTexGateNet):
+    """Per-octave texture MAD features with the scaled head (section 8.8, retested)."""
+
+    out_act = "scaled"
+
+
 class DescrGlobalNet(DescriptorMLP):
     """DescrNet plus a 54-number whole-texture octave fingerprint (non-leaky global context).
 
@@ -786,6 +798,8 @@ REGISTRY = {
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,
+    "descrconvgategate_scaled": DescrConvGateStatClassScaled,
+    "descrtex_scaled": DescrTexGateScaled,
     "descrnet_scaled": DescrNetScaled,
     "descrconvgate_gain": DescrConvGateGain,
     "descrconvgs": DescrConvGateStat,
