@@ -92,6 +92,10 @@ def main():
             "level_count": [int(n * n) for n in D.GRIDS],
             "zero_slot": [int(z) for z in D.ZERO_SLOT],
             "in_trunk": int(model.trunk[0].in_features),
+            # what the WASM kernels emit per pixel: descriptor + chroma + local + the nine statistics.
+            # The trunk may read more (the 54 whole-image statistics), which the page folds into the
+            # first layer's bias because they are constant per image.
+            "base_feat": int(D.DIM + 27 + 48 + 9),
             "hidden": [int(l.weight.shape[0]) for l in model.trunk if isinstance(l, torch.nn.Linear)],
             "out_act": model.out_act,
             "gate_dim": int(model.g1.in_features),

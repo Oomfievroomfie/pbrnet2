@@ -114,6 +114,8 @@ class PoolBatcher:
         # fingerprint layout from build_stats.py: per level [mean r,g,b, std r,g,b], so channel = j % 3
         self.stats_channel = np.arange(54) % 3
         self.stats_aug = bool(cfg.get("stats_aug"))
+        self.baked_scales = None
+        self.pool_baked = None
         self.debug_stats = bool(cfg.get("debug_stats"))
         self.last_stats = None
         self.warned_gamma = False
@@ -140,6 +142,19 @@ class PoolBatcher:
                 print(f"  stats_scale on: fingerprints at 1x/0.5x/0.25x, "
                       f"{int((self.row_scale == 1).sum())} half-scale and "
                       f"{int((self.row_scale == 2).sum())} quarter-scale rows")
+        if self.stats_aug:
+            baked_p = np.load(POOL / "baked.npy")
+            if baked_p.shape != (len(self.setidx),):
+                raise SystemExit(f"baked.npy shape {baked_p.shape} != {(len(self.setidx),)}")
+            self.pool_baked = baked_p
+            baked_s = ROOT / "data" / "gstats_baked_scales.npy"
+            if baked_s.exists():
+                self.baked_scales = np.load(baked_s)
+                if self.baked_scales.shape != (len(DT.load_sets()), 3, 54):
+                    raise SystemExit(f"gstats_baked_scales shape {self.baked_scales.shape}")
+            print(f"  stats_aug on: the {int(baked_p.mean() * 100)}% of rows drawn from the AO-baked "
+                  f"albedo get that image's fingerprint"
+                  + ("" if self.baked_scales is not None else " (table missing: plain only)"))
         if stathead is not None:
             raw = torch.from_numpy(np.stack([t[0] for t in (DT.load_thumbs(e) for e in DT.load_sets())])).float()
             self.thumbs32 = torch.nn.functional.adaptive_avg_pool2d(raw.permute(0, 3, 1, 2), 32)
@@ -157,6 +172,15 @@ class PoolBatcher:
                 np.add.at(sums, si, np.asarray(tgt_all[s0 : s0 + 65536, 2], dtype=np.float64))
                 np.add.at(counts, si, 1.0)
             self.has_metal = (sums / np.maximum(counts, 1) > 0.01).astype(np.float32)
+            if cfg.get("gate_cont"):
+                # supervise the gate against the metalness *prevalence* rather than "contains metal":
+                # a binary target saturates the sigmoid, and section 8.20's external failures are all
+                # materials where it saturates open. The nine-statistics head already regresses the
+                # same quantity with MAE 0.039 over the 384 materials.
+                self.has_metal = (sums / np.maximum(counts, 1)).astype(np.float32)
+                print(f"  gate_cont on: gate target is the metalness mean "
+                      f"(range {self.has_metal.min():.3f}..{self.has_metal.max():.3f}, "
+                      f"mean {self.has_metal.mean():.3f})")
         self.bs = bs
         self.rng = np.random.default_rng(seed)
         self.perms = [p.astype(np.int64) for _, p in D.permutations()]
@@ -226,12 +250,15 @@ class PoolBatcher:
             else:
                 g = np.array(self.gstats[si], dtype=np.float32)
             if self.stats_aug:
-                # The same augmentations the descriptor got: per-channel tint and global gain. The
-                # pyramid is linear, so a tinted image's octave means and stds are exactly the tint
-                # times the untinted ones - verified to 1e-6 in work/aux_aug_check.py.
-                # The AO-baked half of the pool cannot be matched here: build_pool.py baked rows with
-                # a coin flip and did not record which, so matching it needs a pool rebuild with a
-                # flag array (lever, section 8.19).
+                # The same augmentations the descriptor got: AO-baked albedo, per-channel tint, global
+                # gain. The pyramid is linear, so a tinted image's octave means and stds are exactly
+                # the tint times the untinted ones (verified to 1e-6 in work/aux_aug_check.py), and
+                # pool/baked.npy records which rows the pool drew from the AO-baked albedo
+                # (work/pool_baked_flag.py replays build_pool's RNG and verifies the replay against
+                # the pool rows themselves).
+                if self.baked_scales is not None:
+                    gb = np.array(self.baked_scales[si, self.row_scale[sel]], dtype=np.float32)
+                    g = np.where(self.pool_baked[sel][:, None].astype(bool), gb, g)
                 g *= tint_v[:, self.stats_channel]
                 g *= gain_v[:, None]
                 if gamma_used and not self.warned_gamma:
@@ -240,7 +267,8 @@ class PoolBatcher:
                 if self.debug_stats:
                     self.last_stats = dict(block=g.copy(), si=si.copy(),
                                            scale=self.row_scale[sel].copy(),
-                                           tint=tint_v.copy(), gain=gain_v.copy())
+                                           tint=tint_v.copy(), gain=gain_v.copy(),
+                                           baked=self.pool_baked[sel].copy())
             d = torch.cat([d, torch.from_numpy(g)], 1)
         ms = torch.from_numpy(self.msmooth[sel].astype(np.float32)) if self.msmooth is not None else None
         if self.texture:
@@ -305,7 +333,8 @@ def train(args):
             cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
                      stat_dropout=getattr(model, "stat_dropout", 0.0),
-                     stats_scale=args.stats_scale, stats_aug=args.stats_aug),
+                     stats_scale=args.stats_scale, stats_aug=args.stats_aug,
+                     gate_cont=args.gate_cont),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
@@ -317,7 +346,8 @@ def train(args):
             cfg=dict(blur_p=args.blur_p, tint_p=0.5, hint_p=0.5 if model.use_hint else 1.0,
                      dihedral=True, expo=args.expo, gate=getattr(model, "gate_dim", 0) > 0,
                      stat_dropout=getattr(model, "stat_dropout", 0.0),
-                     stats_scale=args.stats_scale, stats_aug=args.stats_aug),
+                     stats_scale=args.stats_scale, stats_aug=args.stats_aug,
+                     gate_cont=args.gate_cont),
             stats=getattr(model, "needs_stats", False),
             colour=getattr(model, "needs_colour", False),
             stathead=(model.stats if hasattr(model, "stats") else None),
@@ -454,6 +484,8 @@ def get_parser():
                    help="take the 54-statistics fingerprint from the sample's own scale (1x/0.5x/0.25x)")
     p.add_argument("--stats_aug", action="store_true",
                    help="apply the sample's tint and gain to the 54-statistics fingerprint too")
+    p.add_argument("--gate_cont", action="store_true",
+                   help="supervise the gate against the metalness prevalence, not 'contains metal'")
     p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
     p.add_argument("--stat_ckpt", default=None, help="frozen pre-trained statistics head to condition on")
     p.add_argument("--smooth_metal", type=float, default=0.0,

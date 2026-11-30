@@ -34,6 +34,10 @@ def run_case(label, **cfg):
         return 0.0
     expected_base = gs[st["si"], st["scale"]] if cfg.get("stats_scale", True) else \
         np.load(ROOT / "data" / "gstats.npy")[st["si"]]
+    if st.get("baked") is not None and st["baked"].any():
+        gb = np.load(ROOT / "data" / "gstats_baked_scales.npy")
+        expected_base = np.where(st["baked"][:, None].astype(bool),
+                                 gb[st["si"], st["scale"]], expected_base)
     expected = expected_base * st["tint"][:, ch] * st["gain"][:, None]
     err = float(np.abs(got - expected).max())
     untinted = float(np.abs(got - expected_base).max())

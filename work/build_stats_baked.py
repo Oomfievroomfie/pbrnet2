@@ -22,16 +22,22 @@ sys.path.insert(0, str(ROOT / "work"))
 from build_stats import stats_from_image  # noqa: E402
 from pbrnet import data as DT  # noqa: E402
 
-OUT = ROOT / "data" / "gstats_baked.npy"
+OUT = ROOT / "data" / "gstats_baked_scales.npy"
 
 
 def label(j):
     return f"L{j // 6}.{'rgb'[j % 3]}.{'std' if (j % 6) >= 3 else 'mean'}"
 
 
-def stats_of_baked(alb_u8, ao_u8):
-    a = alb_u8.astype(np.float32) / 255.0 * (ao_u8.astype(np.float32) / 255.0)[..., None]
-    return stats_from_image(torch.from_numpy(np.ascontiguousarray(a)).permute(2, 0, 1)[None]).numpy()
+def stats_of_baked(alb_u8, ao_u8, s=1):
+    t = torch.from_numpy(np.ascontiguousarray(alb_u8.astype(np.float32) / 255.0)).permute(2, 0, 1)[None]
+    # AO is a single channel (H, W); broadcast it over the three albedo channels
+    o = torch.from_numpy(np.ascontiguousarray(ao_u8.astype(np.float32) / 255.0))[None, None]
+    assert t.shape[2:] == o.shape[2:], (t.shape, o.shape)   # (1,3,H,W) * (1,1,H,W)
+    if s > 1:
+        t = torch.nn.functional.avg_pool2d(t, s)
+        o = torch.nn.functional.avg_pool2d(o, s)
+    return stats_from_image(t * o).numpy()
 
 
 def main():
@@ -56,11 +62,12 @@ def main():
         print("selftest ok")
         return 0
 
-    out = np.zeros((len(sets), 54), dtype=np.float32)
+    out = np.zeros((len(sets), 3, 54), dtype=np.float32)
     t0 = time.perf_counter()
     for i, e in enumerate(sets):
         alb, rough, ao, metal = DT.load_arrays(e)
-        out[i] = stats_of_baked(alb, ao)
+        for k, s in enumerate((1, 2, 4)):
+            out[i, k] = stats_of_baked(alb, ao, s)
         if (i + 1) % 64 == 0:
             print(f"  {i + 1}/{len(sets)}  {time.perf_counter() - t0:.0f}s", flush=True)
     np.save(OUT, out)

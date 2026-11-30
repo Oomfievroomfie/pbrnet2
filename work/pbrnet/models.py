@@ -707,6 +707,50 @@ class DescrConvGateStat9HintStatsNoGate(DescrConvGateStat9HintStats):
         return torch.cat([base[:, :2], base[:, 2:3] * level], 1)
 
 
+class DescrConvGateStat9Hint2Stats(DescrConvGateStat9HintStats):
+    """8.20 ship candidate: statistics in the trunk, and the human still owns the image-level level.
+
+    `DescrConvGateStat9HintStats` inherits the *plain* learned gate, which lets the image overrule the
+    hint (wood at hint 1 stayed at 0.038). This puts back the section 8.17 override on top of the wider
+    trunk:
+
+        gate = (1 - t) * gate_image + t * hint,   t = clamp(|2 * hint - 1|, 0, 1)
+    """
+
+    def gate(self, x):
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        hint = x[:, 0:1]
+        learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([g, hint, s9], 1)))))
+        t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
+        return (1.0 - t) * learned + t * hint
+
+
+class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
+    """Section 8.20: the image-level level is the statistics head's metalness mean, not a classifier.
+
+    The gate exists to supply "how metallific is this image". The model already predicts that number:
+    `head9` returns the metalness mean of the texture as a regression target, and over the 384 materials
+    it has MAE 0.037 (corr 0.906) while the 54 -> 32 -> 1 classifier trained against a 1 %-of-pixels
+    threshold has MAE 0.206 (corr 0.753) and saturates. Using the regression means the trunk only has to
+    learn the *shape* (base * level = target), and a wrong level is a scaling error rather than a
+    flood of false metal.
+
+        level = (1 - t) * s9_metal_mean + t * hint,   t = clamp(|2 * hint - 1|, 0, 1)
+
+    The hint keeps the section 8.17 semantics: at 0.5 the frozen regression decides, at 0 or 1 the human
+    does, and the trunk still supplies the spatial structure.
+    """
+
+    def gate(self, x):
+        g = x[:, 699 : self.pre_end]
+        s9 = self.head9(g)
+        hint = x[:, 0:1]
+        level = s9[:, 2:3].clamp(0.0, 1.0)
+        t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
+        return (1.0 - t) * level + t * hint
+
+
 class DescrConvGateStat9HintOverride(DescrConvGateStat9Hint):
     """Same as above, except the human's hint can overrule the image-level gate.
 
@@ -1045,6 +1089,8 @@ REGISTRY = {
     "descrconvgate_stat9hint": DescrConvGateStat9Hint,
     "descrconvgate_stat9hint2": DescrConvGateStat9HintOverride,
     "descrconvgate_stat9hint2st": DescrConvGateStat9HintStats,
+    "descrconvgate_stat9hint2st2": DescrConvGateStat9Hint2Stats,
+    "descrconvgate_stat9hint2s9": DescrConvGateStat9Hint2StatsS9,
     "descrconvgate_stat9hint2stng": DescrConvGateStat9HintStatsNoGate,
     "descrconvgategate_scaled": DescrConvGateStatClassScaled,
     "descrtex_scaled": DescrTexGateScaled,

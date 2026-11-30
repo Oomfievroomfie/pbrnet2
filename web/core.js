@@ -11,6 +11,10 @@
   // Set on the first init(): a worker gets its weights by message, after this file has loaded.
   let W = null, META = null;
 
+  // What the WASM kernels emit per pixel, and what the trunk expects. They differ when the trunk also
+  // reads the 54 whole-image statistics (section 8.20), which are folded into the first bias instead.
+  function nfeat() { return META.base_feat || META.in_trunk; }
+
   function b64f32(b64) {
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
@@ -90,17 +94,44 @@
       const pb = af(l.b.length); putF(l.b, pb);
       return [pw, pb];
     });
+    // the trunk columns the kernels do not produce: W1's tail, for the bias fold in prepare()
+    let tailW = null;
+    if (META.in_trunk > nfeat()) {
+      const rows = L.trunk[0].b.length, cols = L.trunk[0].w.length / rows;
+      const ntail = cols - nfeat();
+      if (ntail !== 54) throw new Error("expected 54 statistics columns, got " + ntail);
+      tailW = new Float32Array(rows * ntail);
+      for (let o = 0; o < rows; o++) {
+        for (let j = 0; j < ntail; j++) tailW[o * ntail + j] = L.trunk[0].w[o * cols + nfeat() + j];
+      }
+    }
     const outRows = L.out.b.length, outCols = L.out.w.length / outRows;
     const outT = transpose(L.out.w, outRows, outCols);
     const pow = af(outT.length); putF(outT, pow);
     const pob = af(L.out.b.length); putF(L.out.b, pob);
 
-    const dims = [META.in_trunk, ...META.hidden];
+    const dims = [nfeat(), ...META.hidden];
     const maxH = Math.max(...dims);
-    P = { tw, pow, pob, dims,
+    P = { tw, pow, pob, dims, tailW, b1: L.trunk[0].b,
           feat: af(nw * dims[0]), a: af(nw * maxH), b: af(nw * maxH),
           out3: af(nw * 3), g54: af(54), s9: af(9) };
     M.set_tables(pOff, pStart, pCount, pZero, w, h, META.ext);
+  }
+
+  // stats x W1's tail, added to the first layer's bias: exact for this layout and free per pixel
+  function foldStatsIntoBias() {
+    if (!P.tailW) return;
+    const rows = P.b1.length, ntail = 54;
+    const g = new Float32Array(MEM.buffer, P.g54, 54);
+    const b = new Float32Array(rows);
+    b.set(P.b1);
+    for (let o = 0; o < rows; o++) {
+      let v = 0;
+      const q = o * ntail;
+      for (let j = 0; j < ntail; j++) v += P.tailW[q + j] * g[j];
+      b[o] += v;
+    }
+    putF(b, P.tw[0][1]);
   }
 
   function statHead(g) {
@@ -145,10 +176,15 @@
   }
 
   function activate(v) {
-    if (META.out_act === "scaled") return Math.min(1, Math.max(0, 1.2 * sigmoid(v) - 0.1));
-    if (META.out_act === "sigmoid") return Math.min(1, Math.max(0, sigmoid(v)));
-    return Math.min(1, Math.max(0, v));
+    // the head does NOT clamp: 1.2*sigmoid(x) - 0.1 ranges over [-0.1, 1.1] and PyTorch's predict()
+    // clamps the *product* with the gate afterwards. Clamping here instead loses up to (1 - gate) on
+    // saturated pixels (visible as 0.02 where the gate is 0.98).
+    if (META.out_act === "scaled") return 1.2 * sigmoid(v) - 0.1;
+    if (META.out_act === "sigmoid") return sigmoid(v);
+    return v;
   }
+
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
   function init() {
     if (!W) {
@@ -178,6 +214,7 @@
     M.image_stats(P.g54);
     const g = new Float32Array(54);
     g.set(new Float32Array(MEM.buffer, P.g54, 54));
+    foldStatsIntoBias();
     const s9 = statHead(g);
     const gate = gateValue(g, hint, s9);
     putF(s9, P.s9);
@@ -209,9 +246,13 @@
       const view = new Float32Array(MEM.buffer, P.out3, S.nw * 3);
       for (let i = 0; i < S.nw; i++) {
         const src = i * 3, dst = (j * S.nw + i) * 3;
-        S.coarse[dst] = activate(view[src]);
-        S.coarse[dst + 1] = activate(view[src + 1]);
-        S.coarse[dst + 2] = activate(view[src + 2]) * S.gate;
+        const r = activate(view[src]), m = activate(view[src + 1]), met = activate(view[src + 2]);
+        // clamp after the gate, not before: PyTorch's predict() clamps the *product*, so clamping the
+        // head output first loses up to (1 - gate) wherever the head saturates, which is visible as
+        // 0.02 on a saturated metal pixel when the gate is 0.98 instead of 1.00
+        S.coarse[dst] = clamp01(r);
+        S.coarse[dst + 1] = clamp01(m);
+        S.coarse[dst + 2] = clamp01(met * S.gate);
       }
     }
     S.row = end;

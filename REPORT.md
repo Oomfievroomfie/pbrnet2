@@ -13,23 +13,22 @@ training compute**. The three from-scratch convolutional candidates train 1.2-1.
 per-texture oracle, so the binding constraint is material identification, not depth or receptive
 field.
 
-**Shippable model.** `descrconvgate_stat9hint2` (`r33_stat9hint2`, 186 440 parameters, 525 s):
-the reference model's descriptor plus chroma, a learned local operator, a per-channel scaled-sigmoid
-head, a gate driven by nine computed output statistics, and the metallicity hint as a control channel
-that overrides the gate at hint 0 or 1 and is neutral at 0.5. Bulk holdout mean MSE 0.01343,
-metalness MAE 0.0303, zero dead pixels. Section 7 has the details and the alternatives; section 8.17
-has the hint's measured behaviour.
+**Shippable model.** `descrconvgate_stat9hint2st2` (`r43_ship`, 196 808 parameters, 537 s): the
+reference model's descriptor plus chroma, a learned local operator, a per-channel scaled-sigmoid head, the
+54 whole-image statistics at the sample's own scale and with its own tint/gain/bake, those same statistics
+in the trunk as well as in the gate, the gate as a permission switch, and the metallicity hint as a
+control channel that overrides the gate at hint 0 or 1 and is neutral at 0.5. Bulk holdout mean MSE
+0.00689 (r33: 0.01343), metalness MSE 0.00438 (r33: 0.01526), metalness MAE 0.0174 (r33: 0.0303), mask
+IoU 0.843 where a constant all-metal map scores 0.467, zero dead pixels. Section 7 has the alternatives,
+8.17 the hint's behaviour, 8.20 the input-fidelity fixes that produced it and the measured reason the
+gate must stay a switch. The page is `web/pbr_infer_r43_ship.html`.
 
-**What that number does not say, and section 8.18 does.** The metalness channel is a *per-material
-switch multiplying a weak field*, not a metalness map. The gate is closed on 299 of 384 materials and
-fully open on 85, with nothing in between; the pre-gate trunk correlates only 0.383 with the true
-metalness mean; and on the 69 materials whose true mask is actually mixed, the model's mask scores IoU
-0.569 against 0.467 for a constant all-metal map (its own pre-gate field scores 0.669, so the gate is
-what costs the structure). The headline MAE hid this because ~90 % of the pixels in this dataset are
-non-metal and correct. On 42 hand-painted game textures that are not training data the channel fails in
-both directions: false metal on skin, cloth, stone and wood (mean 0.231, up to 0.61 with 65 % of pixels
-above 0.5) and almost no metal on steel armour (0.001-0.038). This is the most important open problem
-in the model and it is not a tuning issue.
+**What the headline does not say, and section 8.18 does.** Correct in-distribution now means correct
+*per pixel*, not just per material, but the external folder still fails: false metal on hand-painted
+non-metal art (mean 0.262) and only a little metal on unfamiliar steel (0.109, against 0.009 shipped).
+The two r43 regressions there (`stronghold_wall01` 0.000 -> 0.388, `rock_snow_01a` 0.162 -> 0.492) are
+cases where the trunk now produces metalness on an unfamiliar material while the gate is open; the gate
+was already open on both in r33, which hid it by being uninformative.
 
 **Protocol correction.** An earlier version of this work used a material-disjoint split (38 dev /
 38 holdout / 3 qualitative-only texture sets). That was wrong for this dataset and the results
@@ -1266,6 +1265,78 @@ So the photometric fix costs about 13 % of monitor MSE at this budget while maki
 calibrated number instead of a switch (8 of 24 materials land between the extremes, against 2) and giving
 the external steel mask its first nonzero IoU. Two opposing effects at a budget that is a quarter of the
 real one; it needs the full-length run to separate them.
+
+### 8.20 Input fidelity, and why the image-level gate must stay a switch
+
+Three input-fidelity errors, each one a pairing that cannot occur at inference, in decreasing order of
+cost (8.18, 8.19):
+
+1. **Scale.** The descriptor pool samples each material at 1x, 0.5x and 0.25x (box downscales, targets
+   averaged the same way, 1000/500/250 rows per material), but the 54-number fingerprint the gate reads
+   was one native-resolution row attached to all three scales. Fixed by `data/gstats_scales.npy` and
+   `--stats_scale`.
+2. **Photometric.** Half of every batch is tinted per channel (0.8-1.2) and the AO-baked albedo replaces
+   the plain albedo for half the pool rows, while the fingerprint was always the untinted, unbaked one.
+   In the training cloud's own z units the median distance between two *different* materials is 0.16, and
+   a tint moves the true fingerprint 0.56, a gain 1.27-1.41, an AO bake 0.11. Fixed by `--stats_aug`
+   (tint and gain applied to the fingerprint analytically - the pyramid is linear, verified to 1e-6) and
+   by `pool/baked.npy`, the baked flag recovered by replaying `build_pool`'s RNG and verified against the
+   pool rows themselves (8 of 8 exact).
+3. **A latent pairing bug**: `PoolBatcher.sample` gathered `desc`/`tgt` with `np.sort(sel)` and the
+   statistics with the unsorted `sel`, so unweighted runs paired rows with another material's
+   fingerprint. Every run in this study used `--weighted` (already sorted), so no number above is
+   affected.
+
+With all three fixed and the 54 statistics fed to the trunk as well as the gate (`descrconvgate_stat9hint2st2`,
+196 808 parameters, 537 s), against the previously shipped r33:
+
+| | r33 shipped | r43 candidate |
+|---|---|---|
+| holdout MSE rough / AO / metal | 0.01483 / 0.01020 / 0.01526 | **0.00856 / 0.00773 / 0.00438** |
+| holdout mean MSE | 0.01343 | **0.00689** (-49 %) |
+| holdout metalness MAE | 0.0303 | **0.0174** (-43 %) |
+| mask IoU on the 69 mixed-metal materials (constant map = 0.467) | 0.569 | **0.843** |
+| corr(predicted metalness mean, truth) | 0.903 | **0.964** |
+| monotone hint response | 40/40 | 26/40, the violations being <= 3 % falls on materials that are already metal, while hint 1 on wood/brick rises 0.000 -> 0.266 / 0.117 |
+
+The external folder does not improve with it: false metal on the no-metal textures 0.262 (r33: 0.231),
+steel at native size 0.109 (r33: 0.009), steel mask IoU 0.156 (r33: 0.00). Per texture the change is
+mixed in exactly the way the gate predicts: `TX_B_N_Nord_M_H02` 0.255 -> 0.041 (better),
+`Tx_ex_stronghold_wall01` 0.000 -> 0.388 and `Tx_BM_rock_snow_01a` 0.162 -> 0.492 (worse).
+
+**Those two regressions are the gate, and the gate cannot be fixed by making it continuous.** It was
+already open on both textures in r33 (0.989 and 1.000); what changed is that the trunk now produces
+metalness there (base ~0.4 on a stone wall) instead of ~0, so an open gate is no longer harmless. The
+gate's target was `metalness mean > 0.01` - a step at one percent of the pixels, which is indefensible as
+a label for a quantity. But two attempts to replace it with the real quantity lose badly:
+
+| run | level rule | holdout metalness MSE | holdout mean MSE |
+|---|---|---|---|
+| r43 | learned gate, binary target | **0.00438** | **0.00689** |
+| r44 | learned gate, continuous target (prevalence) | 0.01155 | 0.00915 |
+| r45 | the statistics head's metalness mean (frozen regression) | 0.02007 | 0.01182 |
+
+The reason is visible in `work/level_ceiling.py`, on 24 materials whose truth is mostly metal:
+
+| run | level on those materials | trunk metalness on their metal pixels | product reachable | materials that cannot reach 0.5 |
+|---|---|---|---|---|
+| r43 | 0.871 | 0.611 | 0.429 | 10 / 24 |
+| r44 | 0.416 | 0.655 | 0.249 | 24 / 24 |
+| r45 | 0.116 | 0.617 | 0.174 | 24 / 24 |
+
+The head's output is bounded (ceiling 1.1), so a multiplicative level can only *attenuate*: with a level
+of 0.12 the metalness of a metal pixel cannot exceed 0.12 whatever the trunk says, and the target on those
+pixels is 1.0. The binary gate is therefore structurally load-bearing despite being a step at 1 %: it
+means "this material may have metal, let the trunk decide the shape", and denial means "no metal at all".
+A *continuous* level can only work if it acts somewhere additive - an offset in logit space, which can
+push a saturated trunk up as well as down. That is the next lever, with the bar fixed now: holdout mean
+MSE <= 0.0075 with the metalness MSE <= 0.0050, the two over-open external textures below 0.20, and the
+external no-metal mean below 0.25.
+
+Also found while wiring the page: `core.js` clamped the head output *before* multiplying by the gate,
+where PyTorch clamps the product. Invisible while the gate was exactly 1.0; with r43's gate of 0.98 it
+showed as 0.02 on saturated metal pixels. Fixed (`activate` no longer clamps; `clamp01` is applied after
+the gate), and `work/verify_web.py` passes again at max |diff| 1.3e-4 over six cases.
 
 ## 9. Failure log
 
