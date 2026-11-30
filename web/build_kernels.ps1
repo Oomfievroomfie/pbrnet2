@@ -8,7 +8,7 @@ $args = @(
   '-Wl,--export=level_w', '-Wl,--export=level_h',
   '-Wl,--export=ext_w', '-Wl,--export=ext_h', '-Wl,--export=ext_ptr',
   '-Wl,--export=set_tables', '-Wl,--export=set_conv',
-  '-Wl,--export=row_features', '-Wl,--export=matmul_batch',
+  '-Wl,--export=row_features', '-Wl,--export=matmul_batch', '-Wl,--export=matmul_simd',
   '-Wl,--export=image_stats', '-Wl,--export=fetch', '-Wl,--export=leaky_inplace',
   '-Wl,--export-memory',
   '-Wl,--initial-memory=1048576',

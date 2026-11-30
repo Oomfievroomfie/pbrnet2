@@ -75,12 +75,25 @@
     M.set_conv(1, pC1, 3, 12, q1.w, q1.b, q1.m, q1.v, L.bn1.eps);
     M.set_conv(2, pC2, 12, 12, q2.w, q2.b, q2.m, q2.v, L.bn2.eps);
 
-    const tw = L.trunk.map(l => {
-      const pw = af(l.w.length); putF(l.w, pw);
+    // weights go up transposed: wt[i * rows + o], which lets the SIMD kernel accumulate four
+    // outputs per broadcast of one input
+    const transpose = (w, rows, cols) => {
+      const t = new Float32Array(cols * rows);
+      for (let o = 0; o < rows; o++) {
+        for (let i = 0; i < cols; i++) t[i * rows + o] = w[o * cols + i];
+      }
+      return t;
+    };
+    const tw = L.trunk.map((l, idx) => {
+      const rows = l.b.length, cols = l.w.length / rows;
+      const wt = transpose(l.w, rows, cols);
+      const pw = af(wt.length); putF(wt, pw);
       const pb = af(l.b.length); putF(l.b, pb);
       return [pw, pb];
     });
-    const pow = af(L.out.w.length); putF(L.out.w, pow);
+    const outRows = L.out.b.length, outCols = L.out.w.length / outRows;
+    const outT = transpose(L.out.w, outRows, outCols);
+    const pow = af(outT.length); putF(outT, pow);
     const pob = af(L.out.b.length); putF(L.out.b, pob);
 
     const dims = [META.in_trunk, ...META.hidden];
@@ -180,12 +193,12 @@
       let cur = P.feat, curDim = dims[0], a = P.a, b = P.b;
       for (let layer = 0; layer < dims.length - 1; layer++) {
         const rows = dims[layer + 1];
-        M.matmul_batch(cur, S.nw, curDim, P.tw[layer][0], P.tw[layer][1], a, rows);
+        M.matmul_simd(cur, S.nw, curDim, P.tw[layer][0], P.tw[layer][1], a, rows);
         M.leaky_inplace(a, S.nw * rows);
         cur = a; curDim = rows;
         const t = a; a = b; b = t;
       }
-      M.matmul_batch(cur, S.nw, curDim, P.pow, P.pob, P.out3, 3);
+      M.matmul_simd(cur, S.nw, curDim, P.pow, P.pob, P.out3, 3);
       const view = new Float32Array(MEM.buffer, P.out3, S.nw * 3);
       for (let i = 0; i < S.nw; i++) {
         const src = i * 3, dst = (j * S.nw + i) * 3;
@@ -242,12 +255,12 @@
     let cur = P.feat, curDim = dims[0], a = P.a, b = P.b;
     for (let layer = 0; layer < dims.length - 1; layer++) {
       const rows = dims[layer + 1];
-      M.matmul_batch(cur, 1, curDim, P.tw[layer][0], P.tw[layer][1], a, rows);
+      M.matmul_simd(cur, 1, curDim, P.tw[layer][0], P.tw[layer][1], a, rows);
       M.leaky_inplace(a, rows);
       cur = a; curDim = rows;
       const t = a; a = b; b = t;
     }
-    M.matmul_batch(cur, 1, curDim, P.pow, P.pob, P.out3, 3);
+    M.matmul_simd(cur, 1, curDim, P.pow, P.pob, P.out3, 3);
     return {
       g: Array.from(S.g), s9: Array.from(S.s9), gate: S.gate,
       desc: feat.slice(0, META.dim),
