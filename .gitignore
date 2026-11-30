@@ -3,6 +3,13 @@
 # produced by this work, so not versioned; work/build_cache.py expects it here.
 inputs/
 
+# --- third-party test assets: never trained on, never committed ----------------------
+# Someone else's copyrighted work, and the only untainted test set this study has.
+# See AGENTS.md section 0. Nothing derived pixel-for-pixel from it is committed either,
+# so its contact sheets are ignored as well.
+copyrighted_nocommit/
+look/newtest/
+
 # --- derived caches -----------------------------------------------------------------
 # Rebuild with work/build_cache.py, work/build_flat.py, work/build_pool.py,
 # work/build_stats.py. About 7 GB.

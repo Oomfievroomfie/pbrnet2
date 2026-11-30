@@ -6,6 +6,17 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 ---
 
+## 0. Data rules
+
+* **`copyrighted_nocommit/` is test data only. Training on any file under it is strictly and
+  categorically forbidden** - no run, no finetune, no calibration fit, no prior fitted from it, no
+  "just for a diagnostic" pass that writes weights. It is someone else's copyrighted asset and it is the
+  only untainted test set this study has; both reasons are independently disqualifying.
+* **Nothing from `copyrighted_nocommit/` may be committed** (it is git-ignored; keep it that way), and
+  nothing derived pixel-for-pixel from it either - report numbers and aggregate verdicts, keep the
+  imagery out of the repository.
+* Those samples may be *evaluated* on as often as you like: that is what they are for.
+
 ## 1. Look, then measure
 
 * **Look at the output before reasoning about it, and again before defending a conclusion.** A
@@ -52,9 +63,17 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   Use the file edit/write tools. If a script must patch files, make it Python with an explicit
   `encoding="utf-8"` and keep this repository's text ASCII.
 * **Assert the shape and the layout you think you have.** Both have been wrong: a "2K" benchmark that
-  was 1K, and a cached statistics table read as (mean, std, MAD) per channel when it is three groups
-  of three channels. Recompute two or three rows from the source arrays before using a cached column.
-  A near-unity correlation between two of your columns is bookkeeping, not discovery. Section 9.
+  was 1K, a cached statistics table read as (mean, std, MAD) per channel when it is three groups of
+  three channels, and `coarse_map(...)[0]` read as metalness when channel 0 is roughness. Recompute two
+  or three rows from the source arrays before using a cached column, index channels by name, and assert
+  `shape[0]` before believing a number. A near-unity correlation between two of your columns is
+  bookkeeping, not discovery. Section 9.
+* **Prove the harness on a tiny input before spending minutes on it.** A --selftest pass over ~3 items
+  with printed assertions (right channel, right statistics source, right orientation, values in range)
+  costs seconds; four full passes built on a wrong channel index cost half an hour and produced two
+  retracted conclusions. Section 8.18.
+* **Every long run writes its whole output to a log file, and you read the log afterwards.** Do not
+  stream-read a live pass and do not re-run it to see a line you missed. Section 8.18.
 * **Never run two jobs at once.** Timings inflate and comparisons break; start one, wait, then the
   next.
 * **Never pipe a live training command into a truncating consumer** (`Select-Object -First N` closes

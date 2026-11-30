@@ -20,6 +20,17 @@ that overrides the gate at hint 0 or 1 and is neutral at 0.5. Bulk holdout mean 
 metalness MAE 0.0303, zero dead pixels. Section 7 has the details and the alternatives; section 8.17
 has the hint's measured behaviour.
 
+**What that number does not say, and section 8.18 does.** The metalness channel is a *per-material
+switch multiplying a weak field*, not a metalness map. The gate is closed on 299 of 384 materials and
+fully open on 85, with nothing in between; the pre-gate trunk correlates only 0.383 with the true
+metalness mean; and on the 69 materials whose true mask is actually mixed, the model's mask scores IoU
+0.569 against 0.467 for a constant all-metal map (its own pre-gate field scores 0.669, so the gate is
+what costs the structure). The headline MAE hid this because ~90 % of the pixels in this dataset are
+non-metal and correct. On 42 hand-painted game textures that are not training data the channel fails in
+both directions: false metal on skin, cloth, stone and wood (mean 0.231, up to 0.61 with 65 % of pixels
+above 0.5) and almost no metal on steel armour (0.001-0.038). This is the most important open problem
+in the model and it is not a tuning issue.
+
 **Protocol correction.** An earlier version of this work used a material-disjoint split (38 dev /
 38 holdout / 3 qualitative-only texture sets). That was wrong for this dataset and the results
 below are retrained without it; see section 1.
@@ -1118,6 +1129,94 @@ should not have been thrown away. The reported reference numbers were evaluated 
 (`_descriptors` builds the descriptor with 0.5), so they are bulk-mode numbers and not contaminated by
 ground-truth hints.
 
+### 8.18 The metalness channel is a switch, not a map (external test set)
+
+`copyrighted_nocommit/` holds 42 hand-painted game textures, in two folders: 32 with **no metal** at
+all, and 10 with **real metal** and an operator's metalness mask for each. None of it is training data
+(`AGENTS.md` section 0); it is the first genuinely untainted test set in this study, and the model was
+fitted on 243 ambientCG sets plus 141 from other libraries, so it is not a completely foreign domain
+either - the training set already contains daggers, knives, chainmail, gauntlets and cauldrons from the
+`AA*` / `AAW` / `AHM` families, 50 of the 384 sets are smaller than 512 px, and 100 are smaller than
+1024. Both the content and the pixel scale are therefore represented in training, which is why the
+result below is a finding about the model and not about the domain.
+
+Prediction at the default hint 0.5, whole-image statistics (the train/test-consistent path), on the
+operator's masks:
+
+| test folder | what was measured | result |
+|---|---|---|
+| 32 no-metal textures | mean predicted metalness | **0.231** (worst: 0.611, with 65 % of pixels > 0.5; `TX_B_N_Dark Elf_M_H01` 0.611 / 0.654, `TX_Guar_Limb` 0.574, `TX_Atronach_Storm_chest` 0.504) |
+| the same, upscaled to 1024 | mean predicted metalness | 0.30, i.e. it gets worse when the same picture is sampled more finely |
+| 10 real-metal textures, native size | metalness on steel | **0.001-0.038** on the gauntlet, shield, greave and sabre, all of which the operator marks 58-80 % metal |
+| the same, upscaled to 512-1024 | metalness on steel | 0.21-0.55 - the *same material* is answered oppositely at two resolutions |
+| 10 real-metal textures | IoU(pred > 0.5, operator mask) | 0.09-0.46, and 0.00 on four of them |
+
+The scale sensitivity is the diagnostic. The gate's entire input is the 54-number whole-texture
+statistics table ("mean and std of each channel at nine octave levels, native resolution"), so
+rescaling the image changes the numbers the gate reads, and it flips: gate 0.003 at 128 px and 1.000 at
+512 px for the same gauntlet. That is measured directly with `work/newtest_gate.py`.
+
+**So where does the metalness actually come from.** Measured on all 384 training materials
+(`work/metal_diag.py`), predicting a centre 320 px crop with that material's own cached statistics and
+reading the gate and the pre-gate trunk separately (hint 1 forces the gate to exactly 1):
+
+| quantity | value |
+|---|---|
+| gate closed (< 0.1) | 299 of 384 materials |
+| gate fully open (> 0.9) | 85 of 384 |
+| gate strictly between 0.1 and 0.9 | **0 of 384** |
+| corr(predicted metalness mean, true metalness mean) | 0.903 |
+| corr(pre-gate metalness mean, true metalness mean) | 0.383 |
+| pre-gate metalness mean, 309 materials with no metal | 0.306 |
+| pre-gate metalness mean, 35 materials that are mostly metal | 0.622 |
+| IoU(gated map > 0.5, truth > 0.5), 69 materials with a mixed truth mask | 0.569 (median 0.616) |
+| IoU(pre-gate map > 0.5, truth > 0.5), same 69 | **0.669** (median 0.759) |
+| IoU of a constant all-metal map, same 69 | 0.467 |
+| how many of the 69 beat that constant | 47 |
+
+The gate is a hard per-material switch that the trunk does not need and is better without. Its purpose
+was to fix the image-level metalness prevalence, which it does (corr 0.903 against 0.383), but it
+multiplies a field that is only weakly metal-sensitive and zeroes it wherever it closes, so on the
+materials where metal is local - rivets on a shield, a brass boss on a lantern, the metal parts of a
+suit - the mask is worse than the unmasked trunk and barely better than painting the whole map metal.
+The bulk MAE could not show this: with 299 of 384 materials containing no metal, a switch that is
+usually right about the material scores well on an average over pixels.
+
+**The first attempt at a fix, and what it showed.** The product is the only thing the loss ever sees,
+so the pre-gate metalness is unidentified wherever the gate is closed. `descrconvgate_stat9hint2` now
+exposes the pre-gate value (`model.last_base`) and `work/train.py` has `--base_metal`, an extra
+`MSE(base_metalness, target_metalness)` term; retrained as `r34_base_metal` with the identical recipe
+and `--base_metal 1.0` (729 s, best monitor MSE 0.00979 at step 17568):
+
+| quantity | r33 (shipped) | r34 (aux metalness loss) |
+|---|---|---|
+| corr(pre-gate metalness mean, true mean) | 0.383 | **0.518** |
+| pre-gate mean, no-metal materials | 0.306 | 0.249 |
+| IoU(pre-gate mask, truth), mixed materials | 0.669 | 0.671 |
+| IoU(gated mask, truth), mixed materials | 0.569 | 0.568 |
+| external no-metal folder, mean metalness | 0.231 | 0.241 |
+| external steel at native size | 0.001-0.038 | 0.002-0.065 |
+
+So the term does what it says to the pre-gate value - the trunk moves toward the target and its false
+floor drops by a fifth - but it does not make the channel a map, and it does not rescue the external
+set, because that set fails on the gate (closed on steel, open on skin) as much as on the trunk. One
+run at one weight is not a fix; the direction it points in is that the *gate* is the thing to redesign,
+not the trunk alone. Levers, with prices:
+
+* **Make a wrong gate degrade instead of switch**: feed the 54 statistics to the trunk as well as the
+  gate, so the trunk learns to be right in the closed case too, and/or replace `gate_image * base` with
+  a soft calibration. Cost: one run, plus a redistribution of the same pixel budget.
+* **Make the statistics scale-invariant**: the gate's input is measured at native resolution, so a
+  512 px and a 1024 px version of one material are different materials to it. Compute the octave
+  statistics over a fixed physical window instead, or normalise each octave by the finest one. Cost: a
+  cache rebuild (`work/build_stats.py`, ~minutes) and one run.
+* **Supervise metalness hardest**: the metalness channel is the one the gate can silence, so it needs
+  the strongest per-pixel term, not an equal third of the loss. Cost: the same budget split differently,
+  which is a run and a metric risk on roughness/AO.
+
+None of these is a tuning change, and none is verified yet. The honest status of the priority channel is
+"correct on average per material, unreliable as a mask, and inverted on unfamiliar art styles".
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |
@@ -1148,6 +1247,9 @@ ground-truth hints.
 | the description's memory figure treated as a requirement | I spent a round designing and building reduced-memory paths against "low hundreds of MB at 2K", including a compact pyramid that turned out to cost 1.6x the time | that figure is an estimate in the description, not a measurement - its author never ran one. The measured figures are 1.83 GB at 2K and 0.79 GB at 1K. Quoting an unmeasured target as the bar invites optimising against a number nobody stood behind; the report now reports the measurement and lists the levers without pretending one of them is owed |
 | running two Python processes at once, twice | the second time, `exact` inference at 2K read 40.6 s against 29.2 s on an idle machine, and the 2048x2048 and 1024x1024 gains were both wrong until re-measured alone | already in this log once, for training. Any timing measured while another job runs is discarded now, and jobs are started one at a time |
 | the first coarse-lattice holdout evaluator | it printed nothing for nine minutes and looked hung, so it was killed | it printed only once per complete 384-set pass, and each pass built a full-image map it did not need. Rewritten to evaluate only at the sample points (706 s for all three strides) with progress lines every 48 sets |
+| measuring metalness structure on crops with `INF.full_map` | the gate came back closed on 61 of 61 mixed-metal materials and the mask looked no better than a constant; both were artefacts | `full_map` recomputes the 54 statistics from the image it is handed, so a crop gets the *crop's* fingerprint and the gate - whose whole input is that vector - is asked a different question than in training. Predictions on crops must pass the material's own statistics (`work/pbrnet/statpredict.py`, the way `evaluate.py` does). After the fix the same measurement gives gate 1.000 on all 69 mixed materials and IoU 0.569 |
+| reading `coarse_map(...)[0]` and calling it "base metalness" | it gave corr(base metalness, target metalness) = -0.20 and a whole wrong conclusion that the pre-gate trunk is uninformative about metalness | `coarse_map` returns the three channels in r/ao/m order, so index 0 is roughness - which is why the "metalness" it measured tracked roughness at 0.69. Channel 2 gives +0.383. Assert `shape[0] == 3` and index the channel by name |
+| launching five-minute measurement passes before checking the setup | four long passes were spent on a script whose channel index, statistics input or hint alignment was wrong, and each was only discovered after it finished | verify the harness on ~3 materials at 64 px with printed assertions (`work/metal_diag.py --selftest`), then run the full pass with every line tee'd to a log file and read it afterwards |
 
 ## 10. Reproduction
 

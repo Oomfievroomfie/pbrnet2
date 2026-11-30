@@ -310,6 +310,11 @@ def train(args):
             l = l + args.stat_lambda * F.mse_loss(batcher.last_stat_pred, batcher.last_stat_tgt)
         if args.gate_lambda and getattr(batcher, "last_gate", None) is not None:
             l = l + args.gate_lambda * F.mse_loss(model.gate(x), batcher.last_gate)
+        if args.base_metal and getattr(model, "last_base", None) is not None:
+            # the pre-gate metalness must be right on its own, not only after the image-level gate
+            # scales it: otherwise the gate is the only thing producing metalness and an
+            # out-of-distribution gate failure becomes a whole-map failure (section 8.18)
+            l = l + args.base_metal * F.mse_loss(model.last_base[:, 2], y[:, 2])
         if args.smooth_metal and ms is not None:
             # coarse-scale metalness target: asks for metalness to be constant over ~4 and ~8 px
             l = l + args.smooth_metal * (
@@ -377,6 +382,8 @@ def get_parser():
     p.add_argument("--blur_p", type=float, default=0.5,
                    help="probability of Gaussian-blurring the fine 9x9 patch augmentation")
     p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")
+    p.add_argument("--base_metal", type=float, default=0.0,
+                   help="weight of the pre-gate metalness loss (makes the trunk identifiable alone)")
     p.add_argument("--stat_lambda", type=float, default=0.0, help="weight of the output-statistics head loss")
     p.add_argument("--stat_ckpt", default=None, help="frozen pre-trained statistics head to condition on")
     p.add_argument("--smooth_metal", type=float, default=0.0,

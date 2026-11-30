@@ -591,7 +591,10 @@ class DescrConvGateStat9(DescrConvGateNet):
         desc[:, :3] = 0.5
         z = torch.cat([desc, chroma, self._local(desc), s9], 1)
         base = self.head(self.out(self.trunk(z)))
-        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+        # kept for the auxiliary loss: the main loss only ever sees the product (section 8.18)
+        self.last_base = base
+        self.last_gate = self.gate(x)
+        return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
 
 
 class DescrConvGateStat9Hint(DescrConvGateStat9):
@@ -633,7 +636,11 @@ class DescrConvGateStat9Hint(DescrConvGateStat9):
         desc[:, :3] = hint  # the hint is the control input, not something to erase
         z = torch.cat([desc, chroma, self._local(desc), s9], 1)
         base = self.head(self.out(self.trunk(z)))
-        return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
+        # kept for the auxiliary loss: the product is what the main loss sees, so without a term on
+        # this the pre-gate metalness is only ever trained where it cannot be identified (section 8.18)
+        self.last_base = base
+        self.last_gate = self.gate(x)
+        return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
 
 
 class DescrConvGateStat9HintOverride(DescrConvGateStat9Hint):
