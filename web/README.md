@@ -1,0 +1,67 @@
+# Web frontend generator
+
+`work/gen_web.py` reads a trained run and writes one self-contained HTML file: weights embedded,
+no server, no dependencies. It currently generates the shippable model,
+`runs/r33_stat9hint2` -> `web/pbr_infer_r33_stat9hint2.html` (1018 KB).
+
+    python work/gen_web.py --run runs/r33_stat9hint2 --out web/pbr_infer_r33_stat9hint2.html
+
+## What the page does, in order
+
+1. **Image -> extended domain.** The image is extended by `EXT = 128` px with the chosen rule
+   (wrap or replicate), matching `descriptor.extend_img`.
+2. **Compact pyramid.** Eight half-size decimation arrays, built with the reference's `_down2`
+   (surplus pair of samples, then 2x2 box average) and `_up2` (phase-0 interpolation, rows before
+   columns). Only the half-size arrays are kept, so a 2K image needs ~1/4 the memory of nine
+   full-size levels.
+3. **Per-pixel descriptor.** 3 hint slots + 223 RGB samples: 9x9 at step 1, 7x7 at 2, 5x5 at 4,
+   4x4 at 8 (offset -8..+16), 4x4 at 16, then 3x3 at 32/64/128/256.
+4. **Chroma (27).** Per octave, `[max-min, r-b, g-b]` at that octave's centre sample.
+5. **Whole-image statistics (54).** Per octave, the mean and standard deviation of each channel over
+   the core region.
+6. **Statistics head (9).** 54 -> 32 -> 16 -> 9 with tanh, targets in a transformed space: logit for
+   the three means, log for the six std/MAD. (`data/stathead9.npz`, fitted by
+   `work/fit_stathead9.py`.)
+7. **Local operator (48).** 3x3 conv over the 9x9 fine grid (3->12, BN, relu), then 12->12 (BN, relu);
+   the 48 features are layer-1 centre, layer-2 centre, layer-1 mean absolute deviation from centre,
+   and layer-1 spatial mean.
+8. **Trunk.** 756 -> 192 -> 128 -> 64 -> 64 -> 3, LeakyReLU(0.1).
+9. **Head.** `1.2*sigmoid(x) - 0.1`, clamped to [0, 1]: exact 0 and 1 are reachable at
+   `|logit| ~ 2.4`, where the derivative is still 0.08.
+10. **Gate on metalness.** Reads the 54 statistics, the hint and the nine statistics; the manual hint
+    overrides it with weight `|2*hint - 1|`, so 0.5 is exactly the learned gate and 0 or 1 is the
+    operator's instruction.
+
+## UI
+
+* metal hint: 0.5 unknown / 0 non-metallic / 1 metallic (the override)
+* boundary: wrap or clamp, matching the two inference modes
+* output: three PNGs, or a packed ORM / MRO texture
+* predicted pixels: every pixel, every 2nd, every 4th (the last two blend a lattice up; measured in
+  report section 8.11 as free on the metric and visibly softer at every 4th)
+* WASM on/off, drag-and-drop, progress, cancel, per-run timing
+
+## WASM
+
+`web/wasm_gen.py` hand-encodes the module bytes - no C toolchain - for two variable-size kernels,
+`matmul(hin, hinlen, w, b, out, houtlen)` and `matmul_batch(hin, n, hinlen, w, b, out, houtlen)`,
+with a growable exported memory. Sizes are arguments, so one 400-byte module serves every layer of any
+model in this family. `node web/test_wasm.mjs` checks it against a JS reference (3.6e-8).
+
+## Verification
+
+`work/verify_web.py` generates the page, then runs the same JS in node against PyTorch on a crop of a
+real texture, for both boundary modes and hints 0/0.5/1:
+
+    python work/verify_web.py r33_stat9hint2 AA3_cauldron 96
+
+Current result: max |diff| <= 1.4e-4, mean 4e-6, zero NaNs, all six cases.
+
+`work/mirror.py` compares every stage (statistics, descriptor, chroma, local operator, trunk) against
+the PyTorch implementation on one pixel, which is what localised the bugs during development.
+
+## Performance
+
+~150 us/px, dominated by building features in JavaScript; the WASM matmuls account for ~22 % of the
+time. At the default "every 2nd pixel" a 1K image takes a few seconds. Moving the descriptor and
+pyramid into hand-written WASM is the next step if this needs to be fast on large images.
