@@ -345,9 +345,19 @@ async function runInference() {
     if (cancelFlag) { finish(true); return; }
     const frameStart = performance.now();
     let res;
-    do {
-      res = threads > 1 ? await PBR.stepThreaded(2) : PBR.step(4);
-    } while (!res.done && performance.now() - frameStart < 11);
+    try {
+      do {
+        res = threads > 1 ? await PBR.stepThreaded(2) : PBR.step(4);
+      } while (!res.done && performance.now() - frameStart < 11);
+    } catch (e) {
+      // a worker died: say so and leave the UI usable rather than hanging with the buttons disabled
+      cancelAnimationFrame(rafId);
+      PBR.stopThreads();
+      $("timing").textContent = "error: " + e.message;
+      $("run").disabled = false;
+      $("cancel").disabled = true;
+      return;
+    }
     $("prog").style.width = (res.progress * 100).toFixed(1) + "%";
     drawLatticePreview();
     lastMs = performance.now() - t0;

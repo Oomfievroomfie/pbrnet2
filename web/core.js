@@ -350,6 +350,9 @@
     const infos = await Promise.all(POOL.workers.map((wk, i) => ask(wk, {
       type: "prepare", rgba: new Uint8Array(rgba), w, h, mode: o.mode,
       hint: o.hint === undefined ? 0.5 : o.hint, rate, strip: bands[i],
+    }).then((x) => {
+      if (!x || x.type !== "prepared") throw new Error("worker did not prepare");
+      return x;
     })));
     const info = infos[0];
     for (const x of infos) {
@@ -376,7 +379,10 @@
       const band = S.bands[i], start = S.next[i];
       const count = Math.min(per, band[1] - start);
       if (count <= 0) return Promise.resolve(null);
-      return ask(wk, { type: "run", count }).then(d => ({ y0: start, data: d.data }));
+      return ask(wk, { type: "run", count }).then(d => {
+        if (!d || d.type !== "rows") throw new Error("worker did not return rows");
+        return { y0: start, data: d.data };
+      });
     }));
     let done = 0;
     for (let i = 0; i < got.length; i++) {
