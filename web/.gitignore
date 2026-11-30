@@ -1,0 +1,3 @@
+# test artifacts and generated pages are not source
+_test/
+*.rgba
