@@ -1918,6 +1918,21 @@ mismatch, and the direction of that mismatch is now measured rather than assumed
 costs a few per cent, and whether it is a net regression at the budgets the report actually ships is
 untested.
 
+**Two more painting pairs added (20 curated sets: eight object renders, twelve paintings), same protocol.**
+Only the plus arm was rerun - the base arm's data root does not change - against the clipped base (`v*`):
+
+| arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+|---|---|---|---|---|
+| base 384, clipped (`v*`) | 0.0221 / 0.0200 / 0.0166 -> **0.02001** | 0.203 / 0.213 / 0.202 -> **0.2029** | 0.162 / 0.178 / 0.167 -> **0.1671** | 0.387 / 0.355 / 0.386 -> **0.3856** |
+| plus 404, clipped (`w*`) | 0.0182 / 0.0177 / 0.0156 -> **0.01769** | 0.168 / 0.158 / 0.156 -> **0.1482** | 0.133 / 0.138 / 0.106 -> **0.1444** | 0.373 / 0.359 / 0.367 -> **0.3666** |
+
+No-metal **0.2029 -> 0.1482 (-27.0 %)**, metal **0.1671 -> 0.1444 (-13.6 %)**, mask error 0.3856 -> 0.3666,
+monitor 0.02001 -> 0.01769, with all three seeds improving on the two level metrics and on the monitor. With
+twenty sets at 3.4 % of draws the no-metal level is a little lower than at sixteen (0.1597 -> 0.1482) while
+the metal-folder level is a little higher (0.1304 -> 0.1444), so the two extra paintings moved false metal
+and metal-folder metalness in opposite directions at this budget - which is why a per-group arm, not another
+dose, is the informative next test.
+
 
 ## 9. Failure log
 

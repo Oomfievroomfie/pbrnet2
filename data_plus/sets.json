@@ -7868,6 +7868,42 @@
   "cache": "cache\\painting-21.npz"
  },
  {
+  "set": "painting-22",
+  "albedo": [
+   "painting-22_Color.jpg"
+  ],
+  "roughness": [
+   "painting-22_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-22",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-22.npz"
+ },
+ {
+  "set": "painting-24",
+  "albedo": [
+   "painting-24_Color.jpg"
+  ],
+  "roughness": [
+   "painting-24_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-24",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-24.npz"
+ },
+ {
   "set": "painting-25",
   "albedo": [
    "painting-25_Color.jpg"
@@ -7886,6 +7922,24 @@
   "cache": "cache\\painting-25.npz"
  },
  {
+  "set": "painting-33",
+  "albedo": [
+   "painting-33_Color.jpg"
+  ],
+  "roughness": [
+   "painting-33_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-33",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-33.npz"
+ },
+ {
   "set": "painting-36",
   "albedo": [
    "painting-36_Color.jpg"
@@ -7902,6 +7956,24 @@
   "has_ao": false,
   "has_metalness": false,
   "cache": "cache\\painting-36.npz"
+ },
+ {
+  "set": "painting-38",
+  "albedo": [
+   "painting-38_Color.jpg"
+  ],
+  "roughness": [
+   "painting-38_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-38",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-38.npz"
  },
  {
   "set": "painting-39",
