@@ -92,15 +92,34 @@ def _setstats(mode):
     return tab
 
 
-def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.5):
+_THUMBS = None
+
+
+def _thumbs():
+    """set -> 192-value 8x8 box thumbnail of its albedo at native scale (plain, not AO-baked).
+
+    The per-set summary the thumbnail models consume is a set of colour values, so at evaluation it is the
+    thumbnail of the same image the points are sampled from - the scale-1, un-baked entry of
+    `data/thumb8.npy`, which is the same function `infer._thumb` computes from an image.
+    """
+    global _THUMBS
+    if _THUMBS is None:
+        tab = np.load(DT.DATA / "thumb8.npy")
+        sets = DT.load_sets()
+        _THUMBS = {e["set"]: tab[i, 0, 0].reshape(-1).astype(np.float32) for i, e in enumerate(sets)}
+    return _THUMBS
+
+
+def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.5, thumb=False):
     """Baseline inputs for a point set, cached on disk."""
     key = hashlib.sha1(
         json.dumps([[p["entry"]["set"], p["y0"], p["x0"], p["size"], len(p["ys"]), int(p["ys"].sum())] for p in points]).encode()
-        + mode.encode()
+        + mode.encode() + (b"thumb" if thumb else b"")
     ).hexdigest()[:16]
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{key}.npy"
     sf = CACHE / f"{key}_stats.npy"
+    tf = CACHE / f"{key}_thumb.npy"
     def _assemble(arr672):
         out = np.asarray(arr672, dtype=np.float32)
         if colour:
@@ -109,9 +128,11 @@ def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.
             out = np.concatenate([out, D.texture_feats(torch.from_numpy(out[:, :672])).numpy()], 1)
         if stats:
             out = np.concatenate([out, np.load(sf)], 1)
+        if thumb:
+            out = np.concatenate([out, np.load(tf)], 1)
         return out
 
-    if f.exists() and (not stats or sf.exists()):
+    if f.exists() and (not stats or sf.exists()) and (not thumb or tf.exists()):
         return _assemble(np.load(f, mmap_mode="r"))
     # NOTE: `points` is one entry per crop (each carrying `npx` pixels), and
     # `_points` emits them grouped by set in increasing order, so concatenating per-set
@@ -144,6 +165,10 @@ def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.
         tab = _setstats(mode)
         st = np.stack([tab[p["entry"]["set"]] for p in points for _ in range(len(p["ys"]))], 0).astype(np.float32)
         np.save(sf, st)
+    if thumb:
+        tab = _thumbs()
+        th = np.stack([tab[p["entry"]["set"]] for p in points for _ in range(len(p["ys"]))], 0)
+        np.save(tf, th.astype(np.float32))
     return _assemble(arr)
 
 
@@ -241,7 +266,10 @@ def evaluate(model, spec_name, splits, mode="circular", points=None, hint=0.5):
     tgt = np.concatenate([p["tgt"] for p in pts], 0)
     preds = []
     if is_base:
-        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False), getattr(model, "needs_colour", False), getattr(model, "needs_texture", False), hint=hint)
+        thumb_model = bool(getattr(model, "thumb_dim", 0))
+        desc = _descriptors(pts, mode, getattr(model, "needs_stats", False) and not thumb_model,
+                            getattr(model, "needs_colour", False),
+                            getattr(model, "needs_texture", False), hint=hint, thumb=thumb_model)
         desc = with_stats_head(model, desc, pts)
         model.eval()
         outs = []
