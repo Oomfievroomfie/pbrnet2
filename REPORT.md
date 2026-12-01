@@ -1140,9 +1140,15 @@ would still be the wrong thing to ship to a new material.
 
 ### 8.17 The metallicity hint is a control channel, not a leak
 
-This corrects an error made earlier in the study. The hint was described here as "an input that cannot
-exist at test time" and was removed in `descrnet` on that basis. That is wrong. The tool has two usage
-patterns and the hint is what distinguishes them:
+This corrects an error made earlier in the study, and a framing that came from the reference network
+description itself. Its section 6 originally filed the hint under "a design wart" and "label
+leakage", and its section 10 advised a redesign to remove it; both have been corrected in that
+document, because the hint is the tool's control channel and one of its most important features. The
+value is target-derived at build time and then deliberately flushed to 0.5 with p = 0.5 in training
+**because the model is supposed to be default-0.5-tolerant**: 0.5 is the neutral value bulk inference
+runs at, with 0/1 reserved for an operator asserting a material. The hint was also earlier described
+here as "an input that cannot exist at test time" and removed in `descrnet` on that basis. That is
+wrong too. The tool has two usage patterns and the hint is what distinguishes them:
 
 * **bulk offline processing** at hint = 0.5: neutral, the pixels decide everything;
 * **manual re-processing of individual problem materials** at hint = 0 or 1: a human is in the loop and

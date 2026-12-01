@@ -179,27 +179,31 @@ texture sets, and a validation split that leaks materials.
 
 ---
 
-## 6. The metallicity hint (a design wart)
+## 6. The metallicity hint (the tool's control channel)
 
-At dataset-build time, a single scalar is computed from the **ground-truth metalness map** of
-the whole texture:
+This is one of the model's most important features. At dataset-build time a single scalar is computed from
+the **ground-truth metalness map** of the whole texture:
 
-* mean < 0.02 → 0.0
-* mean > 0.10 → 1.0
+* mean < 0.02 -> 0.0
+* mean > 0.10 -> 1.0
 * otherwise rescaled linearly between the two
 
-That scalar is replicated three times and placed at the front of the descriptor as a prior.
-Consequences:
+That scalar is replicated three times and placed at the front of the descriptor. It is not decoration: it is
+how the tool is told what to do, and it defines the two usage patterns the model exists to serve.
 
-* **Label leakage**: the input contains information derived from the target, so training
-  accuracy partly reflects the hint rather than the albedo.
-* **Train/inference mismatch**: at inference the true hint is unavailable. The model defaults
-  to 0.5 ("unknown") and offers a manual override. Training dropout (50 % → 0.5) teaches the
-  model to tolerate the neutral value, but the hint is still doing work it cannot do at
-  deployment time.
-* The thresholds are hand-chosen and dataset-specific.
+* **0.5 is the neutral default** - bulk processing, where the pixels decide everything. At 0.5 the hint
+  carries no instance information and the model is a pure albedo-to-maps predictor.
+* **0.0 and 1.0 are an operator's assertion** - re-processing an individual material where the image itself
+  misled the model ("looks like fur, is copper wire brush"; "looks like steel, is plastic"). An assertion at
+  0 or 1 should dominate the image-level decision while the network still supplies the structure.
 
----
+**The hint is overridden to 0.5 with probability 0.5 during training on purpose.** The model is *supposed*
+to be default-0.5-tolerant: the bulk path is the common one, so it must be as good at 0.5 as the ends are at
+their end, and this override is what trains that. Training therefore exercises all three regimes, which is
+the intended input distribution of a control channel.
+
+The thresholds are the mapping from mean metalness to the control value, documented so that the hint a
+dataset produces is reproducible.
 
 ## 7. Inference
 
@@ -254,8 +258,9 @@ because every octave has to be rebuilt over it.
    metalness maps by 0.0, so the model is trained to output "no occlusion / not metal" for
    whole materials. Metalness in particular is near-binary in the data yet is regressed with
    the same continuous L1 loss as roughness.
-6. **Leaky, redundant global hint** (§6): it is a target-derived feature that is unavailable at
-   deployment.
+6. **The hint must be exercised in all three regimes.** Its value is target-derived at build time, so
+   the recipe has to keep both the 50 % override to 0.5 and the 0/1 assertion cases in the mix (§6); a
+   variant that drops the hint loses the manual override path the tool exists for.
 7. **Loss treats all three maps identically** in raw [0, 1] space, ignoring that AO is mostly
    ≈ 1 and metalness is mostly ≈ 0 — the gradient is dominated by roughness.
 8. **Validation leaks materials**, so "best epoch" selection and reported error overstate
@@ -310,5 +315,5 @@ The obvious structural upgrades, in the language of the above description:
   the predicted maps are spatially coherent;
 * handle the ill-posedness explicitly (per-channel weighting, a metalness classification or
   multimodal head, uncertainty, user-supplied material priors) instead of silently averaging;
-* remove target-derived inputs such as the metallicity hint, and split validation by texture
-  set so that generalisation is actually measured.
+* keep the metallicity hint as the control channel (§6) and split validation by texture set so that
+  generalisation is actually measured.
