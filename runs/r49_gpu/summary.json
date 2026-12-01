@@ -1,0 +1,11 @@
+{
+ "tag": "r49_gpu",
+ "model": "descrconvgate_stat9hint2st2",
+ "steps": 29297,
+ "px_per_step": 1024,
+ "budget": 30000000.0,
+ "wall": 659.5735987999942,
+ "best_macro_mse": 0.006847372662886782,
+ "best_step": 26933,
+ "backend": "tinygrad-CL"
+}

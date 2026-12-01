@@ -13,22 +13,35 @@ training compute**. The three from-scratch convolutional candidates train 1.2-1.
 per-texture oracle, so the binding constraint is material identification, not depth or receptive
 field.
 
-**Shippable model.** `descrconvgate_stat9hint2st2` (`r46_expo`, 196 808 parameters, 642 s): the
-reference model's descriptor plus chroma, a learned local operator over the finest 9x9 grid, a
-per-channel scaled-sigmoid head, the 54 whole-image statistics at the sample's own scale and with its own
-tint/gain/bake, those same statistics in the trunk as well as in the gate, the gate as a permission switch
-with its threshold fitted on dev, the metallicity hint as a control channel that overrides the gate at
-hint 0 or 1, and brightness/gamma jitter during training. Bulk holdout mean MSE 0.00849 (metalness 0.00684,
-MAE 0.0220); on the external game textures the flagged false-metal cases drop by a third
-(`stronghold_wall01` 0.388 -> 0.241, `rock_snow_01a` 0.492 -> 0.400). Section 8.22 has the trade this
-represents and why it won; section 8.20 has the input-fidelity fixes. The page is
-`web/pbr_infer_r46_expo.html`.
+**Shippable model.** `descrconvgate_stat9hint2st2` at 960 M px (`r51_1b`, 196 808 parameters, 50.5 minutes
+on the RX 6800): the reference model's descriptor plus chroma, a learned local operator over the finest 9x9
+grid, a per-channel scaled-sigmoid head, the 54 whole-image statistics at the sample's own scale and with
+its own tint/gain/bake, those same statistics in the trunk as well as in the gate, the gate as a permission
+switch with its threshold fitted on dev, the metallicity hint as a control channel that overrides the gate
+at hint 0 or 1, and brightness/gamma jitter during training. It is the first run in this study to clear all
+three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075), metalness MSE
+**0.00320** (bar 0.0050), and both flagged external textures under 0.20 (`stronghold_wall01` 0.046,
+`rock_snow_01a` 0.159) - and it dominates every earlier run on the holdout, the external folder
+(no-metal 0.169, real-metal 0.129) and the monitor curve. 8.23 has the table and the caveat that this is a
+*budget* result, not an architecture result: nothing in the model changed from `r46_expo`. The page is
+`web/pbr_infer_r51_1b.html`.
 
-**What that trades away, honestly.** `r43_ship` (the same model without brightness jitter) scores
-better on the holdout - mean MSE 0.00683, metalness 0.00419, MAE 0.0165 - and on two external cases
-(`Nord_M_H02` 0.041 vs 0.349, steel folder 0.188 vs 0.234). It was not shipped: a metalness map that
-false-alarms on stone is a failure independent of its average error, and section 8.22 records the
-operator's decision to weight it that way.
+**One qualitative caveat on that recommendation, stated plainly.** `r46_expo` was shipped over the
+better-scoring `r43_ship` because the operator preferred its metalness map on a stone wall - it traced the
+raised stone faces and left the mortar at zero. `r51_1b` does not reproduce that at the default hint: on
+the same texture its map is 85.2 % below 0.1 (r46: 42.9 %), mean 0.046 against r46's 0.241, i.e. it is far
+more conservative on stone, and the raised-face relief only appears when the hint forces the gate open
+(`look/newtest/look_r51_1b_Tx_ex_strong.png` against `look_r46_expo_Tx_ex_strong.png`). On the no-metal
+label that is the correct behaviour, and it is where most of the external improvement comes from. Both
+maps were shown to the operator, who called `r51_1b` the new shippable model; the hint control still
+reaches the r46-type appearance when that is what is wanted. 8.22 records the earlier decision and why it
+went the other way at 25 M px.
+
+**What the older runs traded away.** `r43_ship` (the same model without brightness jitter, 25 M px) scores
+better on the holdout than `r46_expo` - mean MSE 0.00683, metalness 0.00419, MAE 0.0165 - and both are
+now superseded by `r51_1b` at a third of that error. The appearance-versus-average-error argument that
+decided 8.22 is therefore no longer a trade on the numbers; it is only a trade on that one qualitative
+case.
 
 **What the headline does not say, and section 8.18 does.** Correct in-distribution now means correct
 *per pixel*, not just per material, but the external folder still fails: false metal on hand-painted
@@ -1461,33 +1474,140 @@ stage by stage in `work/batch_profile.py`:
 | dihedral permutation + copy | 2.53 |
 | `colour_feats` (a numpy -> torch -> numpy round trip) | 0.71 |
 | tint, gain, gamma, hint dropout, concatenations | ~6 |
-| target / statistics / smooth-metal gathers | 0.03 |
+| target / statistics / smooth-metal gather | 0.03 |
 
 Rewriting that in numpy (`sample_fast`, exact: statistics block differs by 0.0 and the whole input
 matches to 0) makes it **slower, 12.3 ms**, because the arithmetic is elementwise over ~0.7 M floats and
 one core is the limit. The batch builder is therefore the wrong thing to micro-optimise; it wants to be
 on the GPU.
 
-`work/tg_train_poc.py` and `work/tg_batch_test.py` show what the device gives, all on the RX 6800 through
-tinygrad's CL backend, everything jitted with `TinyJit`:
+`work/tg_train.py` is the working device trainer (tinygrad 0.14, `DEV=CL`, RX 6800): the pool rows, the
+targets, the statistics tables and the baked flags live on the device, and one `TinyJit` graph per step
+covers the batch build, the forward, the loss, the backward and the optimiser. It produces ordinary run
+directories (`config.json`, `curve.json`, `log.jsonl`, `best.pt`, `last.pt`) so its numbers sit in the
+same table as every CPU run.
+
+**Component timings** (`work/tg_batch_test.py`, `work/gemm_bench.py`):
 
 | | CPU (torch) | GPU (tinygrad CL) |
 |---|---|---|
-| model step, fwd+bwd+Adam, 1024 rows | 13.2 ms | **2.1 ms** (6.3x) |
+| model step, fwd+bwd, 1024 rows | 13.2 ms | **2.1 ms** (6.3x) |
 | batch build (gather + tint + gain + gamma + chroma), jitted | 10.8 ms | **0.29 ms** (37x) |
-| full step | 23.9 ms | **~2.4 ms** (projected, ~10x) |
+| gather by a device index *outside* a jit | - | 2.81 ms (the sync dominates) |
 
-The GPU model step is verified against PyTorch to 3.4e-6 on the same batch, and the batch timing uses a
-non-zero device pool so the gather cannot be folded away. Caveats, stated: the device batch test uses a
-stand-in for the chroma reduction (slots 0..8 rather than `ZERO_SLOT`) and omits the baked-flag and
-statistics gathers; all of those are the same cheap device ops. Gathering by a device index *outside* a
-jit costs 2.81 ms because of the sync — inside the graph it is what makes 0.29 ms possible, so the whole
-step has to be jitted, with the augmentation parameters (a few hundred floats) passed in as inputs.
+Those numbers do not add up to a 2.4 ms step, and the first version of this section wrongly projected
+that they would. The full step is **22.2 ms** at 1024 px, because a training step is not
+forward-plus-batch: it also has to update 196 808 parameters and carry the optimiser state, and inside a
+captured graph that is the expensive part. Five separate defects had to be found before the device step
+reproduced the CPU one; each was caught by a measurement, not by reading the code.
 
-Two things this changes. The pixel budget has been the binding constraint on every result in this study
-(8.22's gains were a schedule effect), and a 10x cheaper step turns 30 M px into 300 M px at the same
-wall clock. And `sample_fast` is kept in `train.py` as the reference implementation of the batch
-arithmetic for the device port: it is exact, it is just not faster on one core.
+| # | defect | how it showed | fix |
+|---|---|---|---|
+| 1 | batch build on the host between two `realize()` calls | 87 ms/step, most of it host sync | whole batch builder inside the jit: **1.19e-07** against the numpy reference, and **bit-identical** to `PoolBatcher.sample()` for the same seed (`work/batch_parity.py`: 0.0 difference on hint, samples, chroma and statistics) |
+| 2 | training-mode BatchNorm written as an in-place store of the running statistics | the statistics advanced for two steps and then froze (`work/tg_bn_probe.py`), so every monitor was evaluated with a half-initialised BatchNorm | the running statistics are a step input and a step output: **1.5e-08** (mean) and 8.3e-07 (var) against torch `train()` over 8 steps |
+| 3 | the optimiser only held `trunk/out/g1/g2` | 1668 parameters (the `c1`/`c2` filters and both BatchNorm affine pairs) were never trained; monitor MSE at 6 M px **0.02505 vs the torch recipe's 0.01119** | `model.parameters()` is exactly 196 808 and all of it is optimised (asserted) |
+| 4 | Adam's step folded into one scalar `lr * sqrt(1-b2^t)/(1-b1^t)` with `eps` outside the scaling | first step exact, then a drift of about one `lr` per step; element with `|g| = 3e-9` moved **4.4x** less than torch's (`work/tg_adam_probe.py`) | torch's exact form, `eps` scaled by `sqrt(1-b2^t)`: every element matches, including the near-zero-gradient one |
+| 5 | parameter updates as in-place `Tensor.assign` | a store whose value comes from `backward()` does not reliably replay inside a captured graph (`work/tg_jit_store.py`: the plain store replays, the plain gradient replays, the two together do not) | the whole training state - weights, first and second moments, BatchNorm statistics - is threaded through the graph interface as four flat tensors. Nothing is stored in place |
+
+The result is a step that is the CPU recipe, measured rather than asserted: ten consecutive steps from
+the same initialisation on the same batches give **identical losses to six decimals** and parameters
+agreeing to **3.9e-06 at worst, 1.5e-08 typical** (`work/tg_train_parity.py`). Float32 summation order
+still differs between the two machines, so a 30 M px trajectory is not bit-identical - only the step is.
+
+**Measured, 30 M px, the same recipe as `r48_long`** (fresh, seed 0, `--weighted --gate_lambda 1.0
+--stats_scale --stats_aug --expo --clip 1.0`, 29 297 steps x 1024 px):
+
+| | wall | ms/step | best mon MSE | final mon MSE | hold r/ao/m | hold mean | hold metal MAE |
+|---|---|---|---|---|---|---|---|
+| `r48_long` (torch, CPU) | 748 s | 25.5 | 0.00731 | 0.00740 | 0.01011 / 0.00821 / 0.00540 | 0.00791 | 0.0194 |
+| `r49_gpu` (tinygrad, RX 6800) | **660 s** | **22.2** | **0.00685** | 0.00691 | 0.00998 / 0.00818 / 0.00546 | **0.00787** | 0.0196 |
+
+The two are the same model within run noise (the two curves cross repeatedly; 6.3 % on the best monitor
+value is the size of the effect seed 0 vs seed 1 had, 8.22). On the external folder `r49_gpu` gives
+no-metal folder mean 0.194 and real-metal folder mean 0.169, against `r48_long`'s 0.229 / 0.228 and
+`r46_expo`'s 0.255 / 0.234; the rendered sheet
+(`look/newtest/ext_test_yesmetal_r49_gpu_best.png`) is indistinguishable from `r48_long`'s: the same
+raised plates, rims and studs traced, the same flat "the whole object is steel" masks only partly
+filled, and the same amplification of the appearance prior at hint 1.
+
+The port is worth its keep only at larger batches, where the 196 k-parameter update stops dominating.
+**Saturation is the whole story, and it is a loop-structure question before it is a batch-size one.**
+The training loop originally realized the step's five outputs separately, which is four extra device
+round trips per step; one schedule and one wait per step (`Tensor.realize(*res)`) is the difference
+between a GPU that sits idle between kernels and one that does not (`work/tg_bs_probe.py`):
+
+| px/step | enqueue only | four realizes (old loop) | one realize (now) |
+|---|---|---|---|
+| 1024 | 8.8 ms (117 px/ms) | 23.1 ms (44) | 23.4 ms (44) |
+| 4096 | 13.8 ms (297) | 39.7 ms (103) | 36.6 ms (112) |
+| 8192 | 15.4 ms (532) | 63.3 ms (129) | 50.3 ms (163) |
+| 16384 | 11.8 ms (1386) | 111.6 ms (147) | 71.6 ms (229) |
+| 32768 | 16.6 ms (1970) | 172.0 ms (191) | 106.5 ms (308) |
+| 65536 | 23.9 ms (2748) | 336.5 ms (195) | 196.6 ms (333) |
+
+The host side is B-independent (16-24 ms of python and graph construction), so it is nearly all idle
+time at 1024 px and nearly all overlapped at 32768. **308 px/ms at 32768 px per step, 7.7x the CPU's
+40 px/ms**, and 960 M px - 32x any run in this study - costs 54 minutes.
+
+Batch size changes the *regime*, not just the wall clock, so the arms below are compared on the **step**
+axis, at a fixed 7324 updates, with the learning rate scaled as `sqrt(B/1024)` (8.22's schedule is a
+cosine over steps, so the step count is the unit of training):
+
+| px/step | pixels seen | lr | best monitor MSE |
+|---|---|---|---|
+| 1024 | 7.5 M | 3e-3 | 0.01085 |
+| 4096 | 30 M | 6e-3 | **0.00806** |
+| 32768 | 240 M | 1.7e-2 | (same trajectory at step 1464: 0.01508 vs 0.01489) |
+
+At an equal number of updates the larger batch is better, not worse: 32x more data per update bought
+26 % on the monitor metric at 4096 px/step, and 32768 is level with it per step while being three times
+cheaper per pixel. That is the justification for the long runs, and it is why every "worse per pixel"
+comparison of a big-batch run against a 1024 px/step one is an artefact of the axis - one update on
+32 768 pixels is not the same experiment as 32 updates on 1024, and it is not meant to be.
+
+**What the extra pixels bought.** `r51_1b` is the same architecture, the same recipe and the same seed
+as `r48_long`, with the pixel budget multiplied by 32 (960 M px, 29 297 steps of 32 768 px, lr 1.7e-2 =
+`sqrt(32)` x 3e-3, 50.5 minutes, 4.4x the CPU run's wall clock for 32x its pixels):
+
+| | `r48_long` (30 M px) | `r51_1b` (960 M px) | change |
+|---|---|---|---|
+| holdout r / ao / m MSE | 0.01011 / 0.00821 / 0.00540 | **0.00578 / 0.00613 / 0.00320** | -43 % / -25 % / -41 % |
+| holdout mean MSE | 0.00791 | **0.00504** | -36 % |
+| holdout metalness MAE | 0.0194 | **0.0129** | -34 % |
+| best monitor MSE | 0.00731 | **0.00489** | -33 % |
+| external no-metal folder | 0.229 | **0.169** | -26 % |
+| external real-metal folder | 0.228 | **0.129** | -43 % |
+| `stronghold_wall01` (flagged) | 0.190 | **0.046** | -76 % |
+| `stronghold_wall03` | 0.244 | **0.099** | -59 % |
+| `rock_snow_01a` (flagged) | 0.320 | **0.159** | -50 % |
+| `Nord_M_H02` | 0.053 | 0.076 | +43 % |
+
+This is the first run in the study to clear all three pre-registered criteria at once (holdout mean MSE
+<= 0.0075, metalness MSE <= 0.0050, and both flagged external textures < 0.20), and it is a training
+budget result, not an architecture result: nothing about the model changed. Every earlier conclusion
+about which architecture or which augmentation is better was measured at 25-30 M px, which is where this
+curve was still descending steeply - so those rankings are recommendations *at that budget*, and the
+ones near the top deserve re-running here.
+
+That is exactly why the projection error earlier in this section mattered, and why it was worth six
+failures to get the step right: the difference between 40 px/ms and 308 px/ms is the difference between
+"the pixel budget is the binding constraint" and "it is not".
+
+Looking at the rendered sheet it is the same model with cleaner shapes, not a different failure mode:
+the buckles, rings, studs and the sabre blade are traced more tightly, the hint-1 column no longer blows
+the appearance prior out to a bright grain, and the gauntlet and belt-button fills now read as the
+operator's masks. One new-looking false positive is worth recording: on a repeating ornate frame in the
+no-metal folder the model paints a **bright checkerboard** of metal, i.e. it fires on a regular geometric
+motif rather than on shading - `look/newtest/ext_test_nometal_r51_1b_best.png`, tenth row.
+
+Two caveats, so the table is not read as more than it is. The device step is *equal* to the CPU recipe
+(r49_gpu above) at the small batch; the long run's gain is the budget, and the same budget would buy the
+same result on the CPU given 7.5 h. And the component projections in the first version of this section
+(`~2.4 ms/step, ~10x`) were wrong by 9x: they measured the forward and the batch builder and assumed the
+optimiser was free, when inside a captured graph the optimiser is the part that does not compose.
+`sample_fast` stays in `train.py` as the reference implementation of the batch arithmetic for anyone
+porting this again.
+
 
 ## 9. Failure log
 
@@ -1521,6 +1641,8 @@ arithmetic for the device port: it is exact, it is just not faster on one core.
 | the first coarse-lattice holdout evaluator | it printed nothing for nine minutes and looked hung, so it was killed | it printed only once per complete 384-set pass, and each pass built a full-image map it did not need. Rewritten to evaluate only at the sample points (706 s for all three strides) with progress lines every 48 sets |
 | measuring metalness structure on crops with `INF.full_map` | the gate came back closed on 61 of 61 mixed-metal materials and the mask looked no better than a constant; both were artefacts | `full_map` recomputes the 54 statistics from the image it is handed, so a crop gets the *crop's* fingerprint and the gate - whose whole input is that vector - is asked a different question than in training. Predictions on crops must pass the material's own statistics (`work/pbrnet/statpredict.py`, the way `evaluate.py` does). After the fix the same measurement gives gate 1.000 on all 69 mixed materials and IoU 0.569 |
 | reading `coarse_map(...)[0]` and calling it "base metalness" | it gave corr(base metalness, target metalness) = -0.20 and a whole wrong conclusion that the pre-gate trunk is uninformative about metalness | `coarse_map` returns the three channels in r/ao/m order, so index 0 is roughness - which is why the "metalness" it measured tracked roughness at 0.69. Channel 2 gives +0.383. Assert `shape[0] == 3` and index the channel by name |
+| projecting a GPU step time from component timings (8.23) | the report said ~2.4 ms/step and ~10x; the first real step was 22 ms, 9x off, and the device trainer trained 2.2x slower than the CPU recipe for five separate reasons | the projection measured the forward and the batch builder and assumed the optimiser and device synchronisation were free. A step is a whole thing: time the assembled loop, and expect the parts that are not pure compute - state update, marshalling, round trips - to dominate at small batches. The corrected numbers are in 8.23 |
+| judging big-batch runs on the pixel axis | a 32768 px/step run looked "behind" r48 at 48 M px (0.0151 vs 0.0074) and I nearly stopped it as a regression | one update on 32 768 pixels is not the same experiment as 32 updates on 1024; the schedule is a cosine over *steps*, so the step count is the unit of training. At a fixed 7324 updates the big batch is **better** (0.00806 vs 0.01085). Compare arms on the axis the schedule actually uses, and state the axis in the table |
 | launching five-minute measurement passes before checking the setup | four long passes were spent on a script whose channel index, statistics input or hint alignment was wrong, and each was only discovered after it finished | verify the harness on ~3 materials at 64 px with printed assertions (`work/metal_diag.py --selftest`), then run the full pass with every line tee'd to a log file and read it afterwards |
 
 ## 10. Reproduction

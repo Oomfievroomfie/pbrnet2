@@ -18,6 +18,7 @@ data/
 # --- environments -------------------------------------------------------------------
 .uvcache/
 work/.venv/
+.tgc/            # tinygrad kernel cache (XDG_CACHE_HOME for the GPU trainer)
 __pycache__/
 *.pyc
 

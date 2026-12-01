@@ -1,0 +1,11 @@
+{
+ "tag": "r51_1b",
+ "model": "descrconvgate_stat9hint2st2",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3029.463337900117,
+ "best_macro_mse": 0.004891846074271624,
+ "best_step": 24888,
+ "backend": "tinygrad-CL"
+}

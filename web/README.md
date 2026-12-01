@@ -1,9 +1,12 @@
 # Web frontend generator
 
 `work/gen_web.py` reads a trained run and writes one self-contained HTML file: weights embedded,
-WASM kernels embedded, no server, no dependencies. It currently generates the shippable model,
-`runs/r46_expo` -> `web/pbr_infer_r46_expo.html` (1115 KB).
+WASM kernels embedded, no server, no dependencies. It currently generates the recommended model,
+`runs/r51_1b` -> `web/pbr_infer_r51_1b.html` (1115 KB); the earlier shippable one,
+`runs/r46_expo` -> `web/pbr_infer_r46_expo.html`, is kept beside it because the two differ on the
+qualitative stone-wall appearance that `REPORT.md` 8.22 and 8.23 discuss.
 
+    python work/gen_web.py --run runs/r51_1b --out web/pbr_infer_r51_1b.html
     python work/gen_web.py --run runs/r46_expo --out web/pbr_infer_r46_expo.html
 
 ## What the page does, in order
@@ -55,7 +58,7 @@ result instead of re-running the model.
 `work/verify_web.py` generates the page, then runs the same JS in node against PyTorch on a crop of a
 real texture, for both boundary modes and hints 0/0.5/1:
 
-    python work/verify_web.py r46_expo AA3_cauldron 96
+    python work/verify_web.py r51_1b AA3_cauldron 96
 
 Current result: max |diff| <= 1.4e-4, mean 4e-6, zero NaNs, all six cases.
 
