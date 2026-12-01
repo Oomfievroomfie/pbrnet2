@@ -35,7 +35,8 @@ DATA = ROOT / "data"                       # override with --data (see work/buil
 POOL = DATA / "baseline_pool"
 COUNT_BY_SCALE = (1000, 500, 250)          # build_pool.py: 1x, 0.5x, 0.25x per set
 GATE_SHIFT = -0.5                          # section 8.21; the checkpoint's class carries it
-CH = np.arange(54) % 3                     # statistic j's channel in the 54-block
+CH = np.arange(54) % 3                     # (unused: the 54 statistics block is gone)
+CHT = np.arange(192) % 3                   # thumbnail column j's channel
 
 
 # --------------------------------------------------------------------------- model
@@ -260,9 +261,12 @@ class GPUData:
         self.baked_d = Tensor(baked_np).realize() if baked_np is not None else None
 
         self.stats_scales = None
-        if stats_scale:
-            self.stats_scales = Tensor(np.load(DATA / "gstats_scales.npy")).realize()
-        self.gstats = Tensor(np.load(DATA / "gstats.npy")).realize()
+        self.thumbs = None
+        th_p = DATA / "thumb8.npy"
+        if th_p.exists():
+            # (nsets, 3 scales, 2 bakes, 8, 8, 3) - the per-set summary as values, not statistics
+            self.thumbs = Tensor(np.load(th_p)).realize()
+        self.gstats = None
         self.baked_scales = None
         bs = DATA / "gstats_baked_scales.npy"
         if stats_aug and bs.exists():
@@ -433,29 +437,29 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B,
                    (c[:, :, 1] - c[:, :, 2]).reshape(B, 9, 1), dim=2).reshape(B, 27))
 
     si = data.setidx_d[sel]
-    g = data.stats_scales[si, data.row_scale_d[sel]] if data.stats_scales is not None \
-        else data.gstats[si]
-    if data.baked_scales is not None:
-        gb = data.baked_scales[si, data.row_scale_d[sel]]
-        baked = data.baked_d[sel].float().reshape(B, 1)
-        g = gb * baked + g * (1 - baked)
-    if data.stats_aug:
-        # clipped to [0, 1] after tint and after gain, the same points as work/train.py: the input at
-        # inference is 8-bit, so a photometric op can only saturate
-        g = (g * tint[:, data.ch_t]).clip(0, 1)
-        g = (g * gain.reshape(B, 1)).clip(0, 1)
+    if data.thumbs is not None:
+        # The per-set summary is a thumbnail *image*, not statistics: it goes through exactly the same
+        # per-pixel chain as the sampled colours above (tint -> gain -> hue/saturation matrix -> gamma,
+        # clipped at each step). That is the whole point of using values - there is nothing left to
+        # transform separately, so an augmented sample cannot be paired with an un-augmented summary.
+        th = data.thumbs[si, data.row_scale_d[sel]]                 # (B, 2 bakes, 8, 8, 3)
+        baked_t = data.baked_d[sel].float().reshape(B, 1, 1, 1) if data.baked_d is not None else 0.0
+        th = th[:, 0] * (1 - baked_t) + th[:, 1] * baked_t          # [2 bakes] -> the row's variant
+        th = th.reshape(B, 64, 3)
+        th = (th * tint.reshape(B, 1, 3)).clip(0, 1)
+        th = (th * gain.reshape(B, 1, 1)).clip(0, 1)
         if amix is not None:
-            # the same linear colour map the pixels got, on the summary: means exactly (A m) and
-            # standard deviations through the variances (sqrt(diag(A diag(var) A^T))). The summary
-            # cannot follow a gamma or a clip, and those stay the known residual.
-            s = g.reshape(B, 9, 2, 3)
-            mean = mat3(amix, s[:, :, 0, :], B)
-            v = s[:, :, 1, :] * s[:, :, 1, :]                      # variances in
-            std = mat3(amix, v, B, square=True)                     # sum_j A_ij^2 var_j
-            std = (std.clip(1e-8, None) ** 0.5)
-            g = mean.reshape(B, 9, 1, 3).cat(std.reshape(B, 9, 1, 3), dim=2).reshape(B, 54)
+            th = mat3(amix, th, B).clip(0, 1)
+        thp = (th ** gam.reshape(B, 1, 1)).clip(0, 1)
+        th = thp * gmask.reshape(B, 1, 1) + th * (1 - gmask.reshape(B, 1, 1))
+        aux = th.reshape(B, 192)
+    else:
+        aux = None
 
-    x = hint.cat(rgb.reshape(B, 669), chroma, g, dim=1)
+    if aux is None:
+        raise RuntimeError("this build has no per-set summary: the 54-number statistics were removed "
+                           "because they cannot be augmented (see AGENTS.md section 2)")
+    x = hint.cat(rgb.reshape(B, 669), chroma, aux, dim=1)
     return x, data.tgt[sel].float(), data.has_metal_d[si].reshape(B, 1)
 
 
@@ -478,22 +482,18 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
                        c[:, :, 1] - c[:, :, 2]], -1).reshape(B, 27)
     si = data.setidx[sel]
     rs = data.row_scale[sel]
-    g = data.stats_scales.numpy()[si, rs] if data.stats_scales is not None else data.gstats.numpy()[si]
-    if data.baked_scales is not None:
-        gb = data.baked_scales.numpy()[si, rs]
-        baked = data.baked_d.numpy()[sel][:, None].astype(np.float32)
-        g = gb * baked + g * (1 - baked)
-    if data.stats_aug:
-        g = np.clip(g * tint[:, CH], 0, 1)
-        g = np.clip(g * gain[:, None], 0, 1)
-        if amix is not None:
-            A = np.asarray(amix, np.float32).reshape(B, 3, 3)
-            s = g.reshape(B, 9, 2, 3)
-            mean = np.einsum("bij,bnj->bni", A, s[:, :, 0, :])
-            var = np.einsum("bij,bnj->bni", A * A, s[:, :, 1, :] ** 2)
-            std = np.sqrt(np.maximum(var, 1e-8))
-            g = np.stack([mean, std], 2).reshape(B, 54)
-    x = np.concatenate([hint, rgb.reshape(B, 669), chroma, g], 1).astype(np.float32)
+    th = data.thumbs.numpy()[si, rs]                       # (B, 2 bakes, 8, 8, 3)
+    baked = data.baked_d.numpy()[sel].astype(np.float32).reshape(B, 1, 1, 1)
+    th = th[:, 0] * (1 - baked) + th[:, 1] * baked
+    th = th.reshape(B, 64, 3)
+    th = np.clip(th * tint[:, None, :], 0, 1)
+    th = np.clip(th * gain[:, None, None], 0, 1)
+    if amix is not None:
+        A = np.asarray(amix, np.float32).reshape(B, 3, 3)
+        th = np.clip(np.einsum("bij,bnj->bni", A, th), 0, 1)
+    th = np.clip(th ** gam[:, None, None], 0, 1) * gmask[:, None, None] + th * (1 - gmask[:, None, None])
+    th = th.reshape(B, 192)
+    x = np.concatenate([hint, rgb.reshape(B, 669), chroma, th], 1).astype(np.float32)
     return x
 
 
@@ -516,8 +516,10 @@ def selftest(a, data, sd, perms, zero_idx, rng):
 
     model = GPUModel(sd)
     tm = M.build(a.model)
-    tm.load_state_dict(torch.load(ROOT / "runs" / a.init / "best.pt", map_location="cpu",
-                                  weights_only=True))
+    # compare tinygrad's forward against torch's on the *same* weights, which is the check that matters.
+    # (Loading runs/<init>/best.pt here only worked while every model had the same shapes; a new
+    # architecture has nothing to load, and comparing against a different model's weights is wrong.)
+    tm.load_state_dict({k: torch.as_tensor(v) for k, v in sd.items()}, strict=False)
     tm.eval()
     with torch.no_grad():
         ref = tm.predict(torch.from_numpy(x_ref)).numpy()

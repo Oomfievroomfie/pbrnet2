@@ -735,6 +735,80 @@ class DescrConvGateStat9Hint2Stats(DescrConvGateStat9HintStats):
         return (1.0 - t) * learned + t * hint
 
 
+class DescrConvGateThumb8Hint2(DescrConvGateNet):
+    """The per-set summary as *values*: an 8x8x3 box thumbnail instead of the 54 statistics.
+
+    Why this exists: a mean or a standard deviation cannot be moved by a per-pixel augmentation function,
+    so a summary made of moments cannot be shown the augmented form of the sample it describes - there is
+    no rule turning the moments of `x` into the moments of `f(x)` for a nonlinear or clipping `f`. An
+    augmented image paired with un-augmented moments is a training pair that cannot occur at inference,
+    and it is a per-image identifier that no augmentation can destroy. A thumbnail is a small *image*, so
+    the one per-pixel function the sampled colours get applies to it directly and identically.
+
+    Layout, matching what `work/tg_train.py:build_batch` assembles:
+        hint (3) + rgb (669) + chroma (27) + thumbnail (192)     = 891 columns
+    The thumbnail is what the gate reads, what `head9` reads, and what the trunk gets, so nothing in the
+    model consumes a quantity that could not have been augmented.
+
+    `head9` here is refitted on the thumbnail input (`data/stathead_thumb8.npz`,
+    `work/train_stathead_thumb.py`); the old 54 -> 9 weights would be an untrained component against this
+    input.
+    """
+
+    out_act = "scaled"
+    stat_dim = 9
+    thumb_dim = 192
+    pre_end = 699 + 192            # end of the thumbnail block in the input vector
+    head_dim = 192                 # head9's input width
+
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+        DescrConvGateNet.__init__(self, hidden, hid)
+        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / "stathead_thumb8.npz")
+        for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
+            self.register_buffer(f"sh_{key}", torch.from_numpy(np.asarray(ck[key], np.float32)))
+        first = self.trunk[0]
+        self.trunk[0] = nn.Linear(first.in_features + self.thumb_dim + self.stat_dim,
+                                  first.out_features)
+        self.in_dim = self.in_dim + self.thumb_dim + self.stat_dim
+        self.g1 = nn.Linear(self.thumb_dim + 1 + self.stat_dim, 32)
+        self.g2 = nn.Linear(32, 1)
+        nn.init.zeros_(self.g2.weight)
+        nn.init.constant_(self.g2.bias, 2.0)
+        self.gate_shift = -0.5
+
+    def head9(self, g):
+        """Thumbnail values -> nine per-material output statistics in raw units."""
+        z = (g - self.sh_mu) / self.sh_sd
+        z = torch.tanh(z @ self.sh_w0.T + self.sh_b0)
+        z = torch.tanh(z @ self.sh_w1.T + self.sh_b1)
+        z = z @ self.sh_w2.T + self.sh_b2 + self.sh_zmu
+        return torch.cat([torch.sigmoid(z[:, 0:3]), torch.exp(z[:, 3:9])], 1)
+
+    def gate(self, x):
+        th = x[:, 699 : self.pre_end]
+        s9 = self.head9(th)
+        hint = x[:, 0:1]
+        learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([th, hint, s9], 1))))
+                                + self.gate_shift)
+        t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
+        return (1.0 - t) * learned + t * hint
+
+    def forward(self, x, thumb=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError("descrconvgate_thumb8hint2 needs the full 891-column layout "
+                               "(hint+rgb+chroma+thumbnail)")
+        hint = x[:, 0:1]
+        th = x[:, 699 : self.pre_end]
+        s9 = self.head9(th)
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = hint
+        z = torch.cat([desc, chroma, self._local(desc), s9, th], 1)
+        base = self.head(self.out(self.trunk(z)))
+        self.last_base = base
+        self.last_gate = self.gate(x)
+        return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
+
+
 class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
     """Section 8.20: the image-level level is the statistics head's metalness mean, not a classifier.
 
@@ -1090,6 +1164,7 @@ REGISTRY = {
     "descrtex": DescrTexGateNet,
     "descrconv": DescrConvNet,
     "descrconvgate": DescrConvGateNet,
+    "descrconvgate_thumb8hint2": DescrConvGateThumb8Hint2,
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,

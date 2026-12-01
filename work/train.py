@@ -431,6 +431,13 @@ class PoolBatcher:
         if self.colour:
             d = torch.cat([d, D.colour_feats(d)], 1)
         if self.stats:
+            # The 54-number per-set statistics are removed, not deprecated. They are moments: a per-pixel
+            # augmentation function cannot be applied to them, so an augmented sample cannot be paired
+            # with an augmented summary, and any such sample leaks the unaugmented image into training.
+            # See AGENTS.md section 2 and REPORT 8.27. The per-set summary is now an 8x8x3 thumbnail of
+            # values (data/thumb8.npy), fed through the same per-pixel chain as the samples.
+            raise SystemExit("the 54-number statistics block is gone; use the thumbnail path in "
+                             "work/tg_train.py (--model descrconvgate_thumb8hint2)")
             si = self.setidx[sel]
             if self.stats_scales is not None:
                 g = np.array(self.stats_scales[si, self.row_scale[sel]], dtype=np.float32)
