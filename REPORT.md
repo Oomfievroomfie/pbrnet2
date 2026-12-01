@@ -30,10 +30,11 @@ three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075
 the enlarged catalogue (the 20 curated sets merged into `inputs/`, 8.26), with the clipped jitter. It is
 identical to `r51_1b` in distribution on the original 384 sets (holdout mean 0.00519 vs 0.00518) and much
 better on the external no-metal folder (0.110 vs 0.169, better on 23 of 33 images) - but it **under-detects
-metal**: recall inside the operator masks 0.347 -> 0.301, IoU 0.150 -> 0.096, mask error worse on 8 of 9
-metal assets, and `stronghold_wall01` regresses 0.046 -> 0.153. All 20 added sets are non-metal, so the
-trunk learned "less metal" globally. It ships as a page (`web/pbr_infer_r52_cat.html`) for evaluation, not
-as the model; `r51_1b` stands until the same idiom is added with metal in it. 8.26 has the tables.
+metal**: recall inside the operator's metalness maps 0.347 -> 0.301, IoU 0.150 -> 0.096, and an error
+against them worse on 8 of 9 metal assets, and `stronghold_wall01` regresses 0.046 -> 0.153. All 20 added
+sets are non-metal, so the trunk learned "less metal" globally. It ships as a page
+(`web/pbr_infer_r52_cat.html`) for evaluation, not as the model; `r51_1b` stands until the same idiom is
+added with metal in it. 8.26 has the tables.
 
 **The stone wall, corrected.** Two of the runs before `r51_1b` are easy to mix up here. The run that
 scored well on `Tx_ex_stronghold_wall01` is `r45_s9gate`: mean 0.023 at the default hint, every pixel below
@@ -86,7 +87,7 @@ statement of what the reference does and why.
 
 The 143 hand-assembled sets are 37 % of the catalogue but supply **64 of the 102 metalness maps**, and the
 ambientCG majority is procedural, so **essentially all of the metalness supervision in this study is
-authored by a person** - a hand-drawn mask on a photograph, or a node graph in Substance Designer. None of
+authored by a person** - a hand-drawn metalness map on a photograph, or a node graph in Substance Designer. None of
 it is a measurement of a physical surface, which is why the label statistics in 8.24 matter.
 The external test folder is hand-painted game art, i.e. nearest in kind to the hand-assembled third, not to
 the ambientCG two-thirds. All maps are resampled to the albedo's resolution and cached as uint8, both per set
@@ -495,7 +496,7 @@ the sheets rather than re-running models. Per-pixel difference between the two i
    brightness on the specular highlights and on the wall behind, never on the brass body; the conv
    models produce the cleanest silhouette of the six and then fill it with one level.
 5. Inside metal regions the descriptor models modulate metalness with the albedo relief, while GT
-   metalness is piecewise constant: a clean-but-slightly-wrong mask versus a speckled one, which is
+   metalness is piecewise constant: a clean-but-slightly-wrong region versus a speckled one, which is
    exactly the difference between usable and not.
 
 So the error is **region polarity and region level**, and the worst cases are warm-metal versus
@@ -1220,7 +1221,7 @@ ground-truth hints.
 ### 8.18 The metalness channel is a switch, not a map (external test set)
 
 `copyrighted_nocommit/` holds 42 hand-painted game textures, in two folders: 32 with **no metal** at
-all, and 10 with **real metal** and an operator's metalness mask for each. None of it is training data
+all, and 10 with **real metal** and an operator's metalness map for each. None of it is training data
 (`AGENTS.md` section 0); it is the first genuinely untainted test set in this study, and the model was
 fitted on 241 ambientCG sets plus 143 hand-assembled photograph sets (`AA*/AHM/AHT/AF_/AC_/AM_`), so it is
 not a completely foreign domain
@@ -1230,7 +1231,7 @@ either - the training set already contains daggers, knives, chainmail, gauntlets
 result below is a finding about the model and not about the domain.
 
 Prediction at the default hint 0.5, whole-image statistics (the train/test-consistent path), on the
-operator's masks:
+operator's metalness maps:
 
 | test folder | what was measured | result |
 |---|---|---|
@@ -1238,7 +1239,7 @@ operator's masks:
 | the same, upscaled to 1024 | mean predicted metalness | 0.30, i.e. it gets worse when the same picture is sampled more finely |
 | 10 real-metal textures, native size | metalness on steel | **0.001-0.038** on the gauntlet, shield, greave and sabre, all of which the operator marks 58-80 % metal |
 | the same, upscaled to 512-1024 | metalness on steel | 0.21-0.55 - the *same material* is answered oppositely at two resolutions |
-| 10 real-metal textures | IoU(pred > 0.5, operator mask) | 0.09-0.46, and 0.00 on four of them |
+| 10 real-metal textures | IoU(pred > 0.5, operator metalness map) | 0.09-0.46, and 0.00 on four of them |
 
 The scale sensitivity is the diagnostic. The gate's entire input is the 54-number whole-texture
 statistics table ("mean and std of each channel at nine octave levels, native resolution"), so
@@ -1258,7 +1259,7 @@ reading the gate and the pre-gate trunk separately (hint 1 forces the gate to ex
 | corr(pre-gate metalness mean, true metalness mean) | 0.383 |
 | pre-gate metalness mean, 309 materials with no metal | 0.306 |
 | pre-gate metalness mean, 35 materials that are mostly metal | 0.622 |
-| IoU(gated map > 0.5, truth > 0.5), 69 materials with a mixed truth mask | 0.569 (median 0.616) |
+| IoU(gated map > 0.5, truth > 0.5), 69 materials whose metalness map is mixed | 0.569 (median 0.616) |
 | IoU(pre-gate map > 0.5, truth > 0.5), same 69 | **0.669** (median 0.759) |
 | IoU of a constant all-metal map, same 69 | 0.467 |
 | how many of the 69 beat that constant | 47 |
@@ -1267,7 +1268,7 @@ The gate is a hard per-material switch that the trunk does not need and is bette
 was to fix the image-level metalness prevalence, which it does (corr 0.903 against 0.383), but it
 multiplies a field that is only weakly metal-sensitive and zeroes it wherever it closes, so on the
 materials where metal is local - rivets on a shield, a brass boss on a lantern, the metal parts of a
-suit - the mask is worse than the unmasked trunk and barely better than painting the whole map metal.
+suit - the gated output is worse than the ungated trunk and barely better than painting the whole map metal.
 The bulk MAE could not show this: with 299 of 384 materials containing no metal, a switch that is
 usually right about the material scores well on an average over pixels.
 
@@ -1281,8 +1282,8 @@ and `--base_metal 1.0` (729 s, best monitor MSE 0.00979 at step 17568):
 |---|---|---|
 | corr(pre-gate metalness mean, true mean) | 0.383 | **0.518** |
 | pre-gate mean, no-metal materials | 0.306 | 0.249 |
-| IoU(pre-gate mask, truth), mixed materials | 0.669 | 0.671 |
-| IoU(gated mask, truth), mixed materials | 0.569 | 0.568 |
+| IoU(pre-gate map, truth), mixed materials | 0.669 | 0.671 |
+| IoU(gated map, truth), mixed materials | 0.569 | 0.568 |
 | external no-metal folder, mean metalness | 0.231 | 0.241 |
 | external steel at native size | 0.001-0.038 | 0.002-0.065 |
 
@@ -1304,7 +1305,7 @@ not the trunk alone. Levers, with prices:
   which is a run and a metric risk on roughness/AO.
 
 None of these is a tuning change, and none is verified yet. The honest status of the priority channel is
-"correct on average per material, unreliable as a mask, and inverted on unfamiliar art styles".
+"correct on average per material, unreliable as a per-pixel map, and inverted on unfamiliar art styles".
 
 ### 8.19 Only one of the model's inputs was ever being augmented
 
@@ -1346,14 +1347,14 @@ and a pool rebuild (903 MB) is the price.
 
 At the 6 M pixel budget, with the scale fix already in (8.18):
 
-| arm | monitor MSE | mask IoU (mixed) | gate strictly between 0.1 and 0.9 | ext steel IoU |
+| arm | monitor MSE | metalness-map IoU (mixed) | gate strictly between 0.1 and 0.9 | ext steel IoU |
 |---|---|---|---|---|
 | scale-matched statistics | **0.0092** | **0.682** | 2 of 24 | 0.00 |
 | + tint/gain-consistent statistics | 0.0106 | 0.649 | **8 of 24** | 0.057 |
 
 So the photometric fix costs about 13 % of monitor MSE at this budget while making the gate behave like a
 calibrated number instead of a switch (8 of 24 materials land between the extremes, against 2) and giving
-the external steel mask its first nonzero IoU. Two opposing effects at a budget that is a quarter of the
+the external steel its first nonzero metalness-map IoU. Two opposing effects at a budget that is a quarter of the
 real one; it needs the full-length run to separate them.
 
 ### 8.20 Input fidelity, and why the image-level gate must stay a switch
@@ -1385,12 +1386,12 @@ With all three fixed and the 54 statistics fed to the trunk as well as the gate 
 | holdout MSE rough / AO / metal | 0.01483 / 0.01020 / 0.01526 | **0.00856 / 0.00773 / 0.00438** |
 | holdout mean MSE | 0.01343 | **0.00689** (-49 %) |
 | holdout metalness MAE | 0.0303 | **0.0174** (-43 %) |
-| mask IoU on the 69 mixed-metal materials (constant map = 0.467) | 0.569 | **0.843** |
+| metalness-map IoU on the 69 mixed-metal materials (constant map = 0.467) | 0.569 | **0.843** |
 | corr(predicted metalness mean, truth) | 0.903 | **0.964** |
 | monotone hint response | 40/40 | 26/40, the violations being <= 3 % falls on materials that are already metal, while hint 1 on wood/brick rises 0.000 -> 0.266 / 0.117 |
 
 The external folder does not improve with it: false metal on the no-metal textures 0.262 (r33: 0.231),
-steel at native size 0.109 (r33: 0.009), steel mask IoU 0.156 (r33: 0.00). Per texture the change is
+steel at native size 0.109 (r33: 0.009), steel metalness-map IoU 0.156 (r33: 0.00). Per texture the change is
 mixed in exactly the way the gate predicts: `TX_B_N_Nord_M_H02` 0.255 -> 0.041 (better),
 `Tx_ex_stronghold_wall01` 0.000 -> 0.388 and `Tx_BM_rock_snow_01a` 0.162 -> 0.492 (worse).
 
@@ -1505,7 +1506,7 @@ is the same ceiling effect as 8.20 in a different guise.
 Shipped as `gate_shift = -0.5` (a logit offset in `DescrConvGateStat9Hint2Stats.gate`), carried in the
 export as `META.gate_shift` and applied by the page, so PyTorch and the page still agree to 1.2e-4 over
 the six verification cases. Holdout: metalness MSE 0.00438 -> **0.00419**, metalness MAE 0.0174 ->
-**0.0165**, holdout mean MSE 0.00689 -> **0.00683**, mask IoU unchanged at 0.841.
+**0.0165**, holdout mean MSE 0.00689 -> **0.00683**, metalness-map IoU unchanged at 0.841.
 
 What this does *not* fix: the two textures that regressed (0.379 -> 0.330 and 0.492 -> 0.490). Their
 problem is the trunk's pre-gate metalness (~0.4 on a stone wall), which no gate constant can repair; the
@@ -1664,7 +1665,7 @@ value is the size of the effect seed 0 vs seed 1 had, 8.22). On the external fol
 no-metal folder mean 0.194 and real-metal folder mean 0.169, against `r48_long`'s 0.229 / 0.228 and
 `r46_expo`'s 0.255 / 0.234; the rendered sheet
 (`look/newtest/ext_test_yesmetal_r49_gpu_best.png`) is indistinguishable from `r48_long`'s: the same
-raised plates, rims and studs traced, the same flat "the whole object is steel" masks only partly
+raised plates, rims and studs traced, the same flat "the whole object is steel" regions only partly
 filled, and the same amplification of the appearance prior at hint 1.
 
 The port is worth its keep only at larger batches, where the 196 k-parameter update stops dominating.
@@ -1733,7 +1734,7 @@ failures to get the step right: the difference between 40 px/ms and 308 px/ms is
 Looking at the rendered sheet it is the same model with cleaner shapes, not a different failure mode:
 the buckles, rings, studs and the sabre blade are traced more tightly, the hint-1 column no longer blows
 the appearance prior out to a bright grain, and the gauntlet and belt-button fills now read as the
-operator's masks. One new-looking false positive is worth recording: on a repeating ornate frame in the
+operator's metalness maps. One new-looking false positive is worth recording: on a repeating ornate frame in the
 no-metal folder the model paints a **bright checkerboard** of metal, i.e. it fires on a regular geometric
 motif rather than on shading - `look/newtest/ext_test_nometal_r51_1b_best.png`, tenth row.
 
@@ -1866,9 +1867,9 @@ weights untouched - the new sets are ordinary training data, 1.4 % of draws for 
 for fourteen and 2.7 % for sixteen. Three seeds per arm, medians compared (`work/median_compare.py`). The
 base arm does not depend on `inputs2` at all, so it is run once and shared by all three tests. The external
 metrics are the predicted metalness level at the default hint averaged over the 35 no-metal and 10 real-metal
-images (`level`), and the mean absolute error against the operator's metalness mask at hint 1 (`mask MAE`).
+images (`level`), and the mean absolute error against the operator's metalness map at hint 1 (`map MAE`).
 
-| arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+| arm | monitor best MSE | external no-metal level | external metal level | metal map MAE |
 |---|---|---|---|---|
 | base 384 (shared) | 0.0173 / 0.0169 / 0.0197 -> **0.01730** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
 | plus 8 sets (392) | 0.0201 / 0.0170 / 0.0165 -> 0.0170 | 0.201 / 0.195 / 0.213 -> 0.2006 | 0.212 / 0.168 / 0.199 -> 0.1992 | 0.354 / 0.351 / 0.351 -> 0.3512 |
@@ -1876,7 +1877,7 @@ images (`level`), and the mean absolute error against the operator's metalness m
 | plus 16 sets (400) | 0.0173 / 0.0170 / 0.0173 -> **0.01728** | 0.168 / 0.143 / 0.149 -> **0.1494** | 0.140 / 0.126 / 0.126 -> **0.1261** | 0.360 / 0.342 / 0.377 -> **0.3599** |
 
 **Eight sets: no effect.** The levels move in the unhelpful direction (+1.8 % no-metal, +19.7 % metal) with
-one seed of three improving, while the mask error improves 4.1 % with all three improving. The readings
+one seed of three improving, while the map error improves 4.1 % with all three improving. The readings
 contradict each other and the magnitudes sit inside the between-seed spread, so nothing is established.
 
 **Fourteen sets: the external levels fall.** No-metal **0.1970 -> 0.1714 (-13.0 %)**, metal **0.1664 ->
@@ -1886,8 +1887,8 @@ other way, 0.01730 -> 0.01861 (+7.6 %).
 **Sixteen sets - the two extra paintings added - the effect is larger and the monitor cost is gone.** No-metal
 **0.1970 -> 0.1494 (-24.2 %)**, metal **0.1664 -> 0.1261 (-24.2 %)**, all three seeds improving with
 non-overlapping ranges (no-metal 0.143-0.168 against 0.195-0.199; metal 0.126-0.140 against 0.162-0.175),
-mask error unchanged (0.3663 -> 0.3599, better in 2 of 3), monitor **0.01730 -> 0.01728**. The model is not
-losing metal where the operator's mask says metal exists; it is putting less metal on the external folder
+map error unchanged (0.3663 -> 0.3599, better in 2 of 3), monitor **0.01730 -> 0.01728**. The model is not
+losing metal where the operator's metalness map says metal exists; it is putting less metal on the external folder
 overall, which is the appearance prior weakening.
 
 **What this is and is not.** Three seeds, same recipe, one variable, so the direction is credible for the
@@ -1899,13 +1900,13 @@ content, and the run does not isolate which kind does the work.
 **Rerun after the jitter was clipped to [0, 1] (8.20).** The clip changes the augmentation for every arm, so
 the whole 3 x 2 was rerun (`v*`, same seeds, same budget):
 
-| arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+| arm | monitor best MSE | external no-metal level | external metal level | metal map MAE |
 |---|---|---|---|---|
 | base 384, clipped | 0.0221 / 0.0200 / 0.0166 -> **0.02001** | 0.203 / 0.213 / 0.202 -> **0.2029** | 0.162 / 0.178 / 0.167 -> **0.1671** | 0.387 / 0.355 / 0.386 -> **0.3856** |
 | plus 400, clipped | 0.0193 / 0.0168 / 0.0174 -> **0.01736** | 0.158 / 0.160 / 0.166 -> **0.1597** | 0.142 / 0.130 / 0.127 -> **0.1304** | 0.363 / 0.367 / 0.371 -> **0.3673** |
 
 The new-data effect survives the fix and is unchanged in size: **no-metal 0.2029 -> 0.1597 (-21.3 %)** and
-**metal 0.1671 -> 0.1304 (-21.9 %)**, both with all three seeds improving and non-overlapping ranges; mask
+**metal 0.1671 -> 0.1304 (-21.9 %)**, both with all three seeds improving and non-overlapping ranges; map
 error 0.3856 -> 0.3673 (better in 2 of 3); monitor 0.02001 -> 0.01736 (better in 2 of 3).
 
 **Was clipping a regression or a feature at this budget? A small regression, on every metric, for the base
@@ -1916,7 +1917,7 @@ arm:**
 | monitor best MSE | 0.01730 | 0.02001 | +15.7 % worse |
 | external no-metal level | 0.1970 | 0.2029 | +3.0 % worse |
 | external metal level | 0.1664 | 0.1671 | flat (+0.4 %) |
-| metal mask MAE | 0.3663 | 0.3856 | +5.3 % worse |
+| metal map MAE | 0.3663 | 0.3856 | +5.3 % worse |
 
 So the unclipped jitter was accidentally acting as a stronger anti-prior augmentation: by spending a fifth of
 its values above the range inference can present, it pushed the bright end further than a saturating 8-bit
@@ -1930,12 +1931,12 @@ untested.
 **Two more painting pairs added (20 curated sets: eight object renders, twelve paintings), same protocol.**
 Only the plus arm was rerun - the base arm's data root does not change - against the clipped base (`v*`):
 
-| arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+| arm | monitor best MSE | external no-metal level | external metal level | metal map MAE |
 |---|---|---|---|---|
 | base 384, clipped (`v*`) | 0.0221 / 0.0200 / 0.0166 -> **0.02001** | 0.203 / 0.213 / 0.202 -> **0.2029** | 0.162 / 0.178 / 0.167 -> **0.1671** | 0.387 / 0.355 / 0.386 -> **0.3856** |
 | plus 404, clipped (`w*`) | 0.0182 / 0.0177 / 0.0156 -> **0.01769** | 0.168 / 0.158 / 0.156 -> **0.1482** | 0.133 / 0.138 / 0.106 -> **0.1444** | 0.373 / 0.359 / 0.367 -> **0.3666** |
 
-No-metal **0.2029 -> 0.1482 (-27.0 %)**, metal **0.1671 -> 0.1444 (-13.6 %)**, mask error 0.3856 -> 0.3666,
+No-metal **0.2029 -> 0.1482 (-27.0 %)**, metal **0.1671 -> 0.1444 (-13.6 %)**, map error 0.3856 -> 0.3666,
 monitor 0.02001 -> 0.01769, with all three seeds improving on the two level metrics and on the monitor. With
 twenty sets at 3.4 % of draws the no-metal level is a little lower than at sixteen (0.1597 -> 0.1482) while
 the metal-folder level is a little higher (0.1304 -> 0.1444), so the two extra paintings moved false metal
@@ -1972,14 +1973,14 @@ In distribution the candidate is indistinguishable from the shipped model. The d
 | no-metal, predicted level (35 images) | 0.169 | **0.110** |
 | no-metal, per image | - | better on **23 of 33** (`Trollbone_cuirass08` 0.293 -> 0.019, `c_t_lady_01` 0.353 -> 0.108, `shirtcommon_1` 0.283 -> 0.063, `telv_wood03` 0.232 -> 0.023), worse on 5 |
 | real-metal, predicted level (10 images) | 0.129 | 0.089 |
-| real-metal, **recall inside the mask @hint1** | **0.347** | 0.301 |
+| real-metal, **recall inside the operator's metalness map @hint1** | **0.347** | 0.301 |
 | real-metal, **IoU@0.5** | **0.150** | 0.096 |
-| real-metal, mask MAE | - | **worse on 8 of 9** (`Saber_blade` 0.524 -> 0.759, `Steel_shield` 0.426 -> 0.519, `Steel_gauntlet` 0.547 -> 0.621) |
+| real-metal, metalness-map MAE | - | **worse on 8 of 9** (`Saber_blade` 0.524 -> 0.759, `Steel_shield` 0.426 -> 0.519, `Steel_gauntlet` 0.547 -> 0.621) |
 | `stronghold_wall01` | **0.046** (85.2 % below 0.1) | 0.153 (62.5 % below 0.1) |
 
 So the candidate is **not a strict improvement, and it is not promoted**: it removes a lot of false metal on
 bright non-metal content and pays for it by under-detecting real metal - the level on the metal folder falls
-(0.129 -> 0.089) but the map moves *away* from the operator's mask (recall 0.347 -> 0.301, IoU 0.150 ->
+(0.129 -> 0.089) but the map moves *away* from the operator's metalness map (recall 0.347 -> 0.301, IoU 0.150 ->
 0.096). The mechanism is not mysterious: all 20 added sets are non-metal, so the trunk learned "less metal"
 and applied it everywhere, including where metal is. That is the failure 8.24 predicted for a one-sided
 addition, and it is the reason to add **metal in the same idiom** rather than more non-metal: the next run
@@ -2020,7 +2021,7 @@ six cases, both boundary modes and three hints). `r51_1b` remains the shipped mo
 | the description's memory figure treated as a requirement | I spent a round designing and building reduced-memory paths against "low hundreds of MB at 2K", including a compact pyramid that turned out to cost 1.6x the time | that figure is an estimate in the description, not a measurement - its author never ran one. The measured figures are 1.83 GB at 2K and 0.79 GB at 1K. Quoting an unmeasured target as the bar invites optimising against a number nobody stood behind; the report now reports the measurement and lists the levers without pretending one of them is owed |
 | running two Python processes at once, twice | the second time, `exact` inference at 2K read 40.6 s against 29.2 s on an idle machine, and the 2048x2048 and 1024x1024 gains were both wrong until re-measured alone | already in this log once, for training. Any timing measured while another job runs is discarded now, and jobs are started one at a time |
 | the first coarse-lattice holdout evaluator | it printed nothing for nine minutes and looked hung, so it was killed | it printed only once per complete 384-set pass, and each pass built a full-image map it did not need. Rewritten to evaluate only at the sample points (706 s for all three strides) with progress lines every 48 sets |
-| measuring metalness structure on crops with `INF.full_map` | the gate came back closed on 61 of 61 mixed-metal materials and the mask looked no better than a constant; both were artefacts | `full_map` recomputes the 54 statistics from the image it is handed, so a crop gets the *crop's* fingerprint and the gate - whose whole input is that vector - is asked a different question than in training. Predictions on crops must pass the material's own statistics (`work/pbrnet/statpredict.py`, the way `evaluate.py` does). After the fix the same measurement gives gate 1.000 on all 69 mixed materials and IoU 0.569 |
+| measuring metalness structure on crops with `INF.full_map` | the gate came back closed on 61 of 61 mixed-metal materials and the metalness map looked no better than a constant; both were artefacts | `full_map` recomputes the 54 statistics from the image it is handed, so a crop gets the *crop's* fingerprint and the gate - whose whole input is that vector - is asked a different question than in training. Predictions on crops must pass the material's own statistics (`work/pbrnet/statpredict.py`, the way `evaluate.py` does). After the fix the same measurement gives gate 1.000 on all 69 mixed materials and IoU 0.569 |
 | reading `coarse_map(...)[0]` and calling it "base metalness" | it gave corr(base metalness, target metalness) = -0.20 and a whole wrong conclusion that the pre-gate trunk is uninformative about metalness | `coarse_map` returns the three channels in r/ao/m order, so index 0 is roughness - which is why the "metalness" it measured tracked roughness at 0.69. Channel 2 gives +0.383. Assert `shape[0] == 3` and index the channel by name |
 | projecting a GPU step time from component timings (8.23) | the report said ~2.4 ms/step and ~10x; the first real step was 22 ms, 9x off, and the device trainer trained 2.2x slower than the CPU recipe for five separate reasons | the projection measured the forward and the batch builder and assumed the optimiser and device synchronisation were free. A step is a whole thing: time the assembled loop, and expect the parts that are not pure compute - state update, marshalling, round trips - to dominate at small batches. The corrected numbers are in 8.23 |
 | judging big-batch runs on the pixel axis | a 32768 px/step run looked "behind" r48 at 48 M px (0.0151 vs 0.0074) and I nearly stopped it as a regression | one update on 32 768 pixels is not the same experiment as 32 updates on 1024; the schedule is a cosine over *steps*, so the step count is the unit of training. At a fixed 7324 updates the big batch is **better** (0.00806 vs 0.01085). Compare arms on the axis the schedule actually uses, and state the axis in the table |
