@@ -26,25 +26,24 @@ three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075
 *budget* result, not an architecture result: nothing in the model changed from `r46_expo`. The page is
 `web/pbr_infer_r51_1b.html`.
 
-**The stone wall, corrected.** 8.22 shipped `r46_expo` because its metalness map on
-`Tx_ex_stronghold_wall01` looked like a better trace than `r43_ship`'s flood. That reading was wrong: the
-trace was the appearance prior firing, and it is the same damage that made `r46_expo` the worst of the
-three on every aggregate - holdout mean MSE 0.00849 against `r43_ship`'s 0.00683, metalness MAE 0.0220
-against 0.0165, and it gave back `Nord_M_H02` (0.041 -> 0.349) and the steel folder (0.188 -> 0.234). The
-operator's verdict: **`r46_expo` was an anomaly on that texture, and the anomaly was the model thrashing
-its own ability to reason about materials** - a structured-looking map on a stone wall is the failure mode,
-not the evidence of quality. On that texture `r51_1b` scores **0.046 at the default hint, better than every
-non-damaged model in the study** (`r43_ship` 0.388, `r48_long` 0.190, `r46_expo` 0.241), 85.2 % of its
-pixels below 0.1, with the raised-face relief still available at hint 1
-(`look/newtest/look_r51_1b_Tx_ex_strong.png`). The appearance prior that 8.22 could only weaken with a
-brightness augmentation is what the extra training data removes outright, so the appearance-versus-average
-error trade that decided 8.22 no longer exists at this budget.
+**The stone wall, corrected.** The model whose metalness map looked convincing on
+`Tx_ex_stronghold_wall01` was **not** `r46_expo`: `r46_expo` is an anomaly on that texture, not the good
+map. The operator's reading is that the run which did look good there looked good **because it had thrashed
+its own ability to reason about materials** - "bright and detailed implies metal" is true in the material
+library and false on hand-painted stone, so a map that traces the stone's relief is the appearance prior
+firing, not the texture being read. That makes it a diagnostic rather than a quality ranking, and it is what
+this section records: the run shipped on the strength of that picture was chosen for the symptom.
+`r46_expo` then weakened the prior with brightness jitter and got worse everywhere (holdout mean MSE
+0.00849, metalness MAE 0.0220, back to 0.349 on `Nord_M_H02` and 0.234 on the steel folder) without curing
+the failure. `r51_1b` removes it at 960 M px and scores **0.046 on that texture at the default hint, better
+than every non-damaged model in the study** (`r43_ship` 0.388, `r48_long` 0.190, `r46_expo` 0.241), 85.2 %
+of its pixels below 0.1, with the raised-face relief still available at hint 1
+(`look/newtest/look_r51_1b_Tx_ex_strong.png`). The appearance-versus-average-error trade that decided 8.22
+does not exist at this budget: the extra data is what kills the prior.
 
 **What the older runs traded away.** `r43_ship` (the same model without brightness jitter, 25 M px) scores
 better on the holdout than `r46_expo` - mean MSE 0.00683, metalness 0.00419, MAE 0.0165 - and both are
-now superseded by `r51_1b` at a third of that error. The appearance-versus-average-error argument that
-decided 8.22 is therefore no longer a trade on the numbers; it is only a trade on that one qualitative
-case.
+now superseded by `r51_1b` at a third of that error.
 
 **What the headline does not say, and section 8.18 does.** Correct in-distribution now means correct
 *per pixel*, not just per material, but the external folder still fails: false metal on hand-painted
@@ -1464,17 +1463,18 @@ textures by a third at the cost of 24 % of holdout MSE is the better model, and 
 with the threaded pool bit-identical and the packed view tests passing. The 8.21 threshold
 (`gate_shift = -0.5`) was part of this run's training, not applied afterwards.
 
-**Correction (8.23), and it inverts the reading above.** That decision was made on the strength of one
-map: r46's `stronghold_wall01` trace looked like a *better* metalness map than r43's flood. It was not. The
-trace was the appearance prior still firing - bright raised faces, mortar suppressed - and the reason it
-looked structured is the same reason the run scored worst of the three on every aggregate: r46's holdout
-mean MSE is 0.00849 against r43's 0.00683, its metalness MAE 0.0220 against 0.0165, and it gives back
-`Nord_M_H02` (0.041 -> 0.349) and the steel folder (0.188 -> 0.234). The operator's reading, in their
-words, is that **r46 was an anomaly on that one texture, and the anomaly was the model damaging its own
-ability to reason about materials** - a "structured-looking" map on a stone wall is the failure, not the
-evidence. At 960 M px `r51_1b` puts that texture at 0.046, better than every non-damaged model in the
-study (r43 0.388, r48 0.190), so the trade this section recorded is not a trade at all once the budget is
-sufficient: the appearance prior is what the extra data removes. 8.23 has the numbers and the ship.
+**Correction (8.23), and it inverts the reading above.** A structured-looking trace of the stone's relief was
+read as *better* metalness and shipped. It was not better: it was the appearance prior firing - bright
+raised faces lit, mortar suppressed - which is exactly the model failing to reason about the material
+rather than reading it. The operator's characterisation is that the run that looked good on that texture
+looked good **because it had thrashed its own ability to reason about materials**, and `r46_expo`, the run
+this section shipped, is separately an anomaly on that texture rather than the good map. The aggregates say
+the same thing: `r46_expo` is the worst of the three here (holdout mean MSE 0.00849 against `r43_ship`'s
+0.00683, metalness MAE 0.0220 against 0.0165, and it gives back `Nord_M_H02` 0.041 -> 0.349 and the steel
+folder 0.188 -> 0.234). At 960 M px `r51_1b` puts that texture at **0.046**, better than every
+non-damaged model in the study (`r43_ship` 0.388, `r48_long` 0.190, `r46_expo` 0.241): the appearance prior
+is what the extra data removes, so the trade this section recorded is not a trade once the budget is
+sufficient. 8.23 has the numbers and the ship.
 
 ### 8.23 Where the training time actually goes, and the GPU
 
@@ -1658,7 +1658,7 @@ porting this again.
 | reading `coarse_map(...)[0]` and calling it "base metalness" | it gave corr(base metalness, target metalness) = -0.20 and a whole wrong conclusion that the pre-gate trunk is uninformative about metalness | `coarse_map` returns the three channels in r/ao/m order, so index 0 is roughness - which is why the "metalness" it measured tracked roughness at 0.69. Channel 2 gives +0.383. Assert `shape[0] == 3` and index the channel by name |
 | projecting a GPU step time from component timings (8.23) | the report said ~2.4 ms/step and ~10x; the first real step was 22 ms, 9x off, and the device trainer trained 2.2x slower than the CPU recipe for five separate reasons | the projection measured the forward and the batch builder and assumed the optimiser and device synchronisation were free. A step is a whole thing: time the assembled loop, and expect the parts that are not pure compute - state update, marshalling, round trips - to dominate at small batches. The corrected numbers are in 8.23 |
 | judging big-batch runs on the pixel axis | a 32768 px/step run looked "behind" r48 at 48 M px (0.0151 vs 0.0074) and I nearly stopped it as a regression | one update on 32 768 pixels is not the same experiment as 32 updates on 1024; the schedule is a cosine over *steps*, so the step count is the unit of training. At a fixed 7324 updates the big batch is **better** (0.00806 vs 0.01085). Compare arms on the axis the schedule actually uses, and state the axis in the table |
-| treating a structured metalness map as evidence of a better model (8.22) | one look at `stronghold_wall01` overturned a pre-registered bar and shipped `r46_expo`, the run that then scored worst of the three on holdout and external | the trace was the appearance prior **firing on stone** - bright raised faces lit, mortar dark - so the "structure" was the model's material reasoning being damaged, not the map being more faithful. A map can be wrong in a way that looks like detail; the check is against the operator's mask and the aggregates, and the appearance prior has to be diagnosed as a failure rather than ranked as an improvement. At 960 M px the same texture is 0.046, best in the study |
+| treating a structured metalness map as evidence of a better model (8.22) | one look at stronghold_wall01 overturned a pre-registered bar and shipped a run that then scores worst of the three on holdout and external; the map was afterwards attributed to the wrong run as well | the trace was the appearance prior **firing on stone** - bright raised faces lit, mortar dark - so the structure was the model thrashing its own material reasoning, not the map being more faithful. A map can be wrong in a way that looks like detail: the check is the operator mask and the aggregates, and the prior has to be diagnosed as a failure, not ranked as an improvement. Name the run a picture came from by regenerating it from its checkpoint, never from memory. At 960 M px the same texture is 0.046, best in the study |
 | launching five-minute measurement passes before checking the setup | four long passes were spent on a script whose channel index, statistics input or hint alignment was wrong, and each was only discovered after it finished | verify the harness on ~3 materials at 64 px with printed assertions (`work/metal_diag.py --selftest`), then run the full pass with every line tee'd to a log file and read it afterwards |
 
 ## 10. Reproduction
