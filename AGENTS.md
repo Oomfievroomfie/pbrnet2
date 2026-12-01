@@ -90,6 +90,18 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **Progress output, always.** A silent evaluator reads as hung; print every N items and evaluate only
   where the metric looks.
 
+## 4a. The reference model is documented - read it
+
+* **`baseline_model_description.md` in the repository root is the reference model's own description.** Read the
+  relevant section before reasoning about what the reference does, especially before calling something "part
+  of the reference recipe": section 5 is the training recipe (including the 50 % AO-baked-albedo substitution,
+  whose stated purpose is robustness to inputs that already contain baked shading, and the 50 %
+  Gaussian-blurred 9x9 patch, which this repo's shipped recipe disables with `blur_p = 0.0`), and section 6 is
+  the metallicity hint, documented there as label leakage with hand-chosen thresholds (mean < 0.02 -> 0.0,
+  > 0.10 -> 1.0, linear between) and 50 % dropout to 0.5.
+* **Do not reconstruct the reference from measurements and call it knowledge.** A measurement can say what a
+  number is; only the document says why it is there. Both are needed, and only one of them was being read.
+
 ## 4b. What is a sample, and what is a set
 
 * **Two different kinds of thing live in the pool, and they are not interchangeable.**

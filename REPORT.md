@@ -61,6 +61,10 @@ below are retrained without it; see section 1.
 ## 1. Data, splits and metrics
 
 ### Data
+The reference model itself is described in `baseline_model_description.md` (its section 5 is the recipe,
+its section 6 the metallicity hint), and that document - not a reconstruction from behaviour - is the
+statement of what the reference does and why.
+
 `inputs/` gives **384 usable sets**, and they are **two different kinds of data**, not one library
 (`work/data_provenance.py` groups them by layout, which is the only provenance the manifest records):
 
