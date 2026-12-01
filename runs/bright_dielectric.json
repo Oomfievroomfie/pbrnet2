@@ -1,0 +1,3458 @@
+[
+{
+"set": "AA2_dagger",
+"group": "hand",
+"lum": 0.3525048792362213,
+"mfrac": 0.336,
+"bright_nom": 0.048,
+"bright_met": 0.0672,
+"dark_met": 0.0988
+},
+{
+"set": "AA2_dagger10",
+"group": "hand",
+"lum": 0.48844873905181885,
+"mfrac": 0.336,
+"bright_nom": 0.3412,
+"bright_met": 0.0672,
+"dark_met": 0.098
+},
+{
+"set": "AA2_dagger2",
+"group": "hand",
+"lum": 0.3516768515110016,
+"mfrac": 0.336,
+"bright_nom": 0.0484,
+"bright_met": 0.0672,
+"dark_met": 0.098
+},
+{
+"set": "AA2_dagger3",
+"group": "hand",
+"lum": 0.3686771094799042,
+"mfrac": 0.336,
+"bright_nom": 0.048,
+"bright_met": 0.0672,
+"dark_met": 0.0976
+},
+{
+"set": "AA2_dagger4",
+"group": "hand",
+"lum": 0.3115467429161072,
+"mfrac": 0.336,
+"bright_nom": 0.0484,
+"bright_met": 0.0672,
+"dark_met": 0.0976
+},
+{
+"set": "AA2_dagger5",
+"group": "hand",
+"lum": 0.5163236856460571,
+"mfrac": 0.336,
+"bright_nom": 0.3408,
+"bright_met": 0.0672,
+"dark_met": 0.098
+},
+{
+"set": "AA2_dagger6",
+"group": "hand",
+"lum": 0.5028012990951538,
+"mfrac": 0.336,
+"bright_nom": 0.3416,
+"bright_met": 0.0672,
+"dark_met": 0.0984
+},
+{
+"set": "AA2_dagger7",
+"group": "hand",
+"lum": 0.5589145421981812,
+"mfrac": 0.336,
+"bright_nom": 0.3412,
+"bright_met": 0.0672,
+"dark_met": 0.0976
+},
+{
+"set": "AA2_dagger8",
+"group": "hand",
+"lum": 0.2901681065559387,
+"mfrac": 0.336,
+"bright_nom": 0.0484,
+"bright_met": 0.0672,
+"dark_met": 0.0976
+},
+{
+"set": "AA2_dagger9",
+"group": "hand",
+"lum": 0.582511842250824,
+"mfrac": 0.336,
+"bright_nom": 0.3416,
+"bright_met": 0.0672,
+"dark_met": 0.098
+},
+{
+"set": "AA2_helmet",
+"group": "hand",
+"lum": 0.6642323136329651,
+"mfrac": 0.244,
+"bright_nom": 0.5964,
+"bright_met": 0.0408,
+"dark_met": 0.0136
+},
+{
+"set": "AA2_helmet2",
+"group": "hand",
+"lum": 0.4232451319694519,
+"mfrac": 0.244,
+"bright_nom": 0.2576,
+"bright_met": 0.0952,
+"dark_met": 0.0352
+},
+{
+"set": "AA2_kn2",
+"group": "hand",
+"lum": 0.5324111580848694,
+"mfrac": 0.3844,
+"bright_nom": 0.2808,
+"bright_met": 0.1592,
+"dark_met": 0.0104
+},
+{
+"set": "AA3_cauldron",
+"group": "hand",
+"lum": 0.3398192822933197,
+"mfrac": 0.4084,
+"bright_nom": 0.0244,
+"bright_met": 0.038,
+"dark_met": 0.122
+},
+{
+"set": "AA3_chest",
+"group": "hand",
+"lum": 0.41665375232696533,
+"mfrac": 0.0224,
+"bright_nom": 0.0656,
+"bright_met": 0.0188,
+"dark_met": 0.0
+},
+{
+"set": "AA3_kn3",
+"group": "hand",
+"lum": 0.5977054834365845,
+"mfrac": 0.8596,
+"bright_nom": 0.0,
+"bright_met": 0.4804,
+"dark_met": 0.0224
+},
+{
+"set": "AA3_kn4",
+"group": "hand",
+"lum": 0.7259355187416077,
+"mfrac": 0.8596,
+"bright_nom": 0.0016,
+"bright_met": 0.7412,
+"dark_met": 0.0008
+},
+{
+"set": "AA3_kn5",
+"group": "hand",
+"lum": 0.37673839926719666,
+"mfrac": 0.5304,
+"bright_nom": 0.0524,
+"bright_met": 0.0452,
+"dark_met": 0.0636
+},
+{
+"set": "AA3_suit",
+"group": "hand",
+"lum": 0.1397470235824585,
+"mfrac": 0.3456,
+"bright_nom": 0.0016,
+"bright_met": 0.0376,
+"dark_met": 0.14
+},
+{
+"set": "AA3_suit2",
+"group": "hand",
+"lum": 0.1475914567708969,
+"mfrac": 0.3456,
+"bright_nom": 0.0024,
+"bright_met": 0.0548,
+"dark_met": 0.2144
+},
+{
+"set": "AA4_shoe",
+"group": "hand",
+"lum": 0.35038867592811584,
+"mfrac": 0.0,
+"bright_nom": 0.208,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe10",
+"group": "hand",
+"lum": 0.25162363052368164,
+"mfrac": 0.0,
+"bright_nom": 0.0084,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe2",
+"group": "hand",
+"lum": 0.22649569809436798,
+"mfrac": 0.0,
+"bright_nom": 0.0084,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe3",
+"group": "hand",
+"lum": 0.23422236740589142,
+"mfrac": 0.0,
+"bright_nom": 0.0084,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe4",
+"group": "hand",
+"lum": 0.20820024609565735,
+"mfrac": 0.0,
+"bright_nom": 0.0084,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe5",
+"group": "hand",
+"lum": 0.36114805936813354,
+"mfrac": 0.0,
+"bright_nom": 0.2824,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe6",
+"group": "hand",
+"lum": 0.3576049208641052,
+"mfrac": 0.0,
+"bright_nom": 0.2824,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe7",
+"group": "hand",
+"lum": 0.413330078125,
+"mfrac": 0.0,
+"bright_nom": 0.2824,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe8",
+"group": "hand",
+"lum": 0.43299925327301025,
+"mfrac": 0.0,
+"bright_nom": 0.2824,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA4_shoe9",
+"group": "hand",
+"lum": 0.15936122834682465,
+"mfrac": 0.0,
+"bright_nom": 0.0084,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA5_book",
+"group": "hand",
+"lum": 0.48237675428390503,
+"mfrac": 0.0,
+"bright_nom": 0.182,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA5_book2",
+"group": "hand",
+"lum": 0.3370138108730316,
+"mfrac": 0.0,
+"bright_nom": 0.18,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA5_book3",
+"group": "hand",
+"lum": 0.7584802508354187,
+"mfrac": 0.0,
+"bright_nom": 0.6532,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AA6_banjara",
+"group": "hand",
+"lum": 0.5345097184181213,
+"mfrac": 0.0068,
+"bright_nom": 0.4424,
+"bright_met": 0.002,
+"dark_met": 0.0
+},
+{
+"set": "AA7_statue",
+"group": "hand",
+"lum": 0.2615932524204254,
+"mfrac": 0.0,
+"bright_nom": 0.2588,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AAW_chainmail",
+"group": "hand",
+"lum": 0.3138389587402344,
+"mfrac": 0.3444,
+"bright_nom": 0.0,
+"bright_met": 0.0896,
+"dark_met": 0.0
+},
+{
+"set": "AAW_chainmail2",
+"group": "hand",
+"lum": 0.18341828882694244,
+"mfrac": 0.3444,
+"bright_nom": 0.0,
+"bright_met": 0.0936,
+"dark_met": 0.182
+},
+{
+"set": "AAW_gauntlet",
+"group": "hand",
+"lum": 0.31050845980644226,
+"mfrac": 0.5972,
+"bright_nom": 0.0,
+"bright_met": 0.0284,
+"dark_met": 0.0476
+},
+{
+"set": "AA_bad",
+"group": "hand",
+"lum": 0.25627490878105164,
+"mfrac": 0.3896,
+"bright_nom": 0.0584,
+"bright_met": 0.0188,
+"dark_met": 0.2016
+},
+{
+"set": "AA_knife",
+"group": "hand",
+"lum": 0.6381231546401978,
+"mfrac": 0.2428,
+"bright_nom": 0.5696,
+"bright_met": 0.0496,
+"dark_met": 0.0236
+},
+{
+"set": "AA_ring0",
+"group": "hand",
+"lum": 0.5023949146270752,
+"mfrac": 0.3052,
+"bright_nom": 0.3836,
+"bright_met": 0.04,
+"dark_met": 0.0468
+},
+{
+"set": "AA_ring1",
+"group": "hand",
+"lum": 0.224296435713768,
+"mfrac": 0.3052,
+"bright_nom": 0.0176,
+"bright_met": 0.0388,
+"dark_met": 0.0468
+},
+{
+"set": "AA_ring2",
+"group": "hand",
+"lum": 0.4562973082065582,
+"mfrac": 0.056,
+"bright_nom": 0.358,
+"bright_met": 0.0184,
+"dark_met": 0.0012
+},
+{
+"set": "AA_ring3",
+"group": "hand",
+"lum": 0.3865325450897217,
+"mfrac": 0.3052,
+"bright_nom": 0.2164,
+"bright_met": 0.0344,
+"dark_met": 0.0604
+},
+{
+"set": "AA_ring4",
+"group": "hand",
+"lum": 0.3377961814403534,
+"mfrac": 0.3052,
+"bright_nom": 0.0864,
+"bright_met": 0.0384,
+"dark_met": 0.0444
+},
+{
+"set": "AA_ring5",
+"group": "hand",
+"lum": 0.5914241671562195,
+"mfrac": 0.3052,
+"bright_nom": 0.39,
+"bright_met": 0.0424,
+"dark_met": 0.0476
+},
+{
+"set": "AA_ring6",
+"group": "hand",
+"lum": 0.31856781244277954,
+"mfrac": 0.3052,
+"bright_nom": 0.0644,
+"bright_met": 0.1316,
+"dark_met": 0.0576
+},
+{
+"set": "AA_tub",
+"group": "hand",
+"lum": 0.5303197503089905,
+"mfrac": 0.044,
+"bright_nom": 0.2904,
+"bright_met": 0.0004,
+"dark_met": 0.0
+},
+{
+"set": "AA_tub2",
+"group": "hand",
+"lum": 0.1729951649904251,
+"mfrac": 0.044,
+"bright_nom": 0.0,
+"bright_met": 0.004,
+"dark_met": 0.0148
+},
+{
+"set": "AA_tub3",
+"group": "hand",
+"lum": 0.2661130726337433,
+"mfrac": 0.044,
+"bright_nom": 0.004,
+"bright_met": 0.014,
+"dark_met": 0.0052
+},
+{
+"set": "AC_junk",
+"group": "hand",
+"lum": 0.4220198690891266,
+"mfrac": 0.0,
+"bright_nom": 0.2688,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AC_junk2",
+"group": "hand",
+"lum": 0.4103628396987915,
+"mfrac": 0.0,
+"bright_nom": 0.3928,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AC_junk3",
+"group": "hand",
+"lum": 0.4404795467853546,
+"mfrac": 0.0,
+"bright_nom": 0.5212,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AF_bear",
+"group": "hand",
+"lum": 0.5509421825408936,
+"mfrac": 0.0,
+"bright_nom": 0.466,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AF_fur",
+"group": "hand",
+"lum": 0.357094943523407,
+"mfrac": 0.0,
+"bright_nom": 0.0764,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AF_fur2",
+"group": "hand",
+"lum": 0.3419894576072693,
+"mfrac": 0.0,
+"bright_nom": 0.058,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_CheeseBox_01",
+"group": "hand",
+"lum": 0.43047115206718445,
+"mfrac": 0.0,
+"bright_nom": 0.0008,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_Lantern_01_brass",
+"group": "hand",
+"lum": 0.25962525606155396,
+"mfrac": 0.7192,
+"bright_nom": 0.0048,
+"bright_met": 0.0,
+"dark_met": 0.178
+},
+{
+"set": "AHM_Television_01",
+"group": "hand",
+"lum": 0.29167643189430237,
+"mfrac": 0.094,
+"bright_nom": 0.0132,
+"bright_met": 0.0872,
+"dark_met": 0.0
+},
+{
+"set": "AHM_antique_estoc",
+"group": "hand",
+"lum": 0.4605112373828888,
+"mfrac": 0.6888,
+"bright_nom": 0.0,
+"bright_met": 0.4692,
+"dark_met": 0.0348
+},
+{
+"set": "AHM_barrel_stove",
+"group": "hand",
+"lum": 0.37712302803993225,
+"mfrac": 0.2072,
+"bright_nom": 0.008,
+"bright_met": 0.0236,
+"dark_met": 0.0092
+},
+{
+"set": "AHM_bench_vice_01",
+"group": "hand",
+"lum": 0.49344146251678467,
+"mfrac": 0.3068,
+"bright_nom": 0.2936,
+"bright_met": 0.0264,
+"dark_met": 0.0
+},
+{
+"set": "AHM_brass_goblet_01",
+"group": "hand",
+"lum": 0.5197980999946594,
+"mfrac": 0.8804,
+"bright_nom": 0.0,
+"bright_met": 0.4712,
+"dark_met": 0.0164
+},
+{
+"set": "AHM_brass_pan_01",
+"group": "hand",
+"lum": 0.5499998927116394,
+"mfrac": 0.8912,
+"bright_nom": 0.0,
+"bright_met": 0.4512,
+"dark_met": 0.0008
+},
+{
+"set": "AHM_cannon_01",
+"group": "hand",
+"lum": 0.21383151412010193,
+"mfrac": 0.3988,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.2272
+},
+{
+"set": "AHM_chinese_stool",
+"group": "hand",
+"lum": 0.18749307096004486,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_hand_plane_no4",
+"group": "hand",
+"lum": 0.2827908992767334,
+"mfrac": 0.3252,
+"bright_nom": 0.0004,
+"bright_met": 0.0008,
+"dark_met": 0.0012
+},
+{
+"set": "AHM_handsaw_wood",
+"group": "hand",
+"lum": 0.3907945454120636,
+"mfrac": 0.2276,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0008
+},
+{
+"set": "AHM_horse_head",
+"group": "hand",
+"lum": 0.37378567457199097,
+"mfrac": 1.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.054
+},
+{
+"set": "AHM_kite_shield_body",
+"group": "hand",
+"lum": 0.2726154923439026,
+"mfrac": 0.0,
+"bright_nom": 0.1396,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_machete",
+"group": "hand",
+"lum": 0.26894763112068176,
+"mfrac": 0.2184,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0652
+},
+{
+"set": "AHM_metal_trash_can",
+"group": "hand",
+"lum": 0.3945561647415161,
+"mfrac": 0.638,
+"bright_nom": 0.0,
+"bright_met": 0.0072,
+"dark_met": 0.0004
+},
+{
+"set": "AHM_old_tyre",
+"group": "hand",
+"lum": 0.10076490789651871,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_painted_wooden_cabinet",
+"group": "hand",
+"lum": 0.3781442642211914,
+"mfrac": 0.008,
+"bright_nom": 0.2996,
+"bright_met": 0.0,
+"dark_met": 0.008
+},
+{
+"set": "AHM_painted_wooden_stool",
+"group": "hand",
+"lum": 0.47952720522880554,
+"mfrac": 0.0,
+"bright_nom": 0.214,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_planter_box_01",
+"group": "hand",
+"lum": 0.20494095981121063,
+"mfrac": 0.0284,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_pot_enamel_01",
+"group": "hand",
+"lum": 0.37012675404548645,
+"mfrac": 0.0,
+"bright_nom": 0.3868,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_quiver_tree_02",
+"group": "hand",
+"lum": 0.3252808451652527,
+"mfrac": 0.0,
+"bright_nom": 0.018,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_rusted_spade_01",
+"group": "hand",
+"lum": 0.3385177254676819,
+"mfrac": 0.3648,
+"bright_nom": 0.0004,
+"bright_met": 0.0044,
+"dark_met": 0.0176
+},
+{
+"set": "AHM_scandinavian_masonry_heater",
+"group": "hand",
+"lum": 0.47426602244377136,
+"mfrac": 0.6876,
+"bright_nom": 0.0224,
+"bright_met": 0.1944,
+"dark_met": 0.0424
+},
+{
+"set": "AHM_small_lpg_tank",
+"group": "hand",
+"lum": 0.23360957205295563,
+"mfrac": 0.0784,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0056
+},
+{
+"set": "AHM_sofa_02",
+"group": "hand",
+"lum": 0.06280066817998886,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_treasure_chest",
+"group": "hand",
+"lum": 0.30337774753570557,
+"mfrac": 0.366,
+"bright_nom": 0.0004,
+"bright_met": 0.0016,
+"dark_met": 0.1416
+},
+{
+"set": "AHM_trowel_01",
+"group": "hand",
+"lum": 0.4065776765346527,
+"mfrac": 0.7212,
+"bright_nom": 0.0224,
+"bright_met": 0.0,
+"dark_met": 0.0048
+},
+{
+"set": "AHM_watering_can_metal_01",
+"group": "hand",
+"lum": 0.5256255269050598,
+"mfrac": 0.3388,
+"bright_nom": 0.096,
+"bright_met": 0.1312,
+"dark_met": 0.0
+},
+{
+"set": "AHM_wicker_basket_02",
+"group": "hand",
+"lum": 0.4990192949771881,
+"mfrac": 0.0,
+"bright_nom": 0.1736,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHM_wine_barrel_01",
+"group": "hand",
+"lum": 0.25724729895591736,
+"mfrac": 0.1004,
+"bright_nom": 0.0036,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "AHM_wooden_bucket_01",
+"group": "hand",
+"lum": 0.2689400017261505,
+"mfrac": 0.1332,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.034
+},
+{
+"set": "AHM_wooden_hammer_01",
+"group": "hand",
+"lum": 0.3332785367965698,
+"mfrac": 0.4228,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0052
+},
+{
+"set": "AHT_brick_floor",
+"group": "hand",
+"lum": 0.34411802887916565,
+"mfrac": 0.0,
+"bright_nom": 0.0068,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_coast_land_rocks_01",
+"group": "hand",
+"lum": 0.27224135398864746,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_forrest_sand_01",
+"group": "hand",
+"lum": 0.4303552210330963,
+"mfrac": 0.0,
+"bright_nom": 0.0624,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_large_pebbles",
+"group": "hand",
+"lum": 0.23359428346157074,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_large_sandstone_blocks",
+"group": "hand",
+"lum": 0.3256969451904297,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_medieval_blocks_02",
+"group": "hand",
+"lum": 0.5529147386550903,
+"mfrac": 0.0,
+"bright_nom": 0.3412,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_metal_grate_rusty",
+"group": "hand",
+"lum": 0.35555362701416016,
+"mfrac": 0.0004,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "AHT_muddy_tracks",
+"group": "hand",
+"lum": 0.20707246661186218,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_patterned_brick_wall_02",
+"group": "hand",
+"lum": 0.32774803042411804,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_patterned_cobblestone_02",
+"group": "hand",
+"lum": 0.32618582248687744,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_peeling_painted_wall",
+"group": "hand",
+"lum": 0.4542769491672516,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_plaster_brick_01",
+"group": "hand",
+"lum": 0.3850875496864319,
+"mfrac": 0.0,
+"bright_nom": 0.0192,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_rabdentse_ruins_wall",
+"group": "hand",
+"lum": 0.23669740557670593,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_raked_dirt",
+"group": "hand",
+"lum": 0.39337393641471863,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_rock_wall_13",
+"group": "hand",
+"lum": 0.263810932636261,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_rocky_terrain",
+"group": "hand",
+"lum": 0.3236722946166992,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_roof_07",
+"group": "hand",
+"lum": 0.38191694021224976,
+"mfrac": 0.0,
+"bright_nom": 0.0224,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_rough_wood",
+"group": "hand",
+"lum": 0.3857719600200653,
+"mfrac": 0.0,
+"bright_nom": 0.0096,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_sandstone_brick_wall_01",
+"group": "hand",
+"lum": 0.2166808545589447,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_slate_floor",
+"group": "hand",
+"lum": 0.12663988769054413,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_snow_04",
+"group": "hand",
+"lum": 0.5929100513458252,
+"mfrac": 0.0,
+"bright_nom": 0.576,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_snow_05",
+"group": "hand",
+"lum": 0.6479582190513611,
+"mfrac": 0.0,
+"bright_nom": 0.6484,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_volcanic_herringbone_01",
+"group": "hand",
+"lum": 0.28099775314331055,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_wood_inlaid_stone_wall",
+"group": "hand",
+"lum": 0.32866477966308594,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_wooden_gate",
+"group": "hand",
+"lum": 0.17601001262664795,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AHT_yellow_plaster_02",
+"group": "hand",
+"lum": 0.3513602018356323,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AM_BP1",
+"group": "hand",
+"lum": 0.19497819244861603,
+"mfrac": 0.688,
+"bright_nom": 0.0,
+"bright_met": 0.0072,
+"dark_met": 0.2932
+},
+{
+"set": "AM_BP2",
+"group": "hand",
+"lum": 0.5136189460754395,
+"mfrac": 0.6884,
+"bright_nom": 0.0,
+"bright_met": 0.1756,
+"dark_met": 0.0032
+},
+{
+"set": "AM_BP3",
+"group": "hand",
+"lum": 0.20701736211776733,
+"mfrac": 0.6584,
+"bright_nom": 0.0004,
+"bright_met": 0.0424,
+"dark_met": 0.2828
+},
+{
+"set": "AM_BP4",
+"group": "hand",
+"lum": 0.32903704047203064,
+"mfrac": 0.6884,
+"bright_nom": 0.0,
+"bright_met": 0.1548,
+"dark_met": 0.0484
+},
+{
+"set": "AM_BP5",
+"group": "hand",
+"lum": 0.33341479301452637,
+"mfrac": 0.6884,
+"bright_nom": 0.0,
+"bright_met": 0.2464,
+"dark_met": 0.1568
+},
+{
+"set": "AM_BP6",
+"group": "hand",
+"lum": 0.3623763620853424,
+"mfrac": 0.6884,
+"bright_nom": 0.0352,
+"bright_met": 0.2244,
+"dark_met": 0.2532
+},
+{
+"set": "AZ_paneling",
+"group": "hand",
+"lum": 0.49805450439453125,
+"mfrac": 0.0,
+"bright_nom": 0.3196,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_paving 1",
+"group": "hand",
+"lum": 0.5012251734733582,
+"mfrac": 0.0,
+"bright_nom": 0.272,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_paving 6",
+"group": "hand",
+"lum": 0.6002836227416992,
+"mfrac": 0.0,
+"bright_nom": 0.4788,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_planks",
+"group": "hand",
+"lum": 0.5417054891586304,
+"mfrac": 0.0,
+"bright_nom": 0.3596,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_rock 1",
+"group": "hand",
+"lum": 0.570532500743866,
+"mfrac": 0.0,
+"bright_nom": 0.4432,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone 3",
+"group": "hand",
+"lum": 0.5157535672187805,
+"mfrac": 0.0,
+"bright_nom": 0.3484,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 10",
+"group": "hand",
+"lum": 0.4051591753959656,
+"mfrac": 0.0,
+"bright_nom": 0.0912,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 11",
+"group": "hand",
+"lum": 0.6255611181259155,
+"mfrac": 0.0,
+"bright_nom": 0.6024,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 2",
+"group": "hand",
+"lum": 0.40357086062431335,
+"mfrac": 0.0,
+"bright_nom": 0.198,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 3",
+"group": "hand",
+"lum": 0.5515183806419373,
+"mfrac": 0.0,
+"bright_nom": 0.3268,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 4",
+"group": "hand",
+"lum": 0.41720908880233765,
+"mfrac": 0.0,
+"bright_nom": 0.1016,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 8",
+"group": "hand",
+"lum": 0.5574377179145813,
+"mfrac": 0.0,
+"bright_nom": 0.3424,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_stone wall 9",
+"group": "hand",
+"lum": 0.5837932825088501,
+"mfrac": 0.0,
+"bright_nom": 0.4896,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_thatch 1",
+"group": "hand",
+"lum": 0.4430698752403259,
+"mfrac": 0.0,
+"bright_nom": 0.2264,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_tile roof 1",
+"group": "hand",
+"lum": 0.46852022409439087,
+"mfrac": 0.0,
+"bright_nom": 0.3456,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_tile roof 2",
+"group": "hand",
+"lum": 0.6216531991958618,
+"mfrac": 0.0,
+"bright_nom": 0.7792,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_wood floor 1",
+"group": "hand",
+"lum": 0.5027648210525513,
+"mfrac": 0.0,
+"bright_nom": 0.214,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "AZ_wood floor 2",
+"group": "hand",
+"lum": 0.5161385536193848,
+"mfrac": 0.0,
+"bright_nom": 0.2972,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Asphalt016#1K",
+"group": "ambientcg",
+"lum": 0.29869458079338074,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Asphalt029B#1K",
+"group": "ambientcg",
+"lum": 0.35472163558006287,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bamboo001B#1K",
+"group": "ambientcg",
+"lum": 0.5730921626091003,
+"mfrac": 0.0,
+"bright_nom": 0.2048,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bamboo002B#1K",
+"group": "ambientcg",
+"lum": 0.6434330940246582,
+"mfrac": 0.0,
+"bright_nom": 0.8564,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark001#1K",
+"group": "ambientcg",
+"lum": 0.4733338952064514,
+"mfrac": 0.0,
+"bright_nom": 0.2324,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark004#1K",
+"group": "ambientcg",
+"lum": 0.5628970861434937,
+"mfrac": 0.0,
+"bright_nom": 0.4224,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark005#1K",
+"group": "ambientcg",
+"lum": 0.33363011479377747,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark006#1K",
+"group": "ambientcg",
+"lum": 0.5526650547981262,
+"mfrac": 0.0,
+"bright_nom": 0.3256,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark007#1K",
+"group": "ambientcg",
+"lum": 0.6207088828086853,
+"mfrac": 0.0,
+"bright_nom": 0.5616,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark009#1K",
+"group": "ambientcg",
+"lum": 0.7875040769577026,
+"mfrac": 0.0,
+"bright_nom": 0.9816,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark013#1K",
+"group": "ambientcg",
+"lum": 0.4929393529891968,
+"mfrac": 0.0,
+"bright_nom": 0.0772,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark014#1K",
+"group": "ambientcg",
+"lum": 0.4132642447948456,
+"mfrac": 0.0,
+"bright_nom": 0.012,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bark015#1K",
+"group": "ambientcg",
+"lum": 0.48275673389434814,
+"mfrac": 0.0,
+"bright_nom": 0.1308,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks024#1K",
+"group": "ambientcg",
+"lum": 0.7816755771636963,
+"mfrac": 0.0,
+"bright_nom": 0.9832,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks034#1K",
+"group": "ambientcg",
+"lum": 0.40473583340644836,
+"mfrac": 0.0,
+"bright_nom": 0.0032,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks040#1K",
+"group": "ambientcg",
+"lum": 0.3755662739276886,
+"mfrac": 0.0,
+"bright_nom": 0.0096,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks040#1K2",
+"group": "hand",
+"lum": 0.3646424412727356,
+"mfrac": 0.0,
+"bright_nom": 0.298,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks047#1K",
+"group": "ambientcg",
+"lum": 0.3716481924057007,
+"mfrac": 0.0,
+"bright_nom": 0.0088,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks049#1K",
+"group": "ambientcg",
+"lum": 0.32590335607528687,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks054#1K",
+"group": "ambientcg",
+"lum": 0.5050636529922485,
+"mfrac": 0.0,
+"bright_nom": 0.216,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks073C#1K",
+"group": "ambientcg",
+"lum": 0.27979737520217896,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks075B#1K",
+"group": "ambientcg",
+"lum": 0.231712207198143,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks076C#1K",
+"group": "ambientcg",
+"lum": 0.3064139187335968,
+"mfrac": 0.0,
+"bright_nom": 0.0032,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks078#1K",
+"group": "ambientcg",
+"lum": 0.6336039304733276,
+"mfrac": 0.0,
+"bright_nom": 0.7492,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks095#1K",
+"group": "ambientcg",
+"lum": 0.5784932374954224,
+"mfrac": 0.0,
+"bright_nom": 0.4292,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Bricks102#1K",
+"group": "ambientcg",
+"lum": 0.45848163962364197,
+"mfrac": 0.0,
+"bright_nom": 0.0848,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Carpet004#1K",
+"group": "ambientcg",
+"lum": 0.45192813873291016,
+"mfrac": 0.0,
+"bright_nom": 0.3196,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Carpet016#1K",
+"group": "ambientcg",
+"lum": 0.6926121115684509,
+"mfrac": 0.0,
+"bright_nom": 0.986,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Chainmail002#1K",
+"group": "ambientcg",
+"lum": 0.3270568251609802,
+"mfrac": 0.596,
+"bright_nom": 0.0,
+"bright_met": 0.0364,
+"dark_met": 0.0252
+},
+{
+"set": "Chainmail003#1K",
+"group": "ambientcg",
+"lum": 0.2833530902862549,
+"mfrac": 0.6416,
+"bright_nom": 0.0,
+"bright_met": 0.0332,
+"dark_met": 0.0712
+},
+{
+"set": "Chipboard007#1K",
+"group": "ambientcg",
+"lum": 0.6546319127082825,
+"mfrac": 0.0,
+"bright_nom": 0.7628,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Clay003#1K",
+"group": "ambientcg",
+"lum": 0.4569287598133087,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Concrete004#1K",
+"group": "ambientcg",
+"lum": 0.6186638474464417,
+"mfrac": 0.0,
+"bright_nom": 0.6928,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Concrete020#1K",
+"group": "ambientcg",
+"lum": 0.4886057674884796,
+"mfrac": 0.0,
+"bright_nom": 0.0016,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Concrete041C#1K",
+"group": "ambientcg",
+"lum": 0.3236630856990814,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Concrete047B#1K",
+"group": "ambientcg",
+"lum": 0.5163868069648743,
+"mfrac": 0.0,
+"bright_nom": 0.0964,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "CorrugatedSteel007B#1K",
+"group": "ambientcg",
+"lum": 0.4681290090084076,
+"mfrac": 0.0016,
+"bright_nom": 0.474,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "CorrugatedSteel008A#1K",
+"group": "ambientcg",
+"lum": 0.7752694487571716,
+"mfrac": 0.002,
+"bright_nom": 0.998,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "CorrugatedSteel008C#1K",
+"group": "ambientcg",
+"lum": 0.6619120240211487,
+"mfrac": 0.0024,
+"bright_nom": 0.7608,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "DiamondPlate003#1K",
+"group": "ambientcg",
+"lum": 0.4815722107887268,
+"mfrac": 0.7848,
+"bright_nom": 0.0044,
+"bright_met": 0.0108,
+"dark_met": 0.0
+},
+{
+"set": "DiamondPlate004#1K",
+"group": "ambientcg",
+"lum": 0.48100146651268005,
+"mfrac": 0.7096,
+"bright_nom": 0.0036,
+"bright_met": 0.0184,
+"dark_met": 0.0
+},
+{
+"set": "DiamondPlate007B#1K",
+"group": "ambientcg",
+"lum": 0.8318496346473694,
+"mfrac": 0.1048,
+"bright_nom": 0.862,
+"bright_met": 0.0008,
+"dark_met": 0.0
+},
+{
+"set": "DiamondPlate007C#1K",
+"group": "ambientcg",
+"lum": 0.6809319853782654,
+"mfrac": 0.3356,
+"bright_nom": 0.5488,
+"bright_met": 0.0016,
+"dark_met": 0.0
+},
+{
+"set": "DiamondPlate008D#1K",
+"group": "ambientcg",
+"lum": 0.3969745934009552,
+"mfrac": 0.458,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "DiamondPlate009#1K",
+"group": "ambientcg",
+"lum": 0.39618250727653503,
+"mfrac": 0.0096,
+"bright_nom": 0.0088,
+"bright_met": 0.0,
+"dark_met": 0.0048
+},
+{
+"set": "Door002#1K",
+"group": "ambientcg",
+"lum": 0.5439180135726929,
+"mfrac": 0.0008,
+"bright_nom": 0.5032,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "Fabric003#1K",
+"group": "ambientcg",
+"lum": 0.28763389587402344,
+"mfrac": 0.0,
+"bright_nom": 0.0012,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric005#1K",
+"group": "ambientcg",
+"lum": 0.4089491069316864,
+"mfrac": 0.0,
+"bright_nom": 0.1796,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric006#1K",
+"group": "ambientcg",
+"lum": 0.6069310307502747,
+"mfrac": 0.0,
+"bright_nom": 0.4256,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric020#1K",
+"group": "ambientcg",
+"lum": 0.20290207862854004,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric021#1K",
+"group": "ambientcg",
+"lum": 0.23830454051494598,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric022#1K",
+"group": "ambientcg",
+"lum": 0.1968938261270523,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric024#1K",
+"group": "ambientcg",
+"lum": 0.3799256384372711,
+"mfrac": 0.0,
+"bright_nom": 0.0056,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric025#1K",
+"group": "ambientcg",
+"lum": 0.3925720155239105,
+"mfrac": 0.0,
+"bright_nom": 0.0104,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric028#1K",
+"group": "ambientcg",
+"lum": 0.4347003996372223,
+"mfrac": 0.0,
+"bright_nom": 0.0608,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric034#1K",
+"group": "ambientcg",
+"lum": 0.6264876127243042,
+"mfrac": 0.0,
+"bright_nom": 0.7136,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric038#1K",
+"group": "ambientcg",
+"lum": 0.5242888927459717,
+"mfrac": 0.0,
+"bright_nom": 0.4336,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric056#1K",
+"group": "ambientcg",
+"lum": 0.5454012751579285,
+"mfrac": 0.0,
+"bright_nom": 0.5028,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric058#1K",
+"group": "ambientcg",
+"lum": 0.8060039281845093,
+"mfrac": 0.0,
+"bright_nom": 0.7884,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric069#1K",
+"group": "ambientcg",
+"lum": 0.3140067756175995,
+"mfrac": 0.0,
+"bright_nom": 0.0296,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric072#1K",
+"group": "ambientcg",
+"lum": 0.2885875999927521,
+"mfrac": 0.0,
+"bright_nom": 0.098,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric075#1K",
+"group": "ambientcg",
+"lum": 0.29778730869293213,
+"mfrac": 0.0,
+"bright_nom": 0.0212,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric077#1K",
+"group": "ambientcg",
+"lum": 0.40735846757888794,
+"mfrac": 0.0,
+"bright_nom": 0.042,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric079#1K",
+"group": "ambientcg",
+"lum": 0.27991729974746704,
+"mfrac": 0.0,
+"bright_nom": 0.036,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric080#1K",
+"group": "ambientcg",
+"lum": 0.5556418299674988,
+"mfrac": 0.0,
+"bright_nom": 0.4232,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric081A#1K",
+"group": "ambientcg",
+"lum": 0.5044739246368408,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fabric081B#1K",
+"group": "ambientcg",
+"lum": 0.7964181900024414,
+"mfrac": 0.0,
+"bright_nom": 0.9644,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Fence007B#1K",
+"group": "ambientcg",
+"lum": 0.4286353588104248,
+"mfrac": 0.678,
+"bright_nom": 0.0,
+"bright_met": 0.2288,
+"dark_met": 0.002
+},
+{
+"set": "GlazedTerracotta001#1K",
+"group": "ambientcg",
+"lum": 0.3775474727153778,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Grass005#1K",
+"group": "ambientcg",
+"lum": 0.4658626317977905,
+"mfrac": 0.0,
+"bright_nom": 0.018,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Grass007#1K",
+"group": "ambientcg",
+"lum": 0.44731494784355164,
+"mfrac": 0.0,
+"bright_nom": 0.0052,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Gravel022#1K",
+"group": "ambientcg",
+"lum": 0.48506641387939453,
+"mfrac": 0.0,
+"bright_nom": 0.1528,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Gravel024#1K",
+"group": "ambientcg",
+"lum": 0.2896881699562073,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Gravel026#1K",
+"group": "ambientcg",
+"lum": 0.5847922563552856,
+"mfrac": 0.0,
+"bright_nom": 0.5412,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Gravel027#1K",
+"group": "ambientcg",
+"lum": 0.6797667145729065,
+"mfrac": 0.0,
+"bright_nom": 0.8604,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Gravel029#1K",
+"group": "ambientcg",
+"lum": 0.2701784074306488,
+"mfrac": 0.0,
+"bright_nom": 0.026,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground003#1K",
+"group": "ambientcg",
+"lum": 0.4817671775817871,
+"mfrac": 0.0,
+"bright_nom": 0.1232,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground008#1K",
+"group": "ambientcg",
+"lum": 0.45383554697036743,
+"mfrac": 0.0,
+"bright_nom": 0.0328,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground011#1K",
+"group": "ambientcg",
+"lum": 0.507475733757019,
+"mfrac": 0.0,
+"bright_nom": 0.3276,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground013#1K",
+"group": "ambientcg",
+"lum": 0.4691482484340668,
+"mfrac": 0.0,
+"bright_nom": 0.132,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground020#1K",
+"group": "ambientcg",
+"lum": 0.45888006687164307,
+"mfrac": 0.0,
+"bright_nom": 0.1,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground028#1K",
+"group": "ambientcg",
+"lum": 0.5929331183433533,
+"mfrac": 0.0,
+"bright_nom": 0.4536,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground030#1K",
+"group": "ambientcg",
+"lum": 0.6092889308929443,
+"mfrac": 0.0,
+"bright_nom": 0.6616,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground033#1K",
+"group": "ambientcg",
+"lum": 0.7576212882995605,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground036#1K",
+"group": "ambientcg",
+"lum": 0.4275432527065277,
+"mfrac": 0.0,
+"bright_nom": 0.1136,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground037#1K",
+"group": "ambientcg",
+"lum": 0.562423825263977,
+"mfrac": 0.0,
+"bright_nom": 0.3604,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground038#1K",
+"group": "ambientcg",
+"lum": 0.5021300315856934,
+"mfrac": 0.0,
+"bright_nom": 0.2492,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground039#1K",
+"group": "ambientcg",
+"lum": 0.4848792850971222,
+"mfrac": 0.0,
+"bright_nom": 0.0744,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground047#1K",
+"group": "ambientcg",
+"lum": 0.24432572722434998,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground048#1K",
+"group": "ambientcg",
+"lum": 0.25760409235954285,
+"mfrac": 0.0,
+"bright_nom": 0.0008,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground049C#1K",
+"group": "ambientcg",
+"lum": 0.5362403392791748,
+"mfrac": 0.0,
+"bright_nom": 0.132,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground050#1K",
+"group": "ambientcg",
+"lum": 0.5384879112243652,
+"mfrac": 0.0,
+"bright_nom": 0.0256,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground051#1K",
+"group": "ambientcg",
+"lum": 0.33200380206108093,
+"mfrac": 0.0,
+"bright_nom": 0.002,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground068#1K",
+"group": "ambientcg",
+"lum": 0.36099493503570557,
+"mfrac": 0.0,
+"bright_nom": 0.0048,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground070#1K",
+"group": "ambientcg",
+"lum": 0.41162109375,
+"mfrac": 0.0,
+"bright_nom": 0.008,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground071#1K",
+"group": "ambientcg",
+"lum": 0.41336992383003235,
+"mfrac": 0.0,
+"bright_nom": 0.05,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground072#1K",
+"group": "ambientcg",
+"lum": 0.4653989374637604,
+"mfrac": 0.0,
+"bright_nom": 0.1508,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground074#1K",
+"group": "ambientcg",
+"lum": 0.5155425071716309,
+"mfrac": 0.0,
+"bright_nom": 0.1784,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground085#1K",
+"group": "ambientcg",
+"lum": 0.3972848057746887,
+"mfrac": 0.0,
+"bright_nom": 0.0128,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground096C#1K",
+"group": "ambientcg",
+"lum": 0.8072575926780701,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ground102#1K",
+"group": "ambientcg",
+"lum": 0.187799334526062,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ice003#1K",
+"group": "ambientcg",
+"lum": 0.33636674284935,
+"mfrac": 0.0,
+"bright_nom": 0.0252,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Ivory001B#1K",
+"group": "ambientcg",
+"lum": 0.7539482712745667,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Lava003#1K",
+"group": "ambientcg",
+"lum": 0.23682865500450134,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather002#1K",
+"group": "ambientcg",
+"lum": 0.10403425246477127,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather003#1K",
+"group": "ambientcg",
+"lum": 0.300457239151001,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather004#1K",
+"group": "ambientcg",
+"lum": 0.621871829032898,
+"mfrac": 0.0,
+"bright_nom": 0.9756,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather008#1K",
+"group": "ambientcg",
+"lum": 0.12333503365516663,
+"mfrac": 0.0,
+"bright_nom": 0.008,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather018#1K",
+"group": "ambientcg",
+"lum": 0.8818585872650146,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather022#1K",
+"group": "ambientcg",
+"lum": 0.17816781997680664,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather033C#1K",
+"group": "ambientcg",
+"lum": 0.29942554235458374,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather034B#1K",
+"group": "ambientcg",
+"lum": 0.14239199459552765,
+"mfrac": 0.0,
+"bright_nom": 0.0096,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Leather034C#1K",
+"group": "ambientcg",
+"lum": 0.1470920294523239,
+"mfrac": 0.0,
+"bright_nom": 0.0032,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "ManholeCover001#1K",
+"group": "ambientcg",
+"lum": 0.25231480598449707,
+"mfrac": 0.3328,
+"bright_nom": 0.0004,
+"bright_met": 0.0004,
+"dark_met": 0.0052
+},
+{
+"set": "ManholeCover003#1K",
+"group": "ambientcg",
+"lum": 0.29155728220939636,
+"mfrac": 0.282,
+"bright_nom": 0.0296,
+"bright_met": 0.0,
+"dark_met": 0.0384
+},
+{
+"set": "Metal022#1K",
+"group": "ambientcg",
+"lum": 0.482938677072525,
+"mfrac": 0.4904,
+"bright_nom": 0.004,
+"bright_met": 0.2484,
+"dark_met": 0.0
+},
+{
+"set": "MetalPlates010#1K",
+"group": "ambientcg",
+"lum": 0.489352822303772,
+"mfrac": 0.7244,
+"bright_nom": 0.0,
+"bright_met": 0.1712,
+"dark_met": 0.0
+},
+{
+"set": "MetalPlates011#1K",
+"group": "ambientcg",
+"lum": 0.20275408029556274,
+"mfrac": 0.002,
+"bright_nom": 0.0,
+"bright_met": 0.0008,
+"dark_met": 0.0
+},
+{
+"set": "MetalPlates012#1K",
+"group": "ambientcg",
+"lum": 0.2615428566932678,
+"mfrac": 0.2988,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0024
+},
+{
+"set": "MetalPlates013#1K",
+"group": "ambientcg",
+"lum": 0.3320354223251343,
+"mfrac": 0.9188,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0156
+},
+{
+"set": "Moss001#1K",
+"group": "ambientcg",
+"lum": 0.5005447268486023,
+"mfrac": 0.0,
+"bright_nom": 0.254,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Paint002#1K",
+"group": "ambientcg",
+"lum": 0.5122274160385132,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Paint002G#1K",
+"group": "ambientcg",
+"lum": 0.6389631628990173,
+"mfrac": 0.0,
+"bright_nom": 0.998,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Paint006#1K",
+"group": "ambientcg",
+"lum": 0.6972703337669373,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedPlaster001#1K",
+"group": "ambientcg",
+"lum": 0.35559341311454773,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedPlaster008#1K",
+"group": "ambientcg",
+"lum": 0.4580790400505066,
+"mfrac": 0.0,
+"bright_nom": 0.028,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedPlaster010#1K",
+"group": "ambientcg",
+"lum": 0.47531571984291077,
+"mfrac": 0.0,
+"bright_nom": 0.0424,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedPlaster014#1K",
+"group": "ambientcg",
+"lum": 0.556918740272522,
+"mfrac": 0.0,
+"bright_nom": 0.3956,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedPlaster016#1K",
+"group": "ambientcg",
+"lum": 0.5158756375312805,
+"mfrac": 0.0,
+"bright_nom": 0.3088,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedWood006B#1K",
+"group": "ambientcg",
+"lum": 0.5598861575126648,
+"mfrac": 0.0,
+"bright_nom": 0.24,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PaintedWood009B#1K",
+"group": "ambientcg",
+"lum": 0.5146797895431519,
+"mfrac": 0.0,
+"bright_nom": 0.106,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Paper001#1K",
+"group": "ambientcg",
+"lum": 0.9549992084503174,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones004#1K",
+"group": "ambientcg",
+"lum": 0.366713285446167,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones005#1K",
+"group": "ambientcg",
+"lum": 0.5415209531784058,
+"mfrac": 0.0,
+"bright_nom": 0.182,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones018#1K",
+"group": "ambientcg",
+"lum": 0.5895131826400757,
+"mfrac": 0.0,
+"bright_nom": 0.4452,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones045#1K",
+"group": "ambientcg",
+"lum": 0.46506041288375854,
+"mfrac": 0.0,
+"bright_nom": 0.0564,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones050#1K",
+"group": "ambientcg",
+"lum": 0.3521939814090729,
+"mfrac": 0.0,
+"bright_nom": 0.012,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones051#1K",
+"group": "ambientcg",
+"lum": 0.4640703499317169,
+"mfrac": 0.0,
+"bright_nom": 0.0908,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones053#1K",
+"group": "ambientcg",
+"lum": 0.6229874491691589,
+"mfrac": 0.0,
+"bright_nom": 0.6296,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones054#1K",
+"group": "ambientcg",
+"lum": 0.5058211088180542,
+"mfrac": 0.0,
+"bright_nom": 0.1744,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones055#1K",
+"group": "ambientcg",
+"lum": 0.7009673714637756,
+"mfrac": 0.0,
+"bright_nom": 0.9444,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones057#1K",
+"group": "ambientcg",
+"lum": 0.4146518409252167,
+"mfrac": 0.0,
+"bright_nom": 0.0344,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones084#1K",
+"group": "ambientcg",
+"lum": 0.24211113154888153,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones085#1K",
+"group": "ambientcg",
+"lum": 0.24789535999298096,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones086#1K",
+"group": "ambientcg",
+"lum": 0.2223581075668335,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones089#1K",
+"group": "ambientcg",
+"lum": 0.17448769509792328,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones094#1K",
+"group": "ambientcg",
+"lum": 0.521378755569458,
+"mfrac": 0.0,
+"bright_nom": 0.018,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones107#1K",
+"group": "ambientcg",
+"lum": 0.5518469214439392,
+"mfrac": 0.0,
+"bright_nom": 0.3372,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones113#1K",
+"group": "ambientcg",
+"lum": 0.5089443325996399,
+"mfrac": 0.0,
+"bright_nom": 0.1124,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones114#1K",
+"group": "ambientcg",
+"lum": 0.5071025490760803,
+"mfrac": 0.0,
+"bright_nom": 0.0128,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones115A#1K",
+"group": "ambientcg",
+"lum": 0.5097326040267944,
+"mfrac": 0.0,
+"bright_nom": 0.268,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones116#1K",
+"group": "ambientcg",
+"lum": 0.5268701314926147,
+"mfrac": 0.0,
+"bright_nom": 0.21,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones121#1K",
+"group": "ambientcg",
+"lum": 0.5559728741645813,
+"mfrac": 0.0,
+"bright_nom": 0.3348,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones122#1K",
+"group": "ambientcg",
+"lum": 0.39271971583366394,
+"mfrac": 0.0,
+"bright_nom": 0.0316,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones125B#1K",
+"group": "ambientcg",
+"lum": 0.6081979274749756,
+"mfrac": 0.0,
+"bright_nom": 0.568,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones129#1K",
+"group": "ambientcg",
+"lum": 0.4448348581790924,
+"mfrac": 0.0,
+"bright_nom": 0.1792,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones138#1K",
+"group": "ambientcg",
+"lum": 0.5612629055976868,
+"mfrac": 0.0,
+"bright_nom": 0.482,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones142#1K",
+"group": "ambientcg",
+"lum": 0.46318545937538147,
+"mfrac": 0.0,
+"bright_nom": 0.1668,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones148#1K",
+"group": "ambientcg",
+"lum": 0.42406630516052246,
+"mfrac": 0.0,
+"bright_nom": 0.0116,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones148#1K2",
+"group": "hand",
+"lum": 0.18818345665931702,
+"mfrac": 0.0,
+"bright_nom": 0.0876,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones149#1K",
+"group": "ambientcg",
+"lum": 0.5539829730987549,
+"mfrac": 0.0,
+"bright_nom": 0.4948,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "PavingStones150#1K",
+"group": "ambientcg",
+"lum": 0.4494679570198059,
+"mfrac": 0.0,
+"bright_nom": 0.0024,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks002#1K",
+"group": "ambientcg",
+"lum": 0.5701800584793091,
+"mfrac": 0.0,
+"bright_nom": 0.2812,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks013#1K",
+"group": "ambientcg",
+"lum": 0.2632586359977722,
+"mfrac": 0.0012,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "Planks023A#1K",
+"group": "ambientcg",
+"lum": 0.3159066438674927,
+"mfrac": 0.0004,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks024C#1K",
+"group": "ambientcg",
+"lum": 0.11222709715366364,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks025B#1K",
+"group": "ambientcg",
+"lum": 0.13754767179489136,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks027A#1K",
+"group": "ambientcg",
+"lum": 0.4697618782520294,
+"mfrac": 0.0008,
+"bright_nom": 0.0056,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks027B#1K",
+"group": "ambientcg",
+"lum": 0.40939807891845703,
+"mfrac": 0.0008,
+"bright_nom": 0.002,
+"bright_met": 0.0,
+"dark_met": 0.0004
+},
+{
+"set": "Planks031C#1K",
+"group": "ambientcg",
+"lum": 0.23297934234142303,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Planks037A#1K",
+"group": "ambientcg",
+"lum": 0.2518562376499176,
+"mfrac": 0.0008,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Plaster003#1K",
+"group": "ambientcg",
+"lum": 0.8325601816177368,
+"mfrac": 0.0,
+"bright_nom": 0.996,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Plastic005#1K",
+"group": "ambientcg",
+"lum": 0.5451111197471619,
+"mfrac": 0.0,
+"bright_nom": 0.0056,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Road012A#1K",
+"group": "ambientcg",
+"lum": 0.2539115846157074,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Road014C#1K",
+"group": "ambientcg",
+"lum": 0.2393181174993515,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock002#1K",
+"group": "ambientcg",
+"lum": 0.3305348753929138,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock010#1K",
+"group": "ambientcg",
+"lum": 0.3032169044017792,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock016#1K",
+"group": "ambientcg",
+"lum": 0.28986138105392456,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock031#1K",
+"group": "ambientcg",
+"lum": 0.17979645729064941,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock033#1K",
+"group": "ambientcg",
+"lum": 0.12454774230718613,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock035#1K",
+"group": "ambientcg",
+"lum": 0.09412475675344467,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock036#1K",
+"group": "ambientcg",
+"lum": 0.3503625988960266,
+"mfrac": 0.0,
+"bright_nom": 0.0012,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock037#1K",
+"group": "ambientcg",
+"lum": 0.12572970986366272,
+"mfrac": 0.0,
+"bright_nom": 0.0012,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock039#1K",
+"group": "ambientcg",
+"lum": 0.4116978645324707,
+"mfrac": 0.0,
+"bright_nom": 0.0052,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock052#1K",
+"group": "ambientcg",
+"lum": 0.5638262629508972,
+"mfrac": 0.0,
+"bright_nom": 0.2228,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock057#1K",
+"group": "ambientcg",
+"lum": 0.46256083250045776,
+"mfrac": 0.0,
+"bright_nom": 0.1236,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock058#1K",
+"group": "ambientcg",
+"lum": 0.32799819111824036,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock059#1K",
+"group": "ambientcg",
+"lum": 0.3408893644809723,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rock063#1K",
+"group": "ambientcg",
+"lum": 0.4575939476490021,
+"mfrac": 0.0,
+"bright_nom": 0.13,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks005#1K",
+"group": "ambientcg",
+"lum": 0.4125305116176605,
+"mfrac": 0.0,
+"bright_nom": 0.1588,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks007#1K",
+"group": "ambientcg",
+"lum": 0.387431263923645,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks008#1K",
+"group": "ambientcg",
+"lum": 0.3827732801437378,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks013#1K",
+"group": "ambientcg",
+"lum": 0.45706304907798767,
+"mfrac": 0.0,
+"bright_nom": 0.064,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks017#1K",
+"group": "ambientcg",
+"lum": 0.360445499420166,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks023#1K",
+"group": "ambientcg",
+"lum": 0.5149573683738708,
+"mfrac": 0.0,
+"bright_nom": 0.288,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rocks025#1K",
+"group": "ambientcg",
+"lum": 0.5343949198722839,
+"mfrac": 0.0,
+"bright_nom": 0.172,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "RoofingTiles001#1K",
+"group": "ambientcg",
+"lum": 0.2795781195163727,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "RoofingTiles009#1K",
+"group": "ambientcg",
+"lum": 0.12329157441854477,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "RoofingTiles011C#1K",
+"group": "ambientcg",
+"lum": 0.3308006227016449,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "RoofingTiles013C#1K",
+"group": "ambientcg",
+"lum": 0.24065129458904266,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Rubber001#1K",
+"group": "ambientcg",
+"lum": 0.10711540281772614,
+"mfrac": 0.0,
+"bright_nom": 0.0016,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "ScatteredLeaves008#1K",
+"group": "ambientcg",
+"lum": 0.5015006065368652,
+"mfrac": 0.0,
+"bright_nom": 0.258,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Snow005#1K",
+"group": "ambientcg",
+"lum": 0.5831113457679749,
+"mfrac": 0.0,
+"bright_nom": 0.018,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Snow007A#1K",
+"group": "ambientcg",
+"lum": 0.9229679703712463,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Snow009A#1K",
+"group": "ambientcg",
+"lum": 0.9236445426940918,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Snow012#1K",
+"group": "ambientcg",
+"lum": 0.5374431610107422,
+"mfrac": 0.0,
+"bright_nom": 0.5424,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Snow014#1K",
+"group": "ambientcg",
+"lum": 0.702981173992157,
+"mfrac": 0.0,
+"bright_nom": 0.9884,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Snow015#1K",
+"group": "ambientcg",
+"lum": 0.6149290800094604,
+"mfrac": 0.0,
+"bright_nom": 0.536,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Styrofoam002#1K",
+"group": "ambientcg",
+"lum": 0.9207984209060669,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tatami002#1K",
+"group": "ambientcg",
+"lum": 0.7892453074455261,
+"mfrac": 0.0,
+"bright_nom": 1.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Terrazzo004#1K",
+"group": "ambientcg",
+"lum": 0.8376619219779968,
+"mfrac": 0.0,
+"bright_nom": 0.9984,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Terrazzo019L#1K",
+"group": "ambientcg",
+"lum": 0.5616506338119507,
+"mfrac": 0.0,
+"bright_nom": 0.2032,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "ThatchedRoof002B#1K",
+"group": "ambientcg",
+"lum": 0.29278358817100525,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles001#1K",
+"group": "ambientcg",
+"lum": 0.5139095783233643,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles010#1K",
+"group": "ambientcg",
+"lum": 0.7495073080062866,
+"mfrac": 0.0,
+"bright_nom": 0.9764,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles019#1K",
+"group": "ambientcg",
+"lum": 0.4671951234340668,
+"mfrac": 0.0,
+"bright_nom": 0.0528,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles023#1K",
+"group": "ambientcg",
+"lum": 0.32363101840019226,
+"mfrac": 0.0,
+"bright_nom": 0.0068,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles083#1K",
+"group": "ambientcg",
+"lum": 0.2342321276664734,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles085#1K",
+"group": "ambientcg",
+"lum": 0.2387639582157135,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles093#1K",
+"group": "ambientcg",
+"lum": 0.21816813945770264,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles096#1K",
+"group": "ambientcg",
+"lum": 0.6178276538848877,
+"mfrac": 0.0,
+"bright_nom": 0.636,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles109#1K",
+"group": "ambientcg",
+"lum": 0.5983319282531738,
+"mfrac": 0.0,
+"bright_nom": 0.576,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles117#1K",
+"group": "ambientcg",
+"lum": 0.45636963844299316,
+"mfrac": 0.0,
+"bright_nom": 0.0156,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles134A#1K",
+"group": "ambientcg",
+"lum": 0.5489605665206909,
+"mfrac": 0.0,
+"bright_nom": 0.046,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Tiles134D#1K",
+"group": "ambientcg",
+"lum": 0.45936304330825806,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wicker008A#1K",
+"group": "ambientcg",
+"lum": 0.5413470268249512,
+"mfrac": 0.0,
+"bright_nom": 0.0832,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood012#1K",
+"group": "ambientcg",
+"lum": 0.47797900438308716,
+"mfrac": 0.0,
+"bright_nom": 0.0008,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood034#1K",
+"group": "ambientcg",
+"lum": 0.6424844861030579,
+"mfrac": 0.0,
+"bright_nom": 0.954,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood036#1K",
+"group": "ambientcg",
+"lum": 0.2539353370666504,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood043#1K",
+"group": "ambientcg",
+"lum": 0.26356327533721924,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood060#1K",
+"group": "ambientcg",
+"lum": 0.2874923348426819,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood074#1K",
+"group": "ambientcg",
+"lum": 0.4810795783996582,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood075#1K",
+"group": "ambientcg",
+"lum": 0.2582007944583893,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood092#1K",
+"group": "ambientcg",
+"lum": 0.4873293936252594,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodChips003#1K",
+"group": "ambientcg",
+"lum": 0.5409377217292786,
+"mfrac": 0.0,
+"bright_nom": 0.3612,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodFloor007#1K",
+"group": "ambientcg",
+"lum": 0.3968260884284973,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodFloor010#1K",
+"group": "ambientcg",
+"lum": 0.5209895372390747,
+"mfrac": 0.0,
+"bright_nom": 0.0248,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodFloor036#1K",
+"group": "ambientcg",
+"lum": 0.7908502817153931,
+"mfrac": 0.0,
+"bright_nom": 0.9992,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodFloor039#1K",
+"group": "ambientcg",
+"lum": 0.784102737903595,
+"mfrac": 0.0,
+"bright_nom": 0.998,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodFloor041#1K",
+"group": "ambientcg",
+"lum": 0.30242305994033813,
+"mfrac": 0.0,
+"bright_nom": 0.0004,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodFloor048#1K",
+"group": "ambientcg",
+"lum": 0.1523250937461853,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodSiding008#1K",
+"group": "ambientcg",
+"lum": 0.2538341283798218,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "WoodSiding013#1K",
+"group": "ambientcg",
+"lum": 0.3523135781288147,
+"mfrac": 0.0,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0
+},
+{
+"set": "Wood_Barrel_Side_001",
+"group": "hand",
+"lum": 0.25491246581077576,
+"mfrac": 0.3712,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.17
+},
+{
+"set": "Wood_Barrel_Side_0012",
+"group": "hand",
+"lum": 0.2562881112098694,
+"mfrac": 0.2416,
+"bright_nom": 0.0,
+"bright_met": 0.0,
+"dark_met": 0.0816
+}
+]

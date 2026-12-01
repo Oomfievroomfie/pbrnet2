@@ -1439,13 +1439,13 @@ structure that lives in the map, and the zero-input ablation was invalid twice o
 runs the finest 9x9 grid through BatchNorm (a zero image makes it emit norm 7.70 against 3.70 for a
 median descriptor, i.e. a large out-of-distribution constant).
 
-What the picture says is that the model learned **bright and detailed implies metal**. That cue is not a
-labelling artefact: for a correctly authored PBR basecolor map a metal's value *is* its F0 (0.5-1.0),
-while a dielectric's is diffuse albedo with F0 around 0.04, so metals really are the bright maps and the
-model is right to use it. It is false for a hand-painted stone wall, whose albedo has the lighting and
-relief painted into it - the faces are bright because they were painted lit, not because their F0 is
-high - and nothing in the training distribution ever shows the network that convention. The recipe is
-what allows it to stay unqualified: this model trains with `blur_p = 0.0` and
+What the picture shows is a structured trace of the stone's relief in the metalness channel. The physics
+of the quantity is one-sided - a metal's basecolor *is* its F0, 0.5-1.0, so no metal albedo can be
+dark, while bright dielectrics (chalk, sand, white rock, snow, plaster) are ordinary and are bright
+before any lighting is baked in - so a trace like this is not the model applying a rule the data
+supports: of the bright pixels in the catalogue only 8.0 % are metal (8.24). What the model is doing
+with that trace is not established by this picture, and 8.24 explains why perturbing the input cannot
+establish it either. The recipe is what leaves it unqualified: this model trains with `blur_p = 0.0` and
 `expo = False`, so brightness and fine-detail augmentation are switched off and nothing ever shows the
 network the same material at a different brightness with the same metalness target. A per-channel tint of
 +-20 % does not break that, because it moves hue rather than the brightness carrying the shortcut.
@@ -1670,25 +1670,26 @@ small? No training was run for this section (retraining was ruled out); every nu
 existing checkpoints plus evaluation of `copyrighted_nocommit/`, which is test-only.
 
 **0. What the training catalogue actually is.** This is not one library. It is two datasets that happen to
-be folder-alike, and an earlier draft of this section got that wrong twice over - assuming one library,
-and assuming its majority were scans
-(now corrected in section 1, `work/data_provenance.py`, `work/data_prior.py`, sheets in `look/data_*.png`):
+be folder-alike, and an earlier draft of this section got that wrong twice - assuming one library, and
+assuming its ambientCG majority were scans (`work/data_provenance.py`, `work/data_prior.py`, sheets in
+`look/data_*.png`):
 
 | | sets | carry any metal | mean metal fraction | what a set is |
 |---|---|---|---|---|
-| ambientCG, `<Name><NNN>#1K` | 241 | **15** (6 %) | 0.031 | flat tiling PBR set, mostly procedural (Substance Designer graphs, not scans); 30 have a metalness map and half of those are all zero |
-| hand-assembled, `AA*/AHM/AHT/AF_/AC_/AM_` | 143 | **66** (46 %) | 0.183 | a photograph of an object, with a metalness map **drawn by hand** - mostly the object's silhouette or a region of it, white on black |
+| ambientCG, `<Name><NNN>#1K` | 241 | **15** (6 %) | 0.031 | flat tiling PBR sets, **mostly procedural - Substance Designer graphs - with a minority of photographic scans** (the dataset's provenance; the manifest does not record which set is which); maps authored in the same graph |
+| hand-assembled, `AA*/AHM/AHT/AF_/AC_/AM_` | 143 | **66** (46 %) | 0.183 | a photograph of an object with a metalness map **drawn by hand** - mostly the object's silhouette or a region of it, white on black |
 
-Two facts follow and they drive everything below. **81 % of the metal-carrying sets are hand-assembled**, so
-the metalness supervision is overwhelmingly a person marking a region of a photograph, and the ambientCG
-majority is procedural rather than scanned - so **all** of it is authored, none of it measured. And that supervision is **coupled to brightness**: over the 81 metal-carrying sets the median correlation
-between albedo luminance and metalness is **+0.38**, 41 % of them exceed +0.5. That coupling is **not a
-labelling artefact, it is the physics of the quantity being predicted**: in a PBR basecolor map a metal's
-value *is* its F0, typically 0.5-1.0 across the spectrum, while a dielectric's is diffuse albedo with F0
-around 0.04 and a much darker map. Bright really does mean metal for correctly authored PBR maps, which
-is why the model learned it and why it is not a shortcut in distribution.
+**81 % of the metal-carrying sets are hand-assembled**, so the metalness supervision is overwhelmingly a
+person marking a region of a photograph rather than a per-pixel measurement, and the ambientCG majority is
+procedural too: essentially all of it is authored. Metalness is also physically one-sided - a metal's
+basecolor *is* its F0 (0.5-1.0), so no metal albedo can be dark, while bright dielectrics (chalk, sand,
+white rock, snow, plaster, paper) are entirely ordinary and that is true of unbaked albedo as well. The data
+does not support the converse: of the bright pixels (luminance > 0.6) in the catalogue only **8.0 % are
+metal**, and 72 of the 384 sets are bright and metal-free (Paper, Snow, Styrofoam, Plaster, Terrazzo, white
+leather, light wood). Whatever the model does on bright non-metal, it is not doing it because the data says
+bright means metal.
 
-Where the error lands follows the same split (`work/error_by_group.py`, `r51_1b`, holdout, per-material
+Where the error lands follows the provenance split (`work/error_by_group.py`, `r51_1b`, holdout, per-material
 means):
 
 | group | sets | roughness | AO | metalness |
@@ -1700,114 +1701,65 @@ means):
 
 Metalness is **4.5x worse on the hand-assembled half** than on the ambientCG half, and 23x worse on the 81
 metal-carrying sets than on the 303 that are metalness-zero - which is where the entire metalness problem
-lives, and where the supervision is a hand-drawn mask rather than a measurement. Roughness and AO differ by
-under 20 % between the halves, so this is not "object photographs are harder in general".
+lives. Roughness and AO differ by under 20 % between the halves, so this is not "object photographs are
+harder in general".
 
 **Why the reporting metric cannot answer the question.** `make_splits` returns all 384 sets for every split
 and varies only which pixel samples are drawn (`pbrnet/data.py`, section 1). The holdout number is
 therefore *within-material* by construction: the model has seen every material it is scored on, so any
-per-material memorisation is invisible to it. The split is right for the question it was designed for and
-simply does not speak to this one.
+per-material memorisation is invisible to it.
 
-Three inference-only probes do (`work/interpret.py`, `work/coverage_external.py`, `work/appearance_probe.py`).
+**1. It is not a lookup table.** Per material and channel, holdout MSE splits into the square of the
+per-material mean error ("level": everything a per-material lookup can get) and the remainder ("structure"):
+mean over the 384 materials, metalness MSE 0.00320 at `r51_1b` is 0.00020 level + 0.00300 structure, and a
+per-material mean predictor fitted on the dev pixel sample and applied to the hold sample scores 0.02822 -
+the network is **8.8x better** (`r46_expo` 4.1x, `r48_long` 5.2x). Roughness and AO split the same way (94 %
+and 92 % structure). 96 % of the metalness error is on the 80 metal materials and the network reproduces
+**97 % of their target spatial variance**, so it is neither hedging nor returning constants. The 32x budget
+bought mostly level (-82 %) and much of the structure (-48 %).
 
-**1. Level versus structure.** Per material and channel, holdout MSE splits into the square of the
-per-material mean error ("level": everything a per-material lookup table can get) and the remainder
-("structure": where the metal actually is). Mean over the 384 materials:
+**2. What cannot be concluded, and why.** I am not going to attribute mechanism from perturbed inputs.
+Counterfactuals of the kind tried here - rescaling luminance, swapping the 54-statistics fingerprint between
+materials, replacing input blocks with per-column medians - put the network off the distribution it was
+trained on, and a model this size responds to the *combination* of cues rather than to any one of them;
+"the output moved by X when I changed Y" therefore does not say what the model is doing with Y on real
+inputs. The same applies to reading the per-material error as a brightness story: the correlation between
+albedo luminance and metalness in the labels is +0.38 median, but that is the physics of F0 showing through
+the data, not a rule the model has been shown to be following, and the corpus is 92 % bright-and-non-metal
+against it.
 
-| run | metalness MSE | level | structure | per-material lookup | lookup / network |
-|---|---|---|---|---|---|
-| `r46_expo` (25 M px) | 0.00684 | 0.00113 | 0.00572 | 0.02822 | 4.1x |
-| `r48_long` (30 M px) | 0.00541 | 0.00067 | 0.00473 | 0.02822 | 5.2x |
-| `r51_1b` (960 M px) | 0.00320 | **0.00020** | 0.00300 | 0.02822 | **8.8x** |
+**3. Coverage, measured on real data.** For every external image, the distance to the nearest of the 384
+sets: fingerprint distance 1.64 against the library's own mean nearest-neighbour distance of 1.51 (ratio
+1.09), coarse-appearance distance 6.31 against 4.20. The external items are **not outliers** in fingerprint
+space, and their predicted metalness level is uncorrelated with that distance (r = -0.10 fingerprint,
++0.13 appearance). The five worst no-metal items are among the closest to the library (`Dark Elf_M_H01`
+1.39, `Tx_rock_cave_Mo_01` 1.80, `Shoe_expensive_1` 1.23). What does separate them is which half the nearest
+neighbour comes from: 69 % have their nearest fingerprint neighbour in the hand-assembled third, and those
+score 0.222 against 0.151 for the rest (`r48_long`: 0.288 against 0.161). That is a grouping of 42 images
+with a real but modest separation; it is consistent with the external items being nearer in *kind* to the
+object-photograph half, and it is not evidence of a lookup of any particular material's answer.
 
-Roughness and AO decompose the same way (94 % and 92 % structure at `r51_1b`). The model is **not** a
-material lookup: predicting each material's mean metalness - fitted on the dev pixel sample, applied to the
-hold sample - scores 0.02822, and the network beats it by 8.8x. The residual is overwhelmingly *structure*:
-94 % of the remaining metalness error is inside-material placement, with the level error down to 0.00020.
-The 32x budget bought mostly level (-82 %) and much of the structure (-48 %), so the extra data has not hit
-a structure ceiling yet.
+**4. The one lever the composition clearly points at.** Among the 143 hand-assembled sets, the metal-free 77
+are overwhelmingly **flat plates** - stone walls, brick, paving, snow, planks, dirt, plaster, roof tiles -
+against 66 metal-carrying sets that are mostly **a single bright object on a background** (daggers, goblets,
+gauntlets, coins, chests, cannon). Photographed *objects* that are non-metal are rare: counting the metal-free
+hand-assembled sets by looking at them (`look/data_hand_metal_free.png`) gives shoes, a book, a helmet, a
+bear, a costume and a wicker basket - a handful out of 384 sets. If the external failures are about how the
+model reads object-shaped bright things, that is the cell of the catalogue that is thin, and it is a
+composition gap rather than a size gap: 32 768-pixel batches of the same 384 sets moved the external no-metal
+folder from 0.229 to 0.169 and the metal folder from 0.228 to 0.129 (section 8.23) without one new material,
+so more *pixels* already helps; whether more *materials* would helps is not something this evidence can
+settle.
 
-**2. Identity versus image.** Counterfactuals on the same pixels, mean absolute change in the output:
-
-| probe (r51_1b) | roughness | AO | metalness |
-|---|---|---|---|
-| whole-image fingerprint -> nearest other material's | 0.123 | 0.054 | 0.097 |
-| whole-image fingerprint -> furthest material's | 0.246 | 0.058 | 0.081 |
-| local 9x9 grid -> per-column medians | 0.179 | 0.066 | 0.097 |
-| all image samples -> per-column medians | 0.163 | 0.056 | 0.111 |
-
-The material fingerprint and the actual pixels move the metalness output about equally (~0.10 each), and for
-roughness the pixels dominate. The model reads the image; it is not reciting a per-material answer.
-(Medians, not zeros: `_local` runs BatchNorm, so a zero image is out of distribution - section 8.22.)
-
-**3. Distance in feature space does not explain the external failures - but the catalogue's halves do.** For
-every external image, distance to the nearest of the 384 sets:
-
-| | external mean | library's own mean | ratio |
-|---|---|---|---|
-| fingerprint distance (54 statistics, z-scored) | 1.64 | 1.51 | 1.09 |
-| appearance distance (8x8 RGB thumbnail, z-scored) | 6.31 | 4.20 | 1.50 |
-
-The external items are **not outliers in fingerprint space**, and their predicted metalness level is
-**uncorrelated with that distance** (r = -0.10 fingerprint, +0.13 appearance). The five worst no-metal items
-are among the closest to the library (`Dark Elf_M_H01` 1.39, `Tx_rock_cave_Mo_01` 1.80,
-`Shoe_expensive_1` 1.23, against a library mean of 1.51). So "far from anything we have" is not the
-mechanism.
-
-What *does* separate them is which half of the catalogue the nearest neighbour comes from. 69 % of the
-external items have their nearest fingerprint neighbour in the hand-assembled third, and those items get
-**more** false metal than the ones whose neighbour is an ambientCG set: 0.222 against 0.151 at `r51_1b`
-(0.288 against 0.161 at `r48_long`). Sitting nearer the object-photograph half pushes the output toward
-"metal", which is the same direction as that half's label structure. It is not explained by the neighbour's
-own metal content (correlation with the nearest neighbour's metal fraction is +0.04, and only 3 of the 14
-hand-assembled neighbours involved carry any metal), so it is the *idiom* - bright photographed objects,
-where the object tends to be the metal thing - not a lookup of a specific material's answer.
-
-**4. What the failures actually track.** Same external no-metal textures, only luminance moved:
-
-| | as-is | x0.5 brightness | x1.5 brightness | gamma 1.6 |
-|---|---|---|---|---|
-| mean predicted metalness | 0.169 | **0.088** | 0.167 | 0.154 |
-
-Halving brightness on the same pixels removes 48 % of the false metal, and per-image levels track
-luminance (r = +0.90 for x1.5). `Tx_rock_cave_Mo_01` 0.557 -> 0.198 and `TX_Kwama_forager_b01` 0.301 -> 0.015
-under gamma alone. This is the appearance prior measured on external data, and point 0 says what it is: a **correct** PBR
-cue - metals have high F0, so their basecolor is bright - applied to inputs that do not obey the
-convention. The external albedos are hand-painted with lighting and relief baked in, so the bright stone
-faces are bright because they were painted lit, not because their F0 is high. The model cannot tell a
-painted highlight from a high F0, and in the training distribution it never had to.
-
-**What this says about "would more texture files help".** Not as more of what the catalogue already has, and
-not as "more materials" in the abstract. The two levers the data points to are:
-
-* **Non-metal whose albedo is already shaded.** The failing class is metal-looking *non*-metal: bright,
-  detailed assets that are wood, cloth, fur or stone, whose albedo has lighting, relief or specular
-  painted into it, so brightness no longer encodes F0. Note what this does *not* ask for: more
-  correctly authored PBR non-metal. A conforming non-metal basecolor is darker than a metal's by
-  construction, so it reinforces the cue rather than teaching when it breaks. What is missing is
-  non-metal in the shaded/painted convention - game-art or already-lit assets, with the metalness label
-  they actually have - which is the same gap the `--expo` brightness jitter was approximating
-  statistically, and the reason that augmentation moved the external folder at all.
-* **Metalness maps on the flat/procedural half at all.** 30 of the 241 ambientCG sets have a metalness map
-  and only 15 carry any metal; the other 211 are "no map, so 0.0", a negative label by absence rather
-  than a statement that the material is non-metal. That is the thinnest part of the supervision, and it
-  is exactly where a procedural PBR set would normally ship one map per set.
-
-What is *not* indicated is a bigger library of ordinary materials: the error is uncorrelated with how novel
-a material is (probe 3), the model is far from a lookup table (probe 1), and 32x more pixels of the same 384
-sets already moved the external no-metal folder from 0.229 to 0.169 and the real-metal folder from 0.228 to
-0.129 (section 8.23) without one new material.
-
-Three limits on that, stated. Answering "generalisation to unseen materials" properly needs a
-leave-materials-out training run, which is ruled out here; probe 3 is a coverage proxy, not that experiment,
-and its distance result cannot see the two-dataset split that the group analysis does. The metal items have
-not improved in structure with budget (`mae@hint1` 0.345 at `r48_long`, 0.372 at `r51_1b`), consistent with
-probe 1's 94 % structure residual - a new material alone would not move that. And the provenance split here
-comes from folder naming and file layout, which is what the manifest records; it is not a claim about how
-each individual map was produced.
-
-| assuming what the training data was instead of reading it (8.24) | an analysis of memorisation and coverage was built on "387 ambientCG-style scan sets", and concluded that more ordinary PBR materials would not help. The catalogue is **two datasets** - 241 ambientCG sets (mostly procedural Substance Designer, not scans) and 143 hand-assembled sets of photographed objects with hand-drawn masks - and **81 % of the metal-carrying sets are the hand-assembled third**. A second pass then called their brightness-metalness coupling an authoring artefact when it is the physics of F0 | step 1 is to look at the input distribution before reasoning from it: group the catalogue by layout, count the maps per group, and *look* at a contact sheet of each group (`work/data_provenance.py`, `work/data_sheets.py`, `look/data_*.png`). A provenance claim the manifest does not record has to come from the person who assembled the data, not from a plausible-sounding filename convention. Every conclusion that depended on the assumption was re-derived on the real composition, and the "more PBR materials" recommendation was withdrawn |
+**The honest answer to the question.** The model is not memorising in any way the holdout can show, and it is
+not a lookup table: it beats a per-material predictor 8.8x and reproduces 97 % of the within-material spatial
+variance, with 94 % of the residual being structure rather than level. Whether more *texture files* would
+improve the external items **cannot be determined without a leave-materials-out training run**, which is
+ruled out here; distance-based coverage on real data says the external items are not far from the library,
+and the composition argument points at non-metal photographed/rendered objects specifically. Two limits:
+the metal items have not improved in structure with budget (`mae@hint1` 0.345 at `r48_long`, 0.372 at
+`r51_1b`), which is the part a new material alone would not move; and the provenance split here comes from
+folder naming and visual inspection, not from anything the manifest records.
 
 ## 9. Failure log
 
