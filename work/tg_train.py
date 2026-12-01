@@ -318,8 +318,12 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B)
     d = data.desc[sel].float()
     hint = d[:, :3]
     rgb = d[:, 3:][:, perms[k]].reshape(B, 223, 3)
-    rgb = rgb * tint.reshape(B, 1, 3) * gain.reshape(B, 1, 1)
-    powered = rgb.clip(0, None) ** gam.reshape(B, 1, 1)
+    # The input at inference is an 8-bit image, so every value is in [0, 1] and each photometric op
+    # saturates: clip after tint, after gain and after gamma, the same three points as work/train.py.
+    # Without this 12-24 % of the sampled values sat above 1 (up to 1.8 with gain + gamma, 2.3 with tint).
+    rgb = (rgb * tint.reshape(B, 1, 3)).clip(0, 1)
+    rgb = (rgb * gain.reshape(B, 1, 1)).clip(0, 1)
+    powered = ((rgb ** gam.reshape(B, 1, 1))).clip(0, 1)
     gm = gmask.reshape(B, 1, 1)
     rgb = powered * gm + rgb * (1 - gm)
     hm = hmask.reshape(B, 1)
@@ -338,7 +342,10 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B)
         baked = data.baked_d[sel].float().reshape(B, 1)
         g = gb * baked + g * (1 - baked)
     if data.stats_aug:
-        g = g * tint[:, data.ch_t] * gain.reshape(B, 1)
+        # clipped to [0, 1] after tint and after gain, the same points as work/train.py: the input at
+        # inference is 8-bit, so a photometric op can only saturate
+        g = (g * tint[:, data.ch_t]).clip(0, 1)
+        g = (g * gain.reshape(B, 1)).clip(0, 1)
 
     x = hint.cat(rgb.reshape(B, 669), chroma, g, dim=1)
     return x, data.tgt[sel].float(), data.has_metal_d[si].reshape(B, 1)
@@ -350,8 +357,9 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
     d = np.load(POOL / "desc.npy")[sel].astype(np.float32)
     hint = d[:, :3].copy()
     rgb = d[:, 3:][:, perms[k].astype(np.int64)].reshape(B, 223, 3)
-    rgb = rgb * tint[:, None, :] * gain[:, None, None]
-    powered = np.clip(rgb, 0, None) ** gam[:, None, None]
+    rgb = np.clip(rgb * tint[:, None, :], 0, 1)
+    rgb = np.clip(rgb * gain[:, None, None], 0, 1)
+    powered = np.clip(rgb ** gam[:, None, None], 0, 1)
     rgb = powered * gmask[:, None, None] + rgb * (1 - gmask[:, None, None])
     hint = hint * (1 - hmask[:, None]) + 0.5 * hmask[:, None]
     c = rgb[:, np.asarray(D.ZERO_SLOT), :]
@@ -365,7 +373,8 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
         baked = data.baked_d.numpy()[sel][:, None].astype(np.float32)
         g = gb * baked + g * (1 - baked)
     if data.stats_aug:
-        g = g * tint[:, CH] * gain[:, None]
+        g = np.clip(g * tint[:, CH], 0, 1)
+        g = np.clip(g * gain[:, None], 0, 1)
     x = np.concatenate([hint, rgb.reshape(B, 669), chroma, g], 1).astype(np.float32)
     return x
 

@@ -225,7 +225,7 @@ class PoolBatcher:
         tint_v = np.ones((n, 3), dtype=np.float32)
         if m.any():
             tint_v[m] = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 3)).astype(np.float32)
-        rgb = rgb * tint_v[:, None, :]
+        rgb = np.clip(rgb * tint_v[:, None, :], 0.0, 1.0)
 
         # the original draws a blur mask even at blur_p = 0, so consume it to keep the RNG in step
         _blur = self.rng.random(n) < self.blur_p
@@ -236,7 +236,7 @@ class PoolBatcher:
             gm = self.rng.random(n) < 0.5
             if gm.any():
                 gv = self.rng.uniform(0.55, 1.5, size=(int(gm.sum()), 1, 1)).astype(np.float32)
-                rgb[gm] = rgb[gm] * gv
+                rgb[gm] = np.clip(rgb[gm] * gv, 0.0, 1.0)
                 gain_v[gm] = gv[:, 0, 0]
             mm = self.rng.random(n) < 0.5
             if mm.any():
@@ -246,6 +246,7 @@ class PoolBatcher:
                 sub = flat[rows]
                 np.clip(sub, 0.0, None, out=sub)
                 np.power(sub, gam.reshape(-1, 1), out=sub)
+                np.clip(sub, 0.0, 1.0, out=sub)
                 flat[rows] = sub
                 if not self.warned_gamma:
                     print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
@@ -268,7 +269,9 @@ class PoolBatcher:
                 gb = np.array(self.baked_scales[si, self.row_scale[sel]], dtype=np.float32)
                 g = np.where(self.pool_baked[sel][:, None].astype(bool), gb, g)
             g *= tint_v[:, self.stats_channel]
+            np.clip(g, 0.0, 1.0, out=g)          # same [0, 1] ceiling as the samples
             g *= gain_v[:, None]
+            np.clip(g, 0.0, 1.0, out=g)
 
         x = np.empty((n, 672 + 27 + 54), dtype=np.float32)
         x[:, :3] = hint
@@ -309,7 +312,7 @@ class PoolBatcher:
         m = self.rng.random(n) < self.tint_p
         if m.any():
             tint = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 1, 3)).astype(np.float32)
-            rgb[m] *= tint
+            rgb[m] = np.clip(rgb[m] * tint, 0.0, 1.0)
             tint_v[m] = tint[:, 0, :]
         tex_src = rgb.reshape(n, 669).copy() if self.texture else None
         # blurred fine 9x9 patch
@@ -320,19 +323,21 @@ class PoolBatcher:
             sub = F.conv2d(F.pad(sub, (2, 2, 0, 0), mode="replicate"), k[None, None, None, :].expand(3, 1, 1, 5), groups=3)
             sub = F.conv2d(F.pad(sub, (0, 0, 2, 2), mode="replicate"), k[None, None, :, None].expand(3, 1, 5, 1), groups=3)
             rgb[m, :81] = sub.permute(0, 2, 3, 1).reshape(-1, 81, 3).numpy()
-        # photometric jitter: global gain and gamma, applied identically to all channels
+        # photometric jitter: global gain and gamma, applied identically to all channels.
+        # Both are clipped to [0, 1]: the input at inference is an 8-bit image, so a gain can only
+        # saturate, and without the clip the jitter fed the model values up to ~1.8 that cannot occur.
         gain_v = np.ones(n, dtype=np.float32)
         gamma_used = False
         if self.expo:
             g = self.rng.random(n) < 0.5
             if g.any():
                 gain = self.rng.uniform(0.55, 1.5, size=(int(g.sum()), 1, 1)).astype(np.float32)
-                rgb[g] = rgb[g] * gain
+                rgb[g] = np.clip(rgb[g] * gain, 0.0, 1.0)
                 gain_v[g] = gain[:, 0, 0]
             g = self.rng.random(n) < 0.5
             if g.any():
                 gam = self.rng.uniform(0.7, 1.45, size=(int(g.sum()), 1, 1)).astype(np.float32)
-                rgb[g] = np.clip(rgb[g], 0.0, None) ** gam
+                rgb[g] = np.clip(np.clip(rgb[g], 0.0, None) ** gam, 0.0, 1.0)
                 gamma_used = True
         # hint dropout
         hint[self.rng.random(n) < self.hint_p] = 0.5
@@ -356,7 +361,9 @@ class PoolBatcher:
                     gb = np.array(self.baked_scales[si, self.row_scale[sel]], dtype=np.float32)
                     g = np.where(self.pool_baked[sel][:, None].astype(bool), gb, g)
                 g *= tint_v[:, self.stats_channel]
+                np.clip(g, 0.0, 1.0, out=g)      # same [0, 1] ceiling as the samples
                 g *= gain_v[:, None]
+                np.clip(g, 0.0, 1.0, out=g)
                 if gamma_used and not self.warned_gamma:
                     print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
                     self.warned_gamma = True

@@ -1419,6 +1419,36 @@ where PyTorch clamps the product. Invisible while the gate was exactly 1.0; with
 showed as 0.02 on saturated metal pixels. Fixed (`activate` no longer clamps; `clamp01` is applied after
 the gate), and `work/verify_web.py` passes again at max |diff| 1.3e-4 over six cases.
 
+**The photometric jitter was not clipped to the input range.** The jitter (`--expo`, on for `r46_expo`,
+`r48_long`, `r49_gpu`, `r51_1b`) applies a per-channel tint, then a gain, then a gamma, and none of the
+three had an upper bound: `work/train.py` clipped only the lower side before the power, and
+`work/tg_train.py` did the same. Measured on real batches (`work/aug_range.py`, which forces all branches
+on):
+
+| jitter | samples max | samples above 1 | statistics max | statistics above 1 |
+|---|---|---|---|---|
+| none | 1.000 | 0.0 % | 0.990 | 0.0 % |
+| gain 1.5 | 1.500 | 12.3 % | 1.485 | 4.0 % |
+| gain 1.5 + gamma 1.45 | 1.800 | 12.3 % | 1.485 | 4.0 % |
+| gain 1.5 + gamma 1.45 + tint 1.2 | 2.345 | 24.2 % | 1.782 | 9.7 % |
+
+The input at inference is an 8-bit image, so it can never exceed 1.0: the augmentation was spending up to a
+quarter of its sample values, and a tenth of the 54-number fingerprint, in a range the model cannot be
+given. Fixed by clipping to [0, 1] after **each** of the three ops - tint, gain, gamma - for the samples
+and for the statistics block, in both trainers (`work/train.py` `sample()` and `sample_fast()`,
+`work/tg_train.py` `build_batch()` and its numpy mirror). `work/aug_range.py` now reports 1.000 and 0.0 %
+everywhere, the CPU batcher reports 1.0000 over repeated batches, and CPU-to-device parity is restored at
+**0.000e+00** on the samples and the statistics (`work/batch_parity.py`), with the trainer's own selftest
+passing at 5.96e-08. **Every run up to and including `r51_1b` used the unclipped jitter**, so a run from
+here on differs in this respect and has to be re-baselined before it is compared with them.
+
+Also noticed while checking that: `sample_fast()`, the unused reference implementation of the same batcher,
+disagreed with `sample()` with `expo` on - up to 0.133 on the samples, 127 of 256 rows - and agreed exactly
+with `expo` off. That was the tint: `sample_fast()` clipped the tinted-and-gained product once, while
+`sample()` clipped nothing after tint, so the two applied different ceilings. Both now clip at the same
+three points. Training calls `sample()` only, so no reported result was affected, but the "exact reference
+implementation" note in 8.23 was wrong under the jitter and is corrected here.
+
 ### 8.21 The gate's threshold, in place: one scalar, no retraining
 
 Section 8.20 left the gate as a hard switch trained against `metalness mean > 0.01`, and showed that
