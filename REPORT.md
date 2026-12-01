@@ -80,6 +80,32 @@ the ambientCG two-thirds. All maps are resampled to the albedo's resolution and 
 (`data/cache/*.npz`, with a 64x64 thumbnail) and as two consolidated memmaps (`data/flat/*.npy`) that the
 training sampler reads.
 
+### The precomputed pool, and what its per-row bookkeeping is NOT
+
+Training does not read textures. `work/build_pool.py` precomputes 1750 rows per set - 1000 pixels at native
+resolution, 500 at 0.5x and 250 at 0.25x - into `data/baseline_pool/`:
+
+| file | per row | what it is |
+|---|---|---|
+| `desc.npy` | 672 numbers | the local description the model reads |
+| `tgt.npy` | 3 numbers | roughness / AO / metalness at that pixel |
+| `set.npy` | 1 index | which of the 384 sets the row was constructed from |
+| `metal_smooth.npy` | 2 numbers | box-averaged metalness, unused by the shipped recipe |
+| `baked.npy` | 1 byte | **bookkeeping about how the sample was constructed**, see below |
+| `meta.json` | - | the row range of each set |
+
+**`baked.npy` is not a property of a texture set.** Half of the constructed samples use an albedo whose AO is
+multiplied in (the reference tool's recipe), the choice is an independent coin flip *per sample*, and the flag
+records which version that row came from. Its only use is to attach the matching whole-image fingerprint - the
+54 statistics exist as two tables, plain and AO-baked, stored per set - so that the 672 numbers and the 54
+numbers come from the same version of the image. The flag is never an input to the model. Every set is drawn
+from 50/50; for the 92 sets with no AO map the two versions are identical and the flag does nothing.
+
+**The `hint` is not a property of a texture set either.** It is the metallicity hint, the one external hint
+the network is allowed to have; in training its value is taken from the material's metalness map and it is
+dropped to 0.5 with p = 0.5 per sample, which is the value inference uses unless the operator asserts
+otherwise. It is a per-sample input, not something about a texture.
+
 ### Splits: all 384 sets are training data, and the reference subsets are of samples
 There is **no image-level holdout**. 384 sets is far too few for one: the categories are very
 uneven (tiling scans, procedural materials, atlas sheets of object islands, framed object renders),

@@ -90,6 +90,18 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **Progress output, always.** A silent evaluator reads as hung; print every N items and evaluate only
   where the metric looks.
 
+## 4b. What is a sample, and what is a set
+
+* **Per-row bookkeeping in the pool is a property of a *constructed training sample*, never of a texture
+  set.** `baked.npy` says which of two albedo variants (plain, or albedo x AO) a row was built from, chosen by
+  an independent coin flip per sample, and is used only to attach the matching whole-image fingerprint. It is
+  never an input. The metallicity `hint` is likewise a per-sample input - the one external hint the network is
+  allowed - dropped to 0.5 with p = 0.5, not a characteristic of the image. Both are documented in
+  `REPORT.md` section 1.
+* **Do not write a per-sample flag into a sentence about the dataset.** "Half the sets are baked", "the sets
+  with a hint", "the set's baked variant" are all category errors: there is no set-level version of either,
+  and sentences like them have already produced a wrong analysis in this repository.
+
 ## 5. Language and specification
 
 * **Name things for what they are.** A wrong noun produces wrong reasoning downstream. 8.11.
