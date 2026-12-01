@@ -1439,9 +1439,13 @@ structure that lives in the map, and the zero-input ablation was invalid twice o
 runs the finest 9x9 grid through BatchNorm (a zero image makes it emit norm 7.70 against 3.70 for a
 median descriptor, i.e. a large out-of-distribution constant).
 
-What the picture says is that the model learned **bright and detailed implies metal** - true in the
-material library, where metals are bright and smooth and non-metals are dark and rough, and false for a
-hand-painted stone wall. The recipe is what allows it: this model trains with `blur_p = 0.0` and
+What the picture says is that the model learned **bright and detailed implies metal**. That cue is not a
+labelling artefact: for a correctly authored PBR basecolor map a metal's value *is* its F0 (0.5-1.0),
+while a dielectric's is diffuse albedo with F0 around 0.04, so metals really are the bright maps and the
+model is right to use it. It is false for a hand-painted stone wall, whose albedo has the lighting and
+relief painted into it - the faces are bright because they were painted lit, not because their F0 is
+high - and nothing in the training distribution ever shows the network that convention. The recipe is
+what allows it to stay unqualified: this model trains with `blur_p = 0.0` and
 `expo = False`, so brightness and fine-detail augmentation are switched off and nothing ever shows the
 network the same material at a different brightness with the same metalness target. A per-channel tint of
 +-20 % does not break that, because it moves hue rather than the brightness carrying the shortcut.
@@ -1677,10 +1681,12 @@ and assuming its majority were scans
 
 Two facts follow and they drive everything below. **81 % of the metal-carrying sets are hand-assembled**, so
 the metalness supervision is overwhelmingly a person marking a region of a photograph, and the ambientCG
-majority is procedural rather than scanned - so **all** of it is authored, none of it measured. And that supervision is **coupled to brightness**: over the 81 metal-carrying
-sets the median correlation between albedo luminance and metalness is **+0.38**, and 41 % of them exceed
-+0.5, because in a photograph of a brass goblet or a steel gauntlet the bright, detailed object *is* the
-metal thing against a dark background.
+majority is procedural rather than scanned - so **all** of it is authored, none of it measured. And that supervision is **coupled to brightness**: over the 81 metal-carrying sets the median correlation
+between albedo luminance and metalness is **+0.38**, 41 % of them exceed +0.5. That coupling is **not a
+labelling artefact, it is the physics of the quantity being predicted**: in a PBR basecolor map a metal's
+value *is* its F0, typically 0.5-1.0 across the spectrum, while a dielectric's is diffuse albedo with F0
+around 0.04 and a much darker map. Bright really does mean metal for correctly authored PBR maps, which
+is why the model learned it and why it is not a shortcut in distribution.
 
 Where the error lands follows the same split (`work/error_by_group.py`, `r51_1b`, holdout, per-material
 means):
@@ -1766,19 +1772,23 @@ where the object tends to be the metal thing - not a lookup of a specific materi
 
 Halving brightness on the same pixels removes 48 % of the false metal, and per-image levels track
 luminance (r = +0.90 for x1.5). `Tx_rock_cave_Mo_01` 0.557 -> 0.198 and `TX_Kwama_forager_b01` 0.301 -> 0.015
-under gamma alone. This is the appearance prior measured on external data, and with point 0 it has a
-concrete origin: the same "+0.38 median" coupling between brightness and metalness is built into the
-supervision of the half of the catalogue the failing textures sit closest to.
+under gamma alone. This is the appearance prior measured on external data, and point 0 says what it is: a **correct** PBR
+cue - metals have high F0, so their basecolor is bright - applied to inputs that do not obey the
+convention. The external albedos are hand-painted with lighting and relief baked in, so the bright stone
+faces are bright because they were painted lit, not because their F0 is high. The model cannot tell a
+painted highlight from a high F0, and in the training distribution it never had to.
 
 **What this says about "would more texture files help".** Not as more of what the catalogue already has, and
 not as "more materials" in the abstract. The two levers the data points to are:
 
-* **Break the coupling, in the same idiom.** The failing class is metal-looking *non*-metal in the
-  object-photograph idiom: bright, detailed, hand-painted objects that are wood, cloth, fur, or stone. The
-  catalogue has 66 metal-carrying hand-assembled sets and, among the 143 hand-assembled sets, only a
-  minority of bright non-metal objects against dark backgrounds. More files of that specific kind - a
-  photograph of a non-metal object, rendered in the same style, with an all-zero metalness map - would
-  attack the actual error, and is what the earlier `--expo` augmentation was approximating statistically.
+* **Non-metal whose albedo is already shaded.** The failing class is metal-looking *non*-metal: bright,
+  detailed assets that are wood, cloth, fur or stone, whose albedo has lighting, relief or specular
+  painted into it, so brightness no longer encodes F0. Note what this does *not* ask for: more
+  correctly authored PBR non-metal. A conforming non-metal basecolor is darker than a metal's by
+  construction, so it reinforces the cue rather than teaching when it breaks. What is missing is
+  non-metal in the shaded/painted convention - game-art or already-lit assets, with the metalness label
+  they actually have - which is the same gap the `--expo` brightness jitter was approximating
+  statistically, and the reason that augmentation moved the external folder at all.
 * **Metalness maps on the flat/procedural half at all.** 30 of the 241 ambientCG sets have a metalness map
   and only 15 carry any metal; the other 211 are "no map, so 0.0", a negative label by absence rather
   than a statement that the material is non-metal. That is the thinnest part of the supervision, and it
@@ -1797,7 +1807,7 @@ probe 1's 94 % structure residual - a new material alone would not move that. An
 comes from folder naming and file layout, which is what the manifest records; it is not a claim about how
 each individual map was produced.
 
-| assuming what the training data was instead of reading it (8.24) | an analysis of memorisation and coverage was built on "387 ambientCG-style scan sets", and concluded that more ordinary PBR materials would not help. The catalogue is **two datasets** - 241 ambientCG sets (mostly procedural Substance Designer, not scans) and 143 hand-assembled sets of photographed objects with hand-drawn masks - and **81 % of the metal-carrying sets are the hand-assembled third**, whose labels couple brightness to metalness (median r +0.38) | step 1 is to look at the input distribution before reasoning from it: group the catalogue by layout, count the maps per group, and *look* at a contact sheet of each group (`work/data_provenance.py`, `work/data_sheets.py`, `look/data_*.png`). A provenance claim the manifest does not record has to come from the person who assembled the data, not from a plausible-sounding filename convention. Every conclusion that depended on the assumption was re-derived on the real composition, and the "more PBR materials" recommendation was withdrawn |
+| assuming what the training data was instead of reading it (8.24) | an analysis of memorisation and coverage was built on "387 ambientCG-style scan sets", and concluded that more ordinary PBR materials would not help. The catalogue is **two datasets** - 241 ambientCG sets (mostly procedural Substance Designer, not scans) and 143 hand-assembled sets of photographed objects with hand-drawn masks - and **81 % of the metal-carrying sets are the hand-assembled third**. A second pass then called their brightness-metalness coupling an authoring artefact when it is the physics of F0 | step 1 is to look at the input distribution before reasoning from it: group the catalogue by layout, count the maps per group, and *look* at a contact sheet of each group (`work/data_provenance.py`, `work/data_sheets.py`, `look/data_*.png`). A provenance claim the manifest does not record has to come from the person who assembled the data, not from a plausible-sounding filename convention. Every conclusion that depended on the assumption was re-derived on the real composition, and the "more PBR materials" recommendation was withdrawn |
 
 ## 9. Failure log
 
