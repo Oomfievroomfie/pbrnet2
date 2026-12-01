@@ -1,0 +1,11 @@
+{
+ "tag": "u1_plus",
+ "model": "descrconvgate_stat9hint2st2",
+ "steps": 610,
+ "px_per_step": 32768,
+ "budget": 20000000.0,
+ "wall": 76.41799699980766,
+ "best_macro_mse": 0.017027409523500257,
+ "best_step": 608,
+ "backend": "tinygrad-CL"
+}

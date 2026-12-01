@@ -45,12 +45,14 @@ def external(tag):
     return {k: (statistics.fmean(v) if v else float("nan")) for k, v in out.items()}
 
 
-for prefix in sys.argv[1:] or ["s"]:
-    print(f"=== arms with prefix {prefix}")
+plus_prefix = sys.argv[1] if len(sys.argv) > 1 else "s"
+base_prefix = sys.argv[2] if len(sys.argv) > 2 else plus_prefix
+for prefix in [None]:
+    print(f"=== plus arm prefix {plus_prefix}, base arm prefix {base_prefix}")
     rows = {"base": [], "plus": []}
     for seed in (0, 1, 2):
-        for arm in ("base", "plus"):
-            tag = f"{prefix}{seed}_{arm}"
+        for arm, pre in (("base", base_prefix), ("plus", plus_prefix)):
+            tag = f"{pre}{seed}_{arm}"
             c, e = curve(tag), external(tag)
             if c is None or e is None:
                 print(f"  {tag}: missing")

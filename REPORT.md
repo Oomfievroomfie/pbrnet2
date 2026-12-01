@@ -1823,36 +1823,40 @@ with itself.
 
 **Protocol, both tests.** Two arms differing only in the data root; same model, fresh initialisation, the
 recipe of 8.23 at 32 768 px per step with its 960 M px launch lr, budget 20 M px (610 updates), sampling
-weights untouched - the new sets are ordinary training data, 1.4 % of draws for the eight-set arm and
-2.4 % for the fourteen-set arm. Three seeds per arm, medians compared (`work/median_compare.py`). The
-external metrics are the predicted metalness level at the default hint averaged over the 35 no-metal and
-10 real-metal images (`level`), and the mean absolute error against the operator's metalness mask at hint 1
-(`mask MAE`).
+weights untouched - the new sets are ordinary training data, 1.4 % of draws for the eight-set arm, 2.4 %
+for fourteen and 2.7 % for sixteen. Three seeds per arm, medians compared (`work/median_compare.py`). The
+base arm does not depend on `inputs2` at all, so it is run once and shared by all three tests. The external
+metrics are the predicted metalness level at the default hint averaged over the 35 no-metal and 10 real-metal
+images (`level`), and the mean absolute error against the operator's metalness mask at hint 1 (`mask MAE`).
 
-| test | arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
-|---|---|---|---|---|---|
-| 8 sets | base 384 | 0.0173 / 0.0169 / 0.0197 -> **0.0173** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
-| 8 sets | plus 392 | 0.0201 / 0.0170 / 0.0165 -> **0.0170** | 0.201 / 0.195 / 0.213 -> **0.2006** | 0.212 / 0.168 / 0.199 -> **0.1992** | 0.354 / 0.351 / 0.351 -> **0.3512** |
-| 14 sets | base 384 | 0.0173 / 0.0169 / 0.0197 -> **0.0173** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
-| 14 sets | plus 398 | 0.0186 / 0.0190 / 0.0182 -> **0.0186** | 0.173 / 0.171 / 0.171 -> **0.1714** | 0.134 / 0.133 / 0.144 -> **0.1339** | 0.362 / 0.369 / 0.373 -> **0.3692** |
+| arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+|---|---|---|---|---|
+| base 384 (shared) | 0.0173 / 0.0169 / 0.0197 -> **0.01730** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
+| plus 8 sets (392) | 0.0201 / 0.0170 / 0.0165 -> 0.0170 | 0.201 / 0.195 / 0.213 -> 0.2006 | 0.212 / 0.168 / 0.199 -> 0.1992 | 0.354 / 0.351 / 0.351 -> 0.3512 |
+| plus 14 sets (398) | 0.0186 / 0.0190 / 0.0182 -> 0.0186 | 0.173 / 0.171 / 0.171 -> 0.1714 | 0.134 / 0.133 / 0.144 -> 0.1339 | 0.362 / 0.369 / 0.373 -> 0.3692 |
+| plus 16 sets (400) | 0.0173 / 0.0170 / 0.0173 -> **0.01728** | 0.168 / 0.143 / 0.149 -> **0.1494** | 0.140 / 0.126 / 0.126 -> **0.1261** | 0.360 / 0.342 / 0.377 -> **0.3599** |
 
-**The eight-set test: no effect.** The levels move in the unhelpful direction (+1.8 % no-metal, +19.7 %
-metal) with one seed of three improving, while the mask error improves 4.1 % with all three seeds
-improving. The two readings contradict each other and the magnitudes sit inside the between-seed spread, so
-nothing is established.
+**Eight sets: no effect.** The levels move in the unhelpful direction (+1.8 % no-metal, +19.7 % metal) with
+one seed of three improving, while the mask error improves 4.1 % with all three improving. The readings
+contradict each other and the magnitudes sit inside the between-seed spread, so nothing is established.
 
-**The fourteen-set test: a consistent effect on the external metalness levels.** Both fall with all three
-seeds improving and the arms' ranges non-overlapping: no-metal **0.1970 -> 0.1714 (-13.0 %)**, metal
-**0.1664 -> 0.1339 (-19.6 %)**. The operator-mask error is unchanged (0.3663 -> 0.3692, better in 2 of 3),
-so the model is not losing metal where the mask says metal exists; it is putting less metal on the external
-folder overall, which is the appearance prior weakening.
+**Fourteen sets: the external levels fall.** No-metal **0.1970 -> 0.1714 (-13.0 %)**, metal **0.1664 ->
+0.1339 (-19.6 %)**, both with all three seeds improving and non-overlapping ranges; the monitor moves the
+other way, 0.01730 -> 0.01861 (+7.6 %).
 
-**What this is and is not.** It is a three-seed same-recipe A/B, so the direction is credible for the metal
-statistics: fourteen curated non-metal sets move the external metalness levels by 13-20 % at 20 M px. It is
-not a magnitude and not a ship: both arms are 610-update probes far from the shipped model (0.169 / 0.129 at
-960 M px), the arm that improved had six extra paintings as well as the original eight, and the test does not
-isolate which of the six did the work. The next rung - the same two arms where the arms are models, and one
-arm per added group - is a run to choose, not a conclusion to draw.
+**Sixteen sets - the two extra paintings added - the effect is larger and the monitor cost is gone.** No-metal
+**0.1970 -> 0.1494 (-24.2 %)**, metal **0.1664 -> 0.1261 (-24.2 %)**, all three seeds improving with
+non-overlapping ranges (no-metal 0.143-0.168 against 0.195-0.199; metal 0.126-0.140 against 0.162-0.175),
+mask error unchanged (0.3663 -> 0.3599, better in 2 of 3), monitor **0.01730 -> 0.01728**. The model is not
+losing metal where the operator's mask says metal exists; it is putting less metal on the external folder
+overall, which is the appearance prior weakening.
+
+**What this is and is not.** Three seeds, same recipe, one variable, so the direction is credible for the
+metal statistics: sixteen curated non-metal sets (eight object renders, eight paintings) move the external
+metalness levels by about a quarter at 20 M px. It is not a magnitude and not a ship: both arms are
+610-update probes far from the shipped model (0.169 / 0.129 at 960 M px), the added batch mixes two kinds of
+content, and the run does not isolate which kind does the work. The next rung - the same arms where the arms
+are models, and one arm per content group - is a run to choose, not a conclusion to draw.
 paintings as well as the original eight, and the test does not isolate which of the six did the work. The
 next rung - the same two arms where the arms are models, and one arm per added group - is a run to choose,
 not a conclusion to draw.
