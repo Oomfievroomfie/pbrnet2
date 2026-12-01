@@ -1,0 +1,7858 @@
+[
+ {
+  "set": "AA2_dagger",
+  "albedo": [
+   "AA2_dagger_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger.npz"
+ },
+ {
+  "set": "AA2_dagger10",
+  "albedo": [
+   "AA2_dagger10_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger10_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger10_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger10_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger10",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger10.npz"
+ },
+ {
+  "set": "AA2_dagger2",
+  "albedo": [
+   "AA2_dagger2_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger2_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger2",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger2.npz"
+ },
+ {
+  "set": "AA2_dagger3",
+  "albedo": [
+   "AA2_dagger3_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger3_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger3_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger3_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger3",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger3.npz"
+ },
+ {
+  "set": "AA2_dagger4",
+  "albedo": [
+   "AA2_dagger4_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger4_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger4_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger4_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger4",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger4.npz"
+ },
+ {
+  "set": "AA2_dagger5",
+  "albedo": [
+   "AA2_dagger5_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger5_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger5_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger5_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger5",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger5.npz"
+ },
+ {
+  "set": "AA2_dagger6",
+  "albedo": [
+   "AA2_dagger6_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger6_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger6_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger6_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger6",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger6.npz"
+ },
+ {
+  "set": "AA2_dagger7",
+  "albedo": [
+   "AA2_dagger7_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger7_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger7_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger7_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger7",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger7.npz"
+ },
+ {
+  "set": "AA2_dagger8",
+  "albedo": [
+   "AA2_dagger8_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger8_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger8_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger8_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger8",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger8.npz"
+ },
+ {
+  "set": "AA2_dagger9",
+  "albedo": [
+   "AA2_dagger9_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_dagger9_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_dagger9_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_dagger9_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_dagger9",
+  "height": 236,
+  "width": 368,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_dagger9.npz"
+ },
+ {
+  "set": "AA2_helmet",
+  "albedo": [
+   "AA2_helmet_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_helmet_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_helmet_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_helmet_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_helmet",
+  "height": 512,
+  "width": 512,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_helmet.npz"
+ },
+ {
+  "set": "AA2_helmet2",
+  "albedo": [
+   "AA2_helmet2_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_helmet2_Roughness.jpg"
+  ],
+  "ao": [
+   "AA2_helmet2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA2_helmet2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_helmet2",
+  "height": 512,
+  "width": 512,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_helmet2.npz"
+ },
+ {
+  "set": "AA2_kn2",
+  "albedo": [
+   "AA2_kn2_Color.jpg"
+  ],
+  "roughness": [
+   "AA2_kn2_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA2_kn2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA2_kn2",
+  "height": 230,
+  "width": 897,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA2_kn2.npz"
+ },
+ {
+  "set": "AA3_cauldron",
+  "albedo": [
+   "AA3_cauldron_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_cauldron_Roughness.jpg"
+  ],
+  "ao": [
+   "AA3_cauldron_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA3_cauldron_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_cauldron",
+  "height": 512,
+  "width": 512,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_cauldron.npz"
+ },
+ {
+  "set": "AA3_chest",
+  "albedo": [
+   "AA3_chest_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_chest_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA3_chest_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_chest",
+  "height": 502,
+  "width": 502,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_chest.npz"
+ },
+ {
+  "set": "AA3_kn3",
+  "albedo": [
+   "AA3_kn3_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_kn3_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA3_kn3_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_kn3",
+  "height": 137,
+  "width": 455,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_kn3.npz"
+ },
+ {
+  "set": "AA3_kn4",
+  "albedo": [
+   "AA3_kn4_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_kn4_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA3_kn4_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_kn4",
+  "height": 137,
+  "width": 455,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_kn4.npz"
+ },
+ {
+  "set": "AA3_kn5",
+  "albedo": [
+   "AA3_kn5_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_kn5_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA3_kn5_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_kn5",
+  "height": 137,
+  "width": 455,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_kn5.npz"
+ },
+ {
+  "set": "AA3_suit",
+  "albedo": [
+   "AA3_suit_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_suit_Roughness.jpg"
+  ],
+  "ao": [
+   "AA3_suit_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA3_suit_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_suit",
+  "height": 631,
+  "width": 631,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_suit.npz"
+ },
+ {
+  "set": "AA3_suit2",
+  "albedo": [
+   "AA3_suit2_Color.jpg"
+  ],
+  "roughness": [
+   "AA3_suit2_Roughness.jpg"
+  ],
+  "ao": [
+   "AA3_suit2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA3_suit2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA3_suit2",
+  "height": 631,
+  "width": 631,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA3_suit2.npz"
+ },
+ {
+  "set": "AA4_shoe",
+  "albedo": [
+   "AA4_shoe_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe.npz"
+ },
+ {
+  "set": "AA4_shoe10",
+  "albedo": [
+   "AA4_shoe10_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe10_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe10",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe10.npz"
+ },
+ {
+  "set": "AA4_shoe2",
+  "albedo": [
+   "AA4_shoe2_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe2_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe2",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe2.npz"
+ },
+ {
+  "set": "AA4_shoe3",
+  "albedo": [
+   "AA4_shoe3_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe3_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe3",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe3.npz"
+ },
+ {
+  "set": "AA4_shoe4",
+  "albedo": [
+   "AA4_shoe4_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe4_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe4",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe4.npz"
+ },
+ {
+  "set": "AA4_shoe5",
+  "albedo": [
+   "AA4_shoe5_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe5_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe5",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe5.npz"
+ },
+ {
+  "set": "AA4_shoe6",
+  "albedo": [
+   "AA4_shoe6_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe6_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe6",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe6.npz"
+ },
+ {
+  "set": "AA4_shoe7",
+  "albedo": [
+   "AA4_shoe7_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe7_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe7",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe7.npz"
+ },
+ {
+  "set": "AA4_shoe8",
+  "albedo": [
+   "AA4_shoe8_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe8_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe8",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe8.npz"
+ },
+ {
+  "set": "AA4_shoe9",
+  "albedo": [
+   "AA4_shoe9_Color.jpg"
+  ],
+  "roughness": [
+   "AA4_shoe9_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA4_shoe9",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA4_shoe9.npz"
+ },
+ {
+  "set": "AA5_book",
+  "albedo": [
+   "AA5_book_Color.jpg"
+  ],
+  "roughness": [
+   "AA5_book_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA5_book",
+  "height": 572,
+  "width": 572,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA5_book.npz"
+ },
+ {
+  "set": "AA5_book2",
+  "albedo": [
+   "AA5_book2_Color.jpg"
+  ],
+  "roughness": [
+   "AA5_book2_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA5_book2",
+  "height": 572,
+  "width": 572,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA5_book2.npz"
+ },
+ {
+  "set": "AA5_book3",
+  "albedo": [
+   "AA5_book3_Color.jpg"
+  ],
+  "roughness": [
+   "AA5_book3_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA5_book3",
+  "height": 572,
+  "width": 572,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA5_book3.npz"
+ },
+ {
+  "set": "AA6_banjara",
+  "albedo": [
+   "AA6_banjara_Color.jpg"
+  ],
+  "roughness": [
+   "AA6_banjara_Roughness.jpg"
+  ],
+  "ao": [
+   "AA6_banjara_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA6_banjara_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA6_banjara",
+  "height": 512,
+  "width": 256,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA6_banjara.npz"
+ },
+ {
+  "set": "AA7_statue",
+  "albedo": [
+   "AA7_statue_Color.jpg"
+  ],
+  "roughness": [
+   "AA7_statue_Roughness.jpg"
+  ],
+  "ao": [
+   "AA7_statue_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AA7_statue",
+  "height": 512,
+  "width": 512,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AA7_statue.npz"
+ },
+ {
+  "set": "AAW_chainmail",
+  "albedo": [
+   "AAW_chainmail_Color.jpg"
+  ],
+  "roughness": [
+   "AAW_chainmail_Roughness.jpg"
+  ],
+  "ao": [
+   "AAW_chainmail_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AAW_chainmail_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AAW_chainmail",
+  "height": 467,
+  "width": 467,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AAW_chainmail.npz"
+ },
+ {
+  "set": "AAW_chainmail2",
+  "albedo": [
+   "AAW_chainmail2_Color.jpg"
+  ],
+  "roughness": [
+   "AAW_chainmail2_Roughness.jpg"
+  ],
+  "ao": [
+   "AAW_chainmail2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AAW_chainmail2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AAW_chainmail2",
+  "height": 467,
+  "width": 467,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AAW_chainmail2.npz"
+ },
+ {
+  "set": "AAW_gauntlet",
+  "albedo": [
+   "AAW_gauntlet_Color.jpg"
+  ],
+  "roughness": [
+   "AAW_gauntlet_Roughness.jpg"
+  ],
+  "ao": [
+   "AAW_gauntlet_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AAW_gauntlet_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AAW_gauntlet",
+  "height": 512,
+  "width": 1214,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AAW_gauntlet.npz"
+ },
+ {
+  "set": "AA_bad",
+  "albedo": [
+   "AA_bad_Color.jpg"
+  ],
+  "roughness": [
+   "AA_bad_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA_bad_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_bad",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_bad.npz"
+ },
+ {
+  "set": "AA_knife",
+  "albedo": [
+   "AA_knife_Color.jpg"
+  ],
+  "roughness": [
+   "AA_knife_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_knife_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_knife_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_knife",
+  "height": 256,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_knife.npz"
+ },
+ {
+  "set": "AA_ring0",
+  "albedo": [
+   "AA_ring0_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring0_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_ring0_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_ring0_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring0",
+  "height": 423,
+  "width": 528,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring0.npz"
+ },
+ {
+  "set": "AA_ring1",
+  "albedo": [
+   "AA_ring1_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring1_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_ring1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_ring1_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring1",
+  "height": 423,
+  "width": 528,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring1.npz"
+ },
+ {
+  "set": "AA_ring2",
+  "albedo": [
+   "AA_ring2_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring2_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA_ring2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring2",
+  "height": 567,
+  "width": 688,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring2.npz"
+ },
+ {
+  "set": "AA_ring3",
+  "albedo": [
+   "AA_ring3_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring3_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_ring3_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_ring3_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring3",
+  "height": 423,
+  "width": 528,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring3.npz"
+ },
+ {
+  "set": "AA_ring4",
+  "albedo": [
+   "AA_ring4_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring4_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_ring4_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_ring4_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring4",
+  "height": 423,
+  "width": 528,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring4.npz"
+ },
+ {
+  "set": "AA_ring5",
+  "albedo": [
+   "AA_ring5_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring5_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_ring5_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_ring5_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring5",
+  "height": 423,
+  "width": 528,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring5.npz"
+ },
+ {
+  "set": "AA_ring6",
+  "albedo": [
+   "AA_ring6_Color.jpg"
+  ],
+  "roughness": [
+   "AA_ring6_Roughness.jpg"
+  ],
+  "ao": [
+   "AA_ring6_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AA_ring6_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_ring6",
+  "height": 423,
+  "width": 528,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_ring6.npz"
+ },
+ {
+  "set": "AA_tub",
+  "albedo": [
+   "AA_tub_Color.jpg"
+  ],
+  "roughness": [
+   "AA_tub_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA_tub_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_tub",
+  "height": 512,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_tub.npz"
+ },
+ {
+  "set": "AA_tub2",
+  "albedo": [
+   "AA_tub2_Color.jpg"
+  ],
+  "roughness": [
+   "AA_tub2_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA_tub2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_tub2",
+  "height": 512,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_tub2.npz"
+ },
+ {
+  "set": "AA_tub3",
+  "albedo": [
+   "AA_tub3_Color.jpg"
+  ],
+  "roughness": [
+   "AA_tub3_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AA_tub3_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AA_tub3",
+  "height": 512,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AA_tub3.npz"
+ },
+ {
+  "set": "AC_junk",
+  "albedo": [
+   "AC_junk_Color.jpg"
+  ],
+  "roughness": [
+   "AC_junk_Roughness.jpg"
+  ],
+  "ao": [
+   "AC_junk_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AC_junk",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AC_junk.npz"
+ },
+ {
+  "set": "AC_junk2",
+  "albedo": [
+   "AC_junk2_Color.jpg"
+  ],
+  "roughness": [
+   "AC_junk2_Roughness.jpg"
+  ],
+  "ao": [
+   "AC_junk2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AC_junk2",
+  "height": 512,
+  "width": 512,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AC_junk2.npz"
+ },
+ {
+  "set": "AC_junk3",
+  "albedo": [
+   "AC_junk3_Color.jpg"
+  ],
+  "roughness": [
+   "AC_junk3_Roughness.jpg"
+  ],
+  "ao": [
+   "AC_junk3_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AC_junk3",
+  "height": 256,
+  "width": 256,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AC_junk3.npz"
+ },
+ {
+  "set": "AF_bear",
+  "albedo": [
+   "AF_bear_Color.jpg"
+  ],
+  "roughness": [
+   "AF_bear_Roughness.jpg"
+  ],
+  "ao": [
+   "AF_bear_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AF_bear",
+  "height": 512,
+  "width": 769,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AF_bear.npz"
+ },
+ {
+  "set": "AF_fur",
+  "albedo": [
+   "AF_fur_Color.jpg"
+  ],
+  "roughness": [
+   "AF_fur_Roughness.jpg"
+  ],
+  "ao": [
+   "AF_fur_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AF_fur",
+  "height": 512,
+  "width": 774,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AF_fur.npz"
+ },
+ {
+  "set": "AF_fur2",
+  "albedo": [
+   "AF_fur2_Color.jpg"
+  ],
+  "roughness": [
+   "AF_fur2_Roughness.jpg"
+  ],
+  "ao": [
+   "AF_fur2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AF_fur2",
+  "height": 512,
+  "width": 768,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AF_fur2.npz"
+ },
+ {
+  "set": "AHM_CheeseBox_01",
+  "albedo": [
+   "AHM_CheeseBox_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_CheeseBox_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_CheeseBox_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_CheeseBox_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_CheeseBox_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_CheeseBox_01.npz"
+ },
+ {
+  "set": "AHM_Lantern_01_brass",
+  "albedo": [
+   "AHM_Lantern_01_brass_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_Lantern_01_brass_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_Lantern_01_brass_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_Lantern_01_brass_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_Lantern_01_brass",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_Lantern_01_brass.npz"
+ },
+ {
+  "set": "AHM_Television_01",
+  "albedo": [
+   "AHM_Television_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_Television_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_Television_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_Television_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_Television_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_Television_01.npz"
+ },
+ {
+  "set": "AHM_antique_estoc",
+  "albedo": [
+   "AHM_antique_estoc_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_antique_estoc_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_antique_estoc_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_antique_estoc_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_antique_estoc",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_antique_estoc.npz"
+ },
+ {
+  "set": "AHM_barrel_stove",
+  "albedo": [
+   "AHM_barrel_stove_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_barrel_stove_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AHM_barrel_stove_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_barrel_stove",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_barrel_stove.npz"
+ },
+ {
+  "set": "AHM_bench_vice_01",
+  "albedo": [
+   "AHM_bench_vice_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_bench_vice_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_bench_vice_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_bench_vice_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_bench_vice_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_bench_vice_01.npz"
+ },
+ {
+  "set": "AHM_brass_goblet_01",
+  "albedo": [
+   "AHM_brass_goblet_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_brass_goblet_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_brass_goblet_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_brass_goblet_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_brass_goblet_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_brass_goblet_01.npz"
+ },
+ {
+  "set": "AHM_brass_pan_01",
+  "albedo": [
+   "AHM_brass_pan_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_brass_pan_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_brass_pan_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_brass_pan_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_brass_pan_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_brass_pan_01.npz"
+ },
+ {
+  "set": "AHM_cannon_01",
+  "albedo": [
+   "AHM_cannon_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_cannon_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_cannon_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_cannon_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_cannon_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_cannon_01.npz"
+ },
+ {
+  "set": "AHM_chinese_stool",
+  "albedo": [
+   "AHM_chinese_stool_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_chinese_stool_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_chinese_stool_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_chinese_stool_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_chinese_stool",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_chinese_stool.npz"
+ },
+ {
+  "set": "AHM_hand_plane_no4",
+  "albedo": [
+   "AHM_hand_plane_no4_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_hand_plane_no4_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_hand_plane_no4_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_hand_plane_no4_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_hand_plane_no4",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_hand_plane_no4.npz"
+ },
+ {
+  "set": "AHM_handsaw_wood",
+  "albedo": [
+   "AHM_handsaw_wood_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_handsaw_wood_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_handsaw_wood_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_handsaw_wood_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_handsaw_wood",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_handsaw_wood.npz"
+ },
+ {
+  "set": "AHM_horse_head",
+  "albedo": [
+   "AHM_horse_head_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_horse_head_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_horse_head_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_horse_head_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_horse_head",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_horse_head.npz"
+ },
+ {
+  "set": "AHM_kite_shield_body",
+  "albedo": [
+   "AHM_kite_shield_body_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_kite_shield_body_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHM_kite_shield_body",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHM_kite_shield_body.npz"
+ },
+ {
+  "set": "AHM_machete",
+  "albedo": [
+   "AHM_machete_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_machete_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_machete_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_machete_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_machete",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_machete.npz"
+ },
+ {
+  "set": "AHM_metal_trash_can",
+  "albedo": [
+   "AHM_metal_trash_can_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_metal_trash_can_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AHM_metal_trash_can_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_metal_trash_can",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_metal_trash_can.npz"
+ },
+ {
+  "set": "AHM_old_tyre",
+  "albedo": [
+   "AHM_old_tyre_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_old_tyre_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_old_tyre_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHM_old_tyre",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHM_old_tyre.npz"
+ },
+ {
+  "set": "AHM_painted_wooden_cabinet",
+  "albedo": [
+   "AHM_painted_wooden_cabinet_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_painted_wooden_cabinet_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_painted_wooden_cabinet_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_painted_wooden_cabinet_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_painted_wooden_cabinet",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_painted_wooden_cabinet.npz"
+ },
+ {
+  "set": "AHM_painted_wooden_stool",
+  "albedo": [
+   "AHM_painted_wooden_stool_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_painted_wooden_stool_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_painted_wooden_stool_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHM_painted_wooden_stool",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHM_painted_wooden_stool.npz"
+ },
+ {
+  "set": "AHM_planter_box_01",
+  "albedo": [
+   "AHM_planter_box_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_planter_box_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_planter_box_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_planter_box_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_planter_box_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_planter_box_01.npz"
+ },
+ {
+  "set": "AHM_pot_enamel_01",
+  "albedo": [
+   "AHM_pot_enamel_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_pot_enamel_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_pot_enamel_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHM_pot_enamel_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHM_pot_enamel_01.npz"
+ },
+ {
+  "set": "AHM_quiver_tree_02",
+  "albedo": [
+   "AHM_quiver_tree_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_quiver_tree_02_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_quiver_tree_02_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHM_quiver_tree_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHM_quiver_tree_02.npz"
+ },
+ {
+  "set": "AHM_rusted_spade_01",
+  "albedo": [
+   "AHM_rusted_spade_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_rusted_spade_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_rusted_spade_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_rusted_spade_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_rusted_spade_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_rusted_spade_01.npz"
+ },
+ {
+  "set": "AHM_scandinavian_masonry_heater",
+  "albedo": [
+   "AHM_scandinavian_masonry_heater_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_scandinavian_masonry_heater_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_scandinavian_masonry_heater_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_scandinavian_masonry_heater_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_scandinavian_masonry_heater",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_scandinavian_masonry_heater.npz"
+ },
+ {
+  "set": "AHM_small_lpg_tank",
+  "albedo": [
+   "AHM_small_lpg_tank_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_small_lpg_tank_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_small_lpg_tank_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_small_lpg_tank_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_small_lpg_tank",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_small_lpg_tank.npz"
+ },
+ {
+  "set": "AHM_sofa_02",
+  "albedo": [
+   "AHM_sofa_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_sofa_02_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "AHM_sofa_02_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_sofa_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_sofa_02.npz"
+ },
+ {
+  "set": "AHM_treasure_chest",
+  "albedo": [
+   "AHM_treasure_chest_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_treasure_chest_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_treasure_chest_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_treasure_chest_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_treasure_chest",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_treasure_chest.npz"
+ },
+ {
+  "set": "AHM_trowel_01",
+  "albedo": [
+   "AHM_trowel_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_trowel_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_trowel_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_trowel_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_trowel_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_trowel_01.npz"
+ },
+ {
+  "set": "AHM_watering_can_metal_01",
+  "albedo": [
+   "AHM_watering_can_metal_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_watering_can_metal_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_watering_can_metal_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_watering_can_metal_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_watering_can_metal_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_watering_can_metal_01.npz"
+ },
+ {
+  "set": "AHM_wicker_basket_02",
+  "albedo": [
+   "AHM_wicker_basket_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_wicker_basket_02_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_wicker_basket_02_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHM_wicker_basket_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHM_wicker_basket_02.npz"
+ },
+ {
+  "set": "AHM_wine_barrel_01",
+  "albedo": [
+   "AHM_wine_barrel_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_wine_barrel_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_wine_barrel_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_wine_barrel_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_wine_barrel_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_wine_barrel_01.npz"
+ },
+ {
+  "set": "AHM_wooden_bucket_01",
+  "albedo": [
+   "AHM_wooden_bucket_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_wooden_bucket_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_wooden_bucket_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_wooden_bucket_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_wooden_bucket_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_wooden_bucket_01.npz"
+ },
+ {
+  "set": "AHM_wooden_hammer_01",
+  "albedo": [
+   "AHM_wooden_hammer_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHM_wooden_hammer_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHM_wooden_hammer_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHM_wooden_hammer_01_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHM_wooden_hammer_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHM_wooden_hammer_01.npz"
+ },
+ {
+  "set": "AHT_brick_floor",
+  "albedo": [
+   "AHT_brick_floor_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_brick_floor_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_brick_floor_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_brick_floor",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_brick_floor.npz"
+ },
+ {
+  "set": "AHT_coast_land_rocks_01",
+  "albedo": [
+   "AHT_coast_land_rocks_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_coast_land_rocks_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_coast_land_rocks_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_coast_land_rocks_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_coast_land_rocks_01.npz"
+ },
+ {
+  "set": "AHT_forrest_sand_01",
+  "albedo": [
+   "AHT_forrest_sand_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_forrest_sand_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_forrest_sand_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_forrest_sand_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_forrest_sand_01.npz"
+ },
+ {
+  "set": "AHT_large_pebbles",
+  "albedo": [
+   "AHT_large_pebbles_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_large_pebbles_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_large_pebbles_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_large_pebbles",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_large_pebbles.npz"
+ },
+ {
+  "set": "AHT_large_sandstone_blocks",
+  "albedo": [
+   "AHT_large_sandstone_blocks_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_large_sandstone_blocks_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_large_sandstone_blocks_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_large_sandstone_blocks",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_large_sandstone_blocks.npz"
+ },
+ {
+  "set": "AHT_medieval_blocks_02",
+  "albedo": [
+   "AHT_medieval_blocks_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_medieval_blocks_02_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_medieval_blocks_02_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_medieval_blocks_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_medieval_blocks_02.npz"
+ },
+ {
+  "set": "AHT_metal_grate_rusty",
+  "albedo": [
+   "AHT_metal_grate_rusty_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_metal_grate_rusty_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_metal_grate_rusty_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AHT_metal_grate_rusty_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AHT_metal_grate_rusty",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AHT_metal_grate_rusty.npz"
+ },
+ {
+  "set": "AHT_muddy_tracks",
+  "albedo": [
+   "AHT_muddy_tracks_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_muddy_tracks_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_muddy_tracks_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_muddy_tracks",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_muddy_tracks.npz"
+ },
+ {
+  "set": "AHT_patterned_brick_wall_02",
+  "albedo": [
+   "AHT_patterned_brick_wall_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_patterned_brick_wall_02_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_patterned_brick_wall_02_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_patterned_brick_wall_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_patterned_brick_wall_02.npz"
+ },
+ {
+  "set": "AHT_patterned_cobblestone_02",
+  "albedo": [
+   "AHT_patterned_cobblestone_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_patterned_cobblestone_02_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_patterned_cobblestone_02_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_patterned_cobblestone_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_patterned_cobblestone_02.npz"
+ },
+ {
+  "set": "AHT_peeling_painted_wall",
+  "albedo": [
+   "AHT_peeling_painted_wall_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_peeling_painted_wall_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_peeling_painted_wall_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_peeling_painted_wall",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_peeling_painted_wall.npz"
+ },
+ {
+  "set": "AHT_plaster_brick_01",
+  "albedo": [
+   "AHT_plaster_brick_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_plaster_brick_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_plaster_brick_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_plaster_brick_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_plaster_brick_01.npz"
+ },
+ {
+  "set": "AHT_rabdentse_ruins_wall",
+  "albedo": [
+   "AHT_rabdentse_ruins_wall_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_rabdentse_ruins_wall_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_rabdentse_ruins_wall_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_rabdentse_ruins_wall",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_rabdentse_ruins_wall.npz"
+ },
+ {
+  "set": "AHT_raked_dirt",
+  "albedo": [
+   "AHT_raked_dirt_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_raked_dirt_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_raked_dirt_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_raked_dirt",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_raked_dirt.npz"
+ },
+ {
+  "set": "AHT_rock_wall_13",
+  "albedo": [
+   "AHT_rock_wall_13_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_rock_wall_13_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_rock_wall_13_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_rock_wall_13",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_rock_wall_13.npz"
+ },
+ {
+  "set": "AHT_rocky_terrain",
+  "albedo": [
+   "AHT_rocky_terrain_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_rocky_terrain_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_rocky_terrain_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_rocky_terrain",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_rocky_terrain.npz"
+ },
+ {
+  "set": "AHT_roof_07",
+  "albedo": [
+   "AHT_roof_07_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_roof_07_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_roof_07_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_roof_07",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_roof_07.npz"
+ },
+ {
+  "set": "AHT_rough_wood",
+  "albedo": [
+   "AHT_rough_wood_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_rough_wood_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_rough_wood_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_rough_wood",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_rough_wood.npz"
+ },
+ {
+  "set": "AHT_sandstone_brick_wall_01",
+  "albedo": [
+   "AHT_sandstone_brick_wall_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_sandstone_brick_wall_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_sandstone_brick_wall_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_sandstone_brick_wall_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_sandstone_brick_wall_01.npz"
+ },
+ {
+  "set": "AHT_slate_floor",
+  "albedo": [
+   "AHT_slate_floor_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_slate_floor_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_slate_floor_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_slate_floor",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_slate_floor.npz"
+ },
+ {
+  "set": "AHT_snow_04",
+  "albedo": [
+   "AHT_snow_04_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_snow_04_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_snow_04_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_snow_04",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_snow_04.npz"
+ },
+ {
+  "set": "AHT_snow_05",
+  "albedo": [
+   "AHT_snow_05_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_snow_05_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_snow_05_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_snow_05",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_snow_05.npz"
+ },
+ {
+  "set": "AHT_volcanic_herringbone_01",
+  "albedo": [
+   "AHT_volcanic_herringbone_01_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_volcanic_herringbone_01_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_volcanic_herringbone_01_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_volcanic_herringbone_01",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_volcanic_herringbone_01.npz"
+ },
+ {
+  "set": "AHT_wood_inlaid_stone_wall",
+  "albedo": [
+   "AHT_wood_inlaid_stone_wall_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_wood_inlaid_stone_wall_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_wood_inlaid_stone_wall_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_wood_inlaid_stone_wall",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_wood_inlaid_stone_wall.npz"
+ },
+ {
+  "set": "AHT_wooden_gate",
+  "albedo": [
+   "AHT_wooden_gate_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_wooden_gate_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_wooden_gate_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_wooden_gate",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_wooden_gate.npz"
+ },
+ {
+  "set": "AHT_yellow_plaster_02",
+  "albedo": [
+   "AHT_yellow_plaster_02_Color.jpg"
+  ],
+  "roughness": [
+   "AHT_yellow_plaster_02_Roughness.jpg"
+  ],
+  "ao": [
+   "AHT_yellow_plaster_02_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AHT_yellow_plaster_02",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AHT_yellow_plaster_02.npz"
+ },
+ {
+  "set": "AM_BP1",
+  "albedo": [
+   "AM_BP1_Color.jpg"
+  ],
+  "roughness": [
+   "AM_BP1_Roughness.jpg"
+  ],
+  "ao": [
+   "AM_BP1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AM_BP1_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AM_BP1",
+  "height": 579,
+  "width": 451,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AM_BP1.npz"
+ },
+ {
+  "set": "AM_BP2",
+  "albedo": [
+   "AM_BP2_Color.jpg"
+  ],
+  "roughness": [
+   "AM_BP2_Roughness.jpg"
+  ],
+  "ao": [
+   "AM_BP2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AM_BP2_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AM_BP2",
+  "height": 587,
+  "width": 488,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AM_BP2.npz"
+ },
+ {
+  "set": "AM_BP3",
+  "albedo": [
+   "AM_BP3_Color.jpg"
+  ],
+  "roughness": [
+   "AM_BP3_Roughness.jpg"
+  ],
+  "ao": [
+   "AM_BP3_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AM_BP3_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AM_BP3",
+  "height": 579,
+  "width": 451,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AM_BP3.npz"
+ },
+ {
+  "set": "AM_BP4",
+  "albedo": [
+   "AM_BP4_Color.jpg"
+  ],
+  "roughness": [
+   "AM_BP4_Roughness.jpg"
+  ],
+  "ao": [
+   "AM_BP4_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AM_BP4_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AM_BP4",
+  "height": 587,
+  "width": 488,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AM_BP4.npz"
+ },
+ {
+  "set": "AM_BP5",
+  "albedo": [
+   "AM_BP5_Color.jpg"
+  ],
+  "roughness": [
+   "AM_BP5_Roughness.jpg"
+  ],
+  "ao": [
+   "AM_BP5_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AM_BP5_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AM_BP5",
+  "height": 587,
+  "width": 488,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AM_BP5.npz"
+ },
+ {
+  "set": "AM_BP6",
+  "albedo": [
+   "AM_BP6_Color.jpg"
+  ],
+  "roughness": [
+   "AM_BP6_Roughness.jpg"
+  ],
+  "ao": [
+   "AM_BP6_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "AM_BP6_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "AM_BP6",
+  "height": 587,
+  "width": 488,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\AM_BP6.npz"
+ },
+ {
+  "set": "AZ_paneling",
+  "albedo": [
+   "AZ_paneling_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_paneling_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_paneling",
+  "height": 480,
+  "width": 480,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_paneling.npz"
+ },
+ {
+  "set": "AZ_paving 1",
+  "albedo": [
+   "AZ_paving 1_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_paving 1_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_paving 1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_paving 1",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_paving 1.npz"
+ },
+ {
+  "set": "AZ_paving 6",
+  "albedo": [
+   "AZ_paving 6_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_paving 6_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_paving 6",
+  "height": 480,
+  "width": 480,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_paving 6.npz"
+ },
+ {
+  "set": "AZ_planks",
+  "albedo": [
+   "AZ_planks_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_planks_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_planks_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_planks",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_planks.npz"
+ },
+ {
+  "set": "AZ_rock 1",
+  "albedo": [
+   "AZ_rock 1_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_rock 1_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_rock 1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_rock 1",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_rock 1.npz"
+ },
+ {
+  "set": "AZ_stone 3",
+  "albedo": [
+   "AZ_stone 3_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone 3_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_stone 3_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone 3",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone 3.npz"
+ },
+ {
+  "set": "AZ_stone wall 10",
+  "albedo": [
+   "AZ_stone wall 10_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 10_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 10",
+  "height": 480,
+  "width": 480,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 10.npz"
+ },
+ {
+  "set": "AZ_stone wall 11",
+  "albedo": [
+   "AZ_stone wall 11_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 11_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 11",
+  "height": 480,
+  "width": 480,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 11.npz"
+ },
+ {
+  "set": "AZ_stone wall 2",
+  "albedo": [
+   "AZ_stone wall 2_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 2_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_stone wall 2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 2",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 2.npz"
+ },
+ {
+  "set": "AZ_stone wall 3",
+  "albedo": [
+   "AZ_stone wall 3_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 3_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_stone wall 3_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 3",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 3.npz"
+ },
+ {
+  "set": "AZ_stone wall 4",
+  "albedo": [
+   "AZ_stone wall 4_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 4_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 4",
+  "height": 480,
+  "width": 480,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 4.npz"
+ },
+ {
+  "set": "AZ_stone wall 8",
+  "albedo": [
+   "AZ_stone wall 8_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 8_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_stone wall 8_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 8",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 8.npz"
+ },
+ {
+  "set": "AZ_stone wall 9",
+  "albedo": [
+   "AZ_stone wall 9_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_stone wall 9_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_stone wall 9_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_stone wall 9",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_stone wall 9.npz"
+ },
+ {
+  "set": "AZ_thatch 1",
+  "albedo": [
+   "AZ_thatch 1_color.jpg"
+  ],
+  "roughness": [
+   "AZ_thatch 1_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_thatch 1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_thatch 1",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_thatch 1.npz"
+ },
+ {
+  "set": "AZ_tile roof 1",
+  "albedo": [
+   "AZ_tile roof 1_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_tile roof 1_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_tile roof 1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_tile roof 1",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_tile roof 1.npz"
+ },
+ {
+  "set": "AZ_tile roof 2",
+  "albedo": [
+   "AZ_tile roof 2_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_tile roof 2_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_tile roof 2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_tile roof 2",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_tile roof 2.npz"
+ },
+ {
+  "set": "AZ_wood floor 1",
+  "albedo": [
+   "AZ_wood floor 1_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_wood floor 1_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_wood floor 1_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_wood floor 1",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_wood floor 1.npz"
+ },
+ {
+  "set": "AZ_wood floor 2",
+  "albedo": [
+   "AZ_wood floor 2_Color.jpg"
+  ],
+  "roughness": [
+   "AZ_wood floor 2_Roughness.jpg"
+  ],
+  "ao": [
+   "AZ_wood floor 2_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AZ_wood floor 2",
+  "height": 480,
+  "width": 480,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\AZ_wood floor 2.npz"
+ },
+ {
+  "set": "Asphalt016#1K",
+  "albedo": [
+   "Asphalt016_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Asphalt016_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Asphalt016#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Asphalt016__1K.npz"
+ },
+ {
+  "set": "Asphalt029B#1K",
+  "albedo": [
+   "Asphalt029B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Asphalt029B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Asphalt029B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Asphalt029B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Asphalt029B__1K.npz"
+ },
+ {
+  "set": "Bamboo001B#1K",
+  "albedo": [
+   "Bamboo001B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bamboo001B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bamboo001B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bamboo001B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bamboo001B__1K.npz"
+ },
+ {
+  "set": "Bamboo002B#1K",
+  "albedo": [
+   "Bamboo002B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bamboo002B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bamboo002B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bamboo002B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bamboo002B__1K.npz"
+ },
+ {
+  "set": "Bark001#1K",
+  "albedo": [
+   "Bark001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark001#1K",
+  "height": 1024,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark001__1K.npz"
+ },
+ {
+  "set": "Bark004#1K",
+  "albedo": [
+   "Bark004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark004_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark004#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark004__1K.npz"
+ },
+ {
+  "set": "Bark005#1K",
+  "albedo": [
+   "Bark005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark005_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark005#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark005__1K.npz"
+ },
+ {
+  "set": "Bark006#1K",
+  "albedo": [
+   "Bark006_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark006_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark006_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark006#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark006__1K.npz"
+ },
+ {
+  "set": "Bark007#1K",
+  "albedo": [
+   "Bark007_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark007_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark007_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark007#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark007__1K.npz"
+ },
+ {
+  "set": "Bark009#1K",
+  "albedo": [
+   "Bark009_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark009_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark009_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark009#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark009__1K.npz"
+ },
+ {
+  "set": "Bark013#1K",
+  "albedo": [
+   "Bark013_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark013_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark013_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark013#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark013__1K.npz"
+ },
+ {
+  "set": "Bark014#1K",
+  "albedo": [
+   "Bark014_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark014_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark014_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark014#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark014__1K.npz"
+ },
+ {
+  "set": "Bark015#1K",
+  "albedo": [
+   "Bark015_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bark015_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bark015_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bark015#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bark015__1K.npz"
+ },
+ {
+  "set": "Bricks024#1K",
+  "albedo": [
+   "Bricks024_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks024_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks024_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks024#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks024__1K.npz"
+ },
+ {
+  "set": "Bricks034#1K",
+  "albedo": [
+   "Bricks034_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks034_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks034_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks034#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks034__1K.npz"
+ },
+ {
+  "set": "Bricks040#1K",
+  "albedo": [
+   "Bricks040_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks040_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks040_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks040#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks040__1K.npz"
+ },
+ {
+  "set": "Bricks040#1K2",
+  "albedo": [
+   "Bricks040_1K2-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks040_1K2-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks040_1K2-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks040#1K2",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks040__1K2.npz"
+ },
+ {
+  "set": "Bricks047#1K",
+  "albedo": [
+   "Bricks047_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks047_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks047_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks047#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks047__1K.npz"
+ },
+ {
+  "set": "Bricks049#1K",
+  "albedo": [
+   "Bricks049_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks049_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks049_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks049#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks049__1K.npz"
+ },
+ {
+  "set": "Bricks054#1K",
+  "albedo": [
+   "Bricks054_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks054_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks054_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks054#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks054__1K.npz"
+ },
+ {
+  "set": "Bricks073C#1K",
+  "albedo": [
+   "Bricks073C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks073C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks073C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks073C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks073C__1K.npz"
+ },
+ {
+  "set": "Bricks075B#1K",
+  "albedo": [
+   "Bricks075B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks075B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks075B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks075B#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks075B__1K.npz"
+ },
+ {
+  "set": "Bricks076C#1K",
+  "albedo": [
+   "Bricks076C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks076C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks076C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks076C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks076C__1K.npz"
+ },
+ {
+  "set": "Bricks078#1K",
+  "albedo": [
+   "Bricks078_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks078_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks078_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks078#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks078__1K.npz"
+ },
+ {
+  "set": "Bricks095#1K",
+  "albedo": [
+   "Bricks095_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks095_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks095_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks095#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks095__1K.npz"
+ },
+ {
+  "set": "Bricks102#1K",
+  "albedo": [
+   "Bricks102_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Bricks102_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Bricks102_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Bricks102#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Bricks102__1K.npz"
+ },
+ {
+  "set": "Carpet004#1K",
+  "albedo": [
+   "Carpet004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Carpet004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Carpet004_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Carpet004#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Carpet004__1K.npz"
+ },
+ {
+  "set": "Carpet016#1K",
+  "albedo": [
+   "Carpet016_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Carpet016_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Carpet016_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Carpet016#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Carpet016__1K.npz"
+ },
+ {
+  "set": "Chainmail002#1K",
+  "albedo": [
+   "Chainmail002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Chainmail002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "Chainmail002_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [
+   "Chainmail002_1K-JPG_Aug_Color.jpg"
+  ],
+  "material": "Chainmail002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Chainmail002__1K.npz"
+ },
+ {
+  "set": "Chainmail003#1K",
+  "albedo": [
+   "Chainmail003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Chainmail003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "Chainmail003_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Chainmail003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Chainmail003__1K.npz"
+ },
+ {
+  "set": "Chipboard007#1K",
+  "albedo": [
+   "Chipboard007_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Chipboard007_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Chipboard007#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Chipboard007__1K.npz"
+ },
+ {
+  "set": "Clay003#1K",
+  "albedo": [
+   "Clay003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Clay003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Clay003_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Clay003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Clay003__1K.npz"
+ },
+ {
+  "set": "Concrete004#1K",
+  "albedo": [
+   "Concrete004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Concrete004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Concrete004_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Concrete004#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Concrete004__1K.npz"
+ },
+ {
+  "set": "Concrete020#1K",
+  "albedo": [
+   "Concrete020_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Concrete020_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Concrete020#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Concrete020__1K.npz"
+ },
+ {
+  "set": "Concrete041C#1K",
+  "albedo": [
+   "Concrete041C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Concrete041C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Concrete041C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Concrete041C_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Concrete041C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Concrete041C__1K.npz"
+ },
+ {
+  "set": "Concrete047B#1K",
+  "albedo": [
+   "Concrete047B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Concrete047B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Concrete047B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Concrete047B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Concrete047B__1K.npz"
+ },
+ {
+  "set": "CorrugatedSteel007B#1K",
+  "albedo": [
+   "CorrugatedSteel007B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "CorrugatedSteel007B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "CorrugatedSteel007B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "CorrugatedSteel007B_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "CorrugatedSteel007B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\CorrugatedSteel007B__1K.npz"
+ },
+ {
+  "set": "CorrugatedSteel008A#1K",
+  "albedo": [
+   "CorrugatedSteel008A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "CorrugatedSteel008A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "CorrugatedSteel008A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "CorrugatedSteel008A_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "CorrugatedSteel008A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\CorrugatedSteel008A__1K.npz"
+ },
+ {
+  "set": "CorrugatedSteel008C#1K",
+  "albedo": [
+   "CorrugatedSteel008C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "CorrugatedSteel008C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "CorrugatedSteel008C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "CorrugatedSteel008C_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "CorrugatedSteel008C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\CorrugatedSteel008C__1K.npz"
+ },
+ {
+  "set": "DiamondPlate003#1K",
+  "albedo": [
+   "DiamondPlate003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "DiamondPlate003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "DiamondPlate003_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "DiamondPlate003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\DiamondPlate003__1K.npz"
+ },
+ {
+  "set": "DiamondPlate004#1K",
+  "albedo": [
+   "DiamondPlate004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "DiamondPlate004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "DiamondPlate004_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "DiamondPlate004#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\DiamondPlate004__1K.npz"
+ },
+ {
+  "set": "DiamondPlate007B#1K",
+  "albedo": [
+   "DiamondPlate007B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "DiamondPlate007B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "DiamondPlate007B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "DiamondPlate007B_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "DiamondPlate007B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\DiamondPlate007B__1K.npz"
+ },
+ {
+  "set": "DiamondPlate007C#1K",
+  "albedo": [
+   "DiamondPlate007C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "DiamondPlate007C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "DiamondPlate007C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "DiamondPlate007C_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "DiamondPlate007C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\DiamondPlate007C__1K.npz"
+ },
+ {
+  "set": "DiamondPlate008D#1K",
+  "albedo": [
+   "DiamondPlate008D_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "DiamondPlate008D_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "DiamondPlate008D_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "DiamondPlate008D_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "DiamondPlate008D#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\DiamondPlate008D__1K.npz"
+ },
+ {
+  "set": "DiamondPlate009#1K",
+  "albedo": [
+   "DiamondPlate009_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "DiamondPlate009_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "DiamondPlate009_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "DiamondPlate009_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "DiamondPlate009#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\DiamondPlate009__1K.npz"
+ },
+ {
+  "set": "Door002#1K",
+  "albedo": [
+   "Door002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Door002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "Door002_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Door002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Door002__1K.npz"
+ },
+ {
+  "set": "Fabric003#1K",
+  "albedo": [
+   "Fabric003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric003#1K",
+  "height": 1024,
+  "width": 578,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric003__1K.npz"
+ },
+ {
+  "set": "Fabric005#1K",
+  "albedo": [
+   "Fabric005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric005#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric005__1K.npz"
+ },
+ {
+  "set": "Fabric006#1K",
+  "albedo": [
+   "Fabric006_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric006_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric006#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric006__1K.npz"
+ },
+ {
+  "set": "Fabric020#1K",
+  "albedo": [
+   "Fabric020_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric020_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric020#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric020__1K.npz"
+ },
+ {
+  "set": "Fabric021#1K",
+  "albedo": [
+   "Fabric021_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric021_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric021#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric021__1K.npz"
+ },
+ {
+  "set": "Fabric022#1K",
+  "albedo": [
+   "Fabric022_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric022_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric022#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric022__1K.npz"
+ },
+ {
+  "set": "Fabric024#1K",
+  "albedo": [
+   "Fabric024_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric024_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric024#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric024__1K.npz"
+ },
+ {
+  "set": "Fabric025#1K",
+  "albedo": [
+   "Fabric025_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric025_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric025#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric025__1K.npz"
+ },
+ {
+  "set": "Fabric028#1K",
+  "albedo": [
+   "Fabric028_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric028_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric028#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric028__1K.npz"
+ },
+ {
+  "set": "Fabric034#1K",
+  "albedo": [
+   "Fabric034_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric034_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric034#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric034__1K.npz"
+ },
+ {
+  "set": "Fabric038#1K",
+  "albedo": [
+   "Fabric038_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric038_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Fabric038_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric038#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric038__1K.npz"
+ },
+ {
+  "set": "Fabric056#1K",
+  "albedo": [
+   "Fabric056_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric056_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Fabric056_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric056#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric056__1K.npz"
+ },
+ {
+  "set": "Fabric058#1K",
+  "albedo": [
+   "Fabric058_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric058_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Fabric058_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric058#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric058__1K.npz"
+ },
+ {
+  "set": "Fabric069#1K",
+  "albedo": [
+   "Fabric069_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric069_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric069#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric069__1K.npz"
+ },
+ {
+  "set": "Fabric072#1K",
+  "albedo": [
+   "Fabric072_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric072_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric072#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric072__1K.npz"
+ },
+ {
+  "set": "Fabric075#1K",
+  "albedo": [
+   "Fabric075_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric075_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric075#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric075__1K.npz"
+ },
+ {
+  "set": "Fabric077#1K",
+  "albedo": [
+   "Fabric077_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric077_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric077#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric077__1K.npz"
+ },
+ {
+  "set": "Fabric079#1K",
+  "albedo": [
+   "Fabric079_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric079_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric079#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric079__1K.npz"
+ },
+ {
+  "set": "Fabric080#1K",
+  "albedo": [
+   "Fabric080_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric080_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric080#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric080__1K.npz"
+ },
+ {
+  "set": "Fabric081A#1K",
+  "albedo": [
+   "Fabric081A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric081A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Fabric081A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric081A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric081A__1K.npz"
+ },
+ {
+  "set": "Fabric081B#1K",
+  "albedo": [
+   "Fabric081B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fabric081B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Fabric081B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Fabric081B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Fabric081B__1K.npz"
+ },
+ {
+  "set": "Fence007B#1K",
+  "albedo": [
+   "Fence007B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Fence007B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "Fence007B_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Fence007B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Fence007B__1K.npz"
+ },
+ {
+  "set": "GlazedTerracotta001#1K",
+  "albedo": [
+   "GlazedTerracotta001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "GlazedTerracotta001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "GlazedTerracotta001#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\GlazedTerracotta001__1K.npz"
+ },
+ {
+  "set": "Grass005#1K",
+  "albedo": [
+   "Grass005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Grass005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Grass005_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Grass005#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Grass005__1K.npz"
+ },
+ {
+  "set": "Grass007#1K",
+  "albedo": [
+   "Grass007_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Grass007_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Grass007#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Grass007__1K.npz"
+ },
+ {
+  "set": "Gravel022#1K",
+  "albedo": [
+   "Gravel022_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Gravel022_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Gravel022_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Gravel022#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Gravel022__1K.npz"
+ },
+ {
+  "set": "Gravel024#1K",
+  "albedo": [
+   "Gravel024_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Gravel024_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Gravel024_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Gravel024#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Gravel024__1K.npz"
+ },
+ {
+  "set": "Gravel026#1K",
+  "albedo": [
+   "Gravel026_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Gravel026_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Gravel026_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Gravel026#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Gravel026__1K.npz"
+ },
+ {
+  "set": "Gravel027#1K",
+  "albedo": [
+   "Gravel027_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Gravel027_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Gravel027_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Gravel027#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Gravel027__1K.npz"
+ },
+ {
+  "set": "Gravel029#1K",
+  "albedo": [
+   "Gravel029_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Gravel029_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Gravel029_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Gravel029#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Gravel029__1K.npz"
+ },
+ {
+  "set": "Ground003#1K",
+  "albedo": [
+   "Ground003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground003__1K.npz"
+ },
+ {
+  "set": "Ground008#1K",
+  "albedo": [
+   "Ground008_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground008_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground008_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground008#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground008__1K.npz"
+ },
+ {
+  "set": "Ground011#1K",
+  "albedo": [
+   "Ground011_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground011_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground011_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground011#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground011__1K.npz"
+ },
+ {
+  "set": "Ground013#1K",
+  "albedo": [
+   "Ground013_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground013_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground013_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground013#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground013__1K.npz"
+ },
+ {
+  "set": "Ground020#1K",
+  "albedo": [
+   "Ground020_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground020_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground020_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground020#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground020__1K.npz"
+ },
+ {
+  "set": "Ground028#1K",
+  "albedo": [
+   "Ground028_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground028_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground028_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground028#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground028__1K.npz"
+ },
+ {
+  "set": "Ground030#1K",
+  "albedo": [
+   "Ground030_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground030_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground030_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground030#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground030__1K.npz"
+ },
+ {
+  "set": "Ground033#1K",
+  "albedo": [
+   "Ground033_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground033_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground033_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground033#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground033__1K.npz"
+ },
+ {
+  "set": "Ground036#1K",
+  "albedo": [
+   "Ground036_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground036_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground036_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground036#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground036__1K.npz"
+ },
+ {
+  "set": "Ground037#1K",
+  "albedo": [
+   "Ground037_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground037_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground037_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground037#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground037__1K.npz"
+ },
+ {
+  "set": "Ground038#1K",
+  "albedo": [
+   "Ground038_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground038_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground038_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground038#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground038__1K.npz"
+ },
+ {
+  "set": "Ground039#1K",
+  "albedo": [
+   "Ground039_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground039_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground039_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground039#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground039__1K.npz"
+ },
+ {
+  "set": "Ground047#1K",
+  "albedo": [
+   "Ground047_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground047_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground047_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground047#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground047__1K.npz"
+ },
+ {
+  "set": "Ground048#1K",
+  "albedo": [
+   "Ground048_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground048_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground048_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground048#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground048__1K.npz"
+ },
+ {
+  "set": "Ground049C#1K",
+  "albedo": [
+   "Ground049C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground049C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground049C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground049C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground049C__1K.npz"
+ },
+ {
+  "set": "Ground050#1K",
+  "albedo": [
+   "Ground050_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground050_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground050_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground050#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground050__1K.npz"
+ },
+ {
+  "set": "Ground051#1K",
+  "albedo": [
+   "Ground051_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground051_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground051_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground051#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground051__1K.npz"
+ },
+ {
+  "set": "Ground068#1K",
+  "albedo": [
+   "Ground068_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground068_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground068_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground068#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground068__1K.npz"
+ },
+ {
+  "set": "Ground070#1K",
+  "albedo": [
+   "Ground070_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground070_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground070_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground070#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground070__1K.npz"
+ },
+ {
+  "set": "Ground071#1K",
+  "albedo": [
+   "Ground071_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground071_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground071_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground071#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground071__1K.npz"
+ },
+ {
+  "set": "Ground072#1K",
+  "albedo": [
+   "Ground072_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground072_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground072_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground072#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground072__1K.npz"
+ },
+ {
+  "set": "Ground074#1K",
+  "albedo": [
+   "Ground074_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground074_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground074_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground074#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground074__1K.npz"
+ },
+ {
+  "set": "Ground085#1K",
+  "albedo": [
+   "Ground085_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground085_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground085_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground085#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground085__1K.npz"
+ },
+ {
+  "set": "Ground096C#1K",
+  "albedo": [
+   "Ground096C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground096C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground096C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground096C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground096C__1K.npz"
+ },
+ {
+  "set": "Ground102#1K",
+  "albedo": [
+   "Ground102_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ground102_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Ground102_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ground102#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ground102__1K.npz"
+ },
+ {
+  "set": "Ice003#1K",
+  "albedo": [
+   "Ice003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ice003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ice003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ice003__1K.npz"
+ },
+ {
+  "set": "Ivory001B#1K",
+  "albedo": [
+   "Ivory001B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Ivory001B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Ivory001B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Ivory001B__1K.npz"
+ },
+ {
+  "set": "Lava003#1K",
+  "albedo": [
+   "Lava003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Lava003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Lava003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Lava003__1K.npz"
+ },
+ {
+  "set": "Leather002#1K",
+  "albedo": [
+   "Leather002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather002__1K.npz"
+ },
+ {
+  "set": "Leather003#1K",
+  "albedo": [
+   "Leather003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather003__1K.npz"
+ },
+ {
+  "set": "Leather004#1K",
+  "albedo": [
+   "Leather004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather004#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather004__1K.npz"
+ },
+ {
+  "set": "Leather008#1K",
+  "albedo": [
+   "Leather008_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather008_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Leather008_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather008#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather008__1K.npz"
+ },
+ {
+  "set": "Leather018#1K",
+  "albedo": [
+   "Leather018_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather018_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Leather018_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather018#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather018__1K.npz"
+ },
+ {
+  "set": "Leather022#1K",
+  "albedo": [
+   "Leather022_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather022_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather022#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather022__1K.npz"
+ },
+ {
+  "set": "Leather033C#1K",
+  "albedo": [
+   "Leather033C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather033C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather033C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather033C__1K.npz"
+ },
+ {
+  "set": "Leather034B#1K",
+  "albedo": [
+   "Leather034B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather034B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Leather034B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather034B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather034B__1K.npz"
+ },
+ {
+  "set": "Leather034C#1K",
+  "albedo": [
+   "Leather034C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Leather034C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Leather034C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Leather034C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Leather034C__1K.npz"
+ },
+ {
+  "set": "ManholeCover001#1K",
+  "albedo": [
+   "ManholeCover001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "ManholeCover001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "ManholeCover001_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "ManholeCover001_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "ManholeCover001#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\ManholeCover001__1K.npz"
+ },
+ {
+  "set": "ManholeCover003#1K",
+  "albedo": [
+   "ManholeCover003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "ManholeCover003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "ManholeCover003_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "ManholeCover003_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "ManholeCover003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\ManholeCover003__1K.npz"
+ },
+ {
+  "set": "Metal022#1K",
+  "albedo": [
+   "Metal022_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Metal022_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "Metal022_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Metal022#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Metal022__1K.npz"
+ },
+ {
+  "set": "MetalPlates010#1K",
+  "albedo": [
+   "MetalPlates010_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "MetalPlates010_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [
+   "MetalPlates010_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "MetalPlates010#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\MetalPlates010__1K.npz"
+ },
+ {
+  "set": "MetalPlates011#1K",
+  "albedo": [
+   "MetalPlates011_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "MetalPlates011_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "MetalPlates011_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "MetalPlates011_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "MetalPlates011#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\MetalPlates011__1K.npz"
+ },
+ {
+  "set": "MetalPlates012#1K",
+  "albedo": [
+   "MetalPlates012_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "MetalPlates012_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "MetalPlates012_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "MetalPlates012_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "MetalPlates012#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\MetalPlates012__1K.npz"
+ },
+ {
+  "set": "MetalPlates013#1K",
+  "albedo": [
+   "MetalPlates013_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "MetalPlates013_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "MetalPlates013_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "MetalPlates013_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "MetalPlates013#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\MetalPlates013__1K.npz"
+ },
+ {
+  "set": "Moss001#1K",
+  "albedo": [
+   "Moss001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Moss001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Moss001_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Moss001#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Moss001__1K.npz"
+ },
+ {
+  "set": "Paint002#1K",
+  "albedo": [
+   "Paint002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Paint002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Paint002_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Paint002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Paint002__1K.npz"
+ },
+ {
+  "set": "Paint002G#1K",
+  "albedo": [
+   "Paint002G_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Paint002G_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Paint002G_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Paint002G#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Paint002G__1K.npz"
+ },
+ {
+  "set": "Paint006#1K",
+  "albedo": [
+   "Paint006_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Paint006_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Paint006_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Paint006#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Paint006__1K.npz"
+ },
+ {
+  "set": "PaintedPlaster001#1K",
+  "albedo": [
+   "PaintedPlaster001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedPlaster001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedPlaster001#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedPlaster001__1K.npz"
+ },
+ {
+  "set": "PaintedPlaster008#1K",
+  "albedo": [
+   "PaintedPlaster008_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedPlaster008_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PaintedPlaster008_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedPlaster008#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedPlaster008__1K.npz"
+ },
+ {
+  "set": "PaintedPlaster010#1K",
+  "albedo": [
+   "PaintedPlaster010_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedPlaster010_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PaintedPlaster010_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedPlaster010#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedPlaster010__1K.npz"
+ },
+ {
+  "set": "PaintedPlaster014#1K",
+  "albedo": [
+   "PaintedPlaster014_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedPlaster014_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PaintedPlaster014_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedPlaster014#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedPlaster014__1K.npz"
+ },
+ {
+  "set": "PaintedPlaster016#1K",
+  "albedo": [
+   "PaintedPlaster016_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedPlaster016_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PaintedPlaster016_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedPlaster016#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedPlaster016__1K.npz"
+ },
+ {
+  "set": "PaintedWood006B#1K",
+  "albedo": [
+   "PaintedWood006B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedWood006B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PaintedWood006B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedWood006B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedWood006B__1K.npz"
+ },
+ {
+  "set": "PaintedWood009B#1K",
+  "albedo": [
+   "PaintedWood009B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PaintedWood009B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PaintedWood009B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PaintedWood009B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PaintedWood009B__1K.npz"
+ },
+ {
+  "set": "Paper001#1K",
+  "albedo": [
+   "Paper001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Paper001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Paper001#1K",
+  "height": 600,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Paper001__1K.npz"
+ },
+ {
+  "set": "PavingStones004#1K",
+  "albedo": [
+   "PavingStones004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones004#1K",
+  "height": 1024,
+  "width": 858,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones004__1K.npz"
+ },
+ {
+  "set": "PavingStones005#1K",
+  "albedo": [
+   "PavingStones005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones005_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones005#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones005__1K.npz"
+ },
+ {
+  "set": "PavingStones018#1K",
+  "albedo": [
+   "PavingStones018_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones018_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones018_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones018#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones018__1K.npz"
+ },
+ {
+  "set": "PavingStones045#1K",
+  "albedo": [
+   "PavingStones045_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones045_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones045_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones045#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones045__1K.npz"
+ },
+ {
+  "set": "PavingStones050#1K",
+  "albedo": [
+   "PavingStones050_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones050_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones050_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones050#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones050__1K.npz"
+ },
+ {
+  "set": "PavingStones051#1K",
+  "albedo": [
+   "PavingStones051_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones051_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones051_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones051#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones051__1K.npz"
+ },
+ {
+  "set": "PavingStones053#1K",
+  "albedo": [
+   "PavingStones053_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones053_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones053_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones053#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones053__1K.npz"
+ },
+ {
+  "set": "PavingStones054#1K",
+  "albedo": [
+   "PavingStones054_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones054_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones054_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones054#1K",
+  "height": 1024,
+  "width": 683,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones054__1K.npz"
+ },
+ {
+  "set": "PavingStones055#1K",
+  "albedo": [
+   "PavingStones055_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones055_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones055_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones055#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones055__1K.npz"
+ },
+ {
+  "set": "PavingStones057#1K",
+  "albedo": [
+   "PavingStones057_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones057_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones057_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones057#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones057__1K.npz"
+ },
+ {
+  "set": "PavingStones084#1K",
+  "albedo": [
+   "PavingStones084_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones084_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones084_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones084#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones084__1K.npz"
+ },
+ {
+  "set": "PavingStones085#1K",
+  "albedo": [
+   "PavingStones085_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones085_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones085_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones085#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones085__1K.npz"
+ },
+ {
+  "set": "PavingStones086#1K",
+  "albedo": [
+   "PavingStones086_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones086_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones086_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones086#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones086__1K.npz"
+ },
+ {
+  "set": "PavingStones089#1K",
+  "albedo": [
+   "PavingStones089_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones089_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones089_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones089#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones089__1K.npz"
+ },
+ {
+  "set": "PavingStones094#1K",
+  "albedo": [
+   "PavingStones094_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones094_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones094_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones094#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones094__1K.npz"
+ },
+ {
+  "set": "PavingStones107#1K",
+  "albedo": [
+   "PavingStones107_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones107_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones107_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones107#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones107__1K.npz"
+ },
+ {
+  "set": "PavingStones113#1K",
+  "albedo": [
+   "PavingStones113_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones113_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones113_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones113#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones113__1K.npz"
+ },
+ {
+  "set": "PavingStones114#1K",
+  "albedo": [
+   "PavingStones114_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones114_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones114_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones114#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones114__1K.npz"
+ },
+ {
+  "set": "PavingStones115A#1K",
+  "albedo": [
+   "PavingStones115A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones115A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones115A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones115A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones115A__1K.npz"
+ },
+ {
+  "set": "PavingStones116#1K",
+  "albedo": [
+   "PavingStones116_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones116_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones116_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones116#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones116__1K.npz"
+ },
+ {
+  "set": "PavingStones121#1K",
+  "albedo": [
+   "PavingStones121_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones121_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones121_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones121#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones121__1K.npz"
+ },
+ {
+  "set": "PavingStones122#1K",
+  "albedo": [
+   "PavingStones122_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones122_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones122_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones122#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones122__1K.npz"
+ },
+ {
+  "set": "PavingStones125B#1K",
+  "albedo": [
+   "PavingStones125B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones125B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones125B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones125B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones125B__1K.npz"
+ },
+ {
+  "set": "PavingStones129#1K",
+  "albedo": [
+   "PavingStones129_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones129_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones129_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones129#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones129__1K.npz"
+ },
+ {
+  "set": "PavingStones138#1K",
+  "albedo": [
+   "PavingStones138_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones138_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones138_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones138#1K",
+  "height": 1024,
+  "width": 512,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones138__1K.npz"
+ },
+ {
+  "set": "PavingStones142#1K",
+  "albedo": [
+   "PavingStones142_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones142_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones142_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones142#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones142__1K.npz"
+ },
+ {
+  "set": "PavingStones148#1K",
+  "albedo": [
+   "PavingStones148_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones148_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones148_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones148#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones148__1K.npz"
+ },
+ {
+  "set": "PavingStones148#1K2",
+  "albedo": [
+   "PavingStones148_1K2-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones148_1K2-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones148_1K2-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones148#1K2",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones148__1K2.npz"
+ },
+ {
+  "set": "PavingStones149#1K",
+  "albedo": [
+   "PavingStones149_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones149_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones149_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones149#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones149__1K.npz"
+ },
+ {
+  "set": "PavingStones150#1K",
+  "albedo": [
+   "PavingStones150_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "PavingStones150_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "PavingStones150_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "PavingStones150#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\PavingStones150__1K.npz"
+ },
+ {
+  "set": "Planks002#1K",
+  "albedo": [
+   "Planks002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Planks002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Planks002__1K.npz"
+ },
+ {
+  "set": "Planks013#1K",
+  "albedo": [
+   "Planks013_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks013_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks013_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks013_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks013#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks013__1K.npz"
+ },
+ {
+  "set": "Planks023A#1K",
+  "albedo": [
+   "Planks023A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks023A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks023A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks023A_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks023A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks023A__1K.npz"
+ },
+ {
+  "set": "Planks024C#1K",
+  "albedo": [
+   "Planks024C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks024C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks024C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks024C_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks024C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks024C__1K.npz"
+ },
+ {
+  "set": "Planks025B#1K",
+  "albedo": [
+   "Planks025B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks025B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks025B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks025B_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks025B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks025B__1K.npz"
+ },
+ {
+  "set": "Planks027A#1K",
+  "albedo": [
+   "Planks027A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks027A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks027A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks027A_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks027A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks027A__1K.npz"
+ },
+ {
+  "set": "Planks027B#1K",
+  "albedo": [
+   "Planks027B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks027B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks027B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks027B_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks027B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks027B__1K.npz"
+ },
+ {
+  "set": "Planks031C#1K",
+  "albedo": [
+   "Planks031C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks031C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks031C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks031C_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks031C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks031C__1K.npz"
+ },
+ {
+  "set": "Planks037A#1K",
+  "albedo": [
+   "Planks037A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Planks037A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Planks037A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Planks037A_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Planks037A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Planks037A__1K.npz"
+ },
+ {
+  "set": "Plaster003#1K",
+  "albedo": [
+   "Plaster003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Plaster003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Plaster003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Plaster003__1K.npz"
+ },
+ {
+  "set": "Plastic005#1K",
+  "albedo": [
+   "Plastic005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Plastic005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Plastic005#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Plastic005__1K.npz"
+ },
+ {
+  "set": "Road012A#1K",
+  "albedo": [
+   "Road012A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Road012A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Road012A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Road012A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Road012A__1K.npz"
+ },
+ {
+  "set": "Road014C#1K",
+  "albedo": [
+   "Road014C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Road014C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Road014C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Road014C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Road014C__1K.npz"
+ },
+ {
+  "set": "Rock002#1K",
+  "albedo": [
+   "Rock002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock002_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock002__1K.npz"
+ },
+ {
+  "set": "Rock010#1K",
+  "albedo": [
+   "Rock010_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock010_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock010_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock010#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock010__1K.npz"
+ },
+ {
+  "set": "Rock016#1K",
+  "albedo": [
+   "Rock016_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock016_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock016_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock016#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock016__1K.npz"
+ },
+ {
+  "set": "Rock031#1K",
+  "albedo": [
+   "Rock031_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock031_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock031_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock031#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock031__1K.npz"
+ },
+ {
+  "set": "Rock033#1K",
+  "albedo": [
+   "Rock033_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock033_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock033_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock033#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock033__1K.npz"
+ },
+ {
+  "set": "Rock035#1K",
+  "albedo": [
+   "Rock035_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock035_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock035_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock035#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock035__1K.npz"
+ },
+ {
+  "set": "Rock036#1K",
+  "albedo": [
+   "Rock036_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock036_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock036_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock036#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock036__1K.npz"
+ },
+ {
+  "set": "Rock037#1K",
+  "albedo": [
+   "Rock037_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock037_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock037_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock037#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock037__1K.npz"
+ },
+ {
+  "set": "Rock039#1K",
+  "albedo": [
+   "Rock039_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock039_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock039_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock039#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock039__1K.npz"
+ },
+ {
+  "set": "Rock052#1K",
+  "albedo": [
+   "Rock052_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock052_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock052_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock052#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock052__1K.npz"
+ },
+ {
+  "set": "Rock057#1K",
+  "albedo": [
+   "Rock057_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock057_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock057_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock057#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock057__1K.npz"
+ },
+ {
+  "set": "Rock058#1K",
+  "albedo": [
+   "Rock058_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock058_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock058_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock058#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock058__1K.npz"
+ },
+ {
+  "set": "Rock059#1K",
+  "albedo": [
+   "Rock059_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock059_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock059_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock059#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock059__1K.npz"
+ },
+ {
+  "set": "Rock063#1K",
+  "albedo": [
+   "Rock063_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rock063_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rock063_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rock063#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rock063__1K.npz"
+ },
+ {
+  "set": "Rocks005#1K",
+  "albedo": [
+   "Rocks005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rocks005_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks005#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks005__1K.npz"
+ },
+ {
+  "set": "Rocks007#1K",
+  "albedo": [
+   "Rocks007_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks007_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rocks007_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks007#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks007__1K.npz"
+ },
+ {
+  "set": "Rocks008#1K",
+  "albedo": [
+   "Rocks008_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks008_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rocks008_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks008#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks008__1K.npz"
+ },
+ {
+  "set": "Rocks013#1K",
+  "albedo": [
+   "Rocks013_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks013_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks013#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks013__1K.npz"
+ },
+ {
+  "set": "Rocks017#1K",
+  "albedo": [
+   "Rocks017_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks017_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks017#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks017__1K.npz"
+ },
+ {
+  "set": "Rocks023#1K",
+  "albedo": [
+   "Rocks023_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks023_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rocks023_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks023#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks023__1K.npz"
+ },
+ {
+  "set": "Rocks025#1K",
+  "albedo": [
+   "Rocks025_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rocks025_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Rocks025_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rocks025#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rocks025__1K.npz"
+ },
+ {
+  "set": "RoofingTiles001#1K",
+  "albedo": [
+   "RoofingTiles001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "RoofingTiles001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "RoofingTiles001#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\RoofingTiles001__1K.npz"
+ },
+ {
+  "set": "RoofingTiles009#1K",
+  "albedo": [
+   "RoofingTiles009_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "RoofingTiles009_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "RoofingTiles009_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "RoofingTiles009#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\RoofingTiles009__1K.npz"
+ },
+ {
+  "set": "RoofingTiles011C#1K",
+  "albedo": [
+   "RoofingTiles011C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "RoofingTiles011C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "RoofingTiles011C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "RoofingTiles011C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\RoofingTiles011C__1K.npz"
+ },
+ {
+  "set": "RoofingTiles013C#1K",
+  "albedo": [
+   "RoofingTiles013C_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "RoofingTiles013C_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "RoofingTiles013C_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "RoofingTiles013C#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\RoofingTiles013C__1K.npz"
+ },
+ {
+  "set": "Rubber001#1K",
+  "albedo": [
+   "Rubber001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Rubber001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Rubber001#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Rubber001__1K.npz"
+ },
+ {
+  "set": "ScatteredLeaves008#1K",
+  "albedo": [
+   "ScatteredLeaves008_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "ScatteredLeaves008_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "ScatteredLeaves008_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "ScatteredLeaves008#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\ScatteredLeaves008__1K.npz"
+ },
+ {
+  "set": "Snow005#1K",
+  "albedo": [
+   "Snow005_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Snow005_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Snow005#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Snow005__1K.npz"
+ },
+ {
+  "set": "Snow007A#1K",
+  "albedo": [
+   "Snow007A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Snow007A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Snow007A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Snow007A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Snow007A__1K.npz"
+ },
+ {
+  "set": "Snow009A#1K",
+  "albedo": [
+   "Snow009A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Snow009A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Snow009A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Snow009A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Snow009A__1K.npz"
+ },
+ {
+  "set": "Snow012#1K",
+  "albedo": [
+   "Snow012_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Snow012_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Snow012_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Snow012#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Snow012__1K.npz"
+ },
+ {
+  "set": "Snow014#1K",
+  "albedo": [
+   "Snow014_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Snow014_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Snow014_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Snow014#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Snow014__1K.npz"
+ },
+ {
+  "set": "Snow015#1K",
+  "albedo": [
+   "Snow015_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Snow015_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Snow015_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Snow015#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Snow015__1K.npz"
+ },
+ {
+  "set": "Styrofoam002#1K",
+  "albedo": [
+   "Styrofoam002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Styrofoam002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Styrofoam002_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Styrofoam002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Styrofoam002__1K.npz"
+ },
+ {
+  "set": "Tatami002#1K",
+  "albedo": [
+   "Tatami002_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tatami002_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tatami002_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tatami002#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tatami002__1K.npz"
+ },
+ {
+  "set": "Terrazzo004#1K",
+  "albedo": [
+   "Terrazzo004_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Terrazzo004_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Terrazzo004#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Terrazzo004__1K.npz"
+ },
+ {
+  "set": "Terrazzo019L#1K",
+  "albedo": [
+   "Terrazzo019L_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Terrazzo019L_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Terrazzo019L#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Terrazzo019L__1K.npz"
+ },
+ {
+  "set": "ThatchedRoof002B#1K",
+  "albedo": [
+   "ThatchedRoof002B_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "ThatchedRoof002B_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "ThatchedRoof002B_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "ThatchedRoof002B#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\ThatchedRoof002B__1K.npz"
+ },
+ {
+  "set": "Tiles001#1K",
+  "albedo": [
+   "Tiles001_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles001_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles001#1K",
+  "height": 1024,
+  "width": 1023,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles001__1K.npz"
+ },
+ {
+  "set": "Tiles010#1K",
+  "albedo": [
+   "Tiles010_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles010_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles010_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles010#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles010__1K.npz"
+ },
+ {
+  "set": "Tiles019#1K",
+  "albedo": [
+   "Tiles019_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles019_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles019_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles019#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles019__1K.npz"
+ },
+ {
+  "set": "Tiles023#1K",
+  "albedo": [
+   "Tiles023_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles023_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles023#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles023__1K.npz"
+ },
+ {
+  "set": "Tiles083#1K",
+  "albedo": [
+   "Tiles083_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles083_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles083_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles083#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles083__1K.npz"
+ },
+ {
+  "set": "Tiles085#1K",
+  "albedo": [
+   "Tiles085_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles085_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles085_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles085#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles085__1K.npz"
+ },
+ {
+  "set": "Tiles093#1K",
+  "albedo": [
+   "Tiles093_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles093_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles093_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles093#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles093__1K.npz"
+ },
+ {
+  "set": "Tiles096#1K",
+  "albedo": [
+   "Tiles096_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles096_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles096_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles096#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles096__1K.npz"
+ },
+ {
+  "set": "Tiles109#1K",
+  "albedo": [
+   "Tiles109_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles109_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles109_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles109#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles109__1K.npz"
+ },
+ {
+  "set": "Tiles117#1K",
+  "albedo": [
+   "Tiles117_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles117_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles117_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles117#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles117__1K.npz"
+ },
+ {
+  "set": "Tiles134A#1K",
+  "albedo": [
+   "Tiles134A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles134A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles134A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles134A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles134A__1K.npz"
+ },
+ {
+  "set": "Tiles134D#1K",
+  "albedo": [
+   "Tiles134D_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Tiles134D_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Tiles134D_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Tiles134D#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Tiles134D__1K.npz"
+ },
+ {
+  "set": "Wicker008A#1K",
+  "albedo": [
+   "Wicker008A_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wicker008A_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Wicker008A_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wicker008A#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wicker008A__1K.npz"
+ },
+ {
+  "set": "Wood012#1K",
+  "albedo": [
+   "Wood012_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood012_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood012#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood012__1K.npz"
+ },
+ {
+  "set": "Wood034#1K",
+  "albedo": [
+   "Wood034_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood034_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood034#1K",
+  "height": 512,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood034__1K.npz"
+ },
+ {
+  "set": "Wood036#1K",
+  "albedo": [
+   "Wood036_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood036_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood036#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood036__1K.npz"
+ },
+ {
+  "set": "Wood043#1K",
+  "albedo": [
+   "Wood043_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood043_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood043#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood043__1K.npz"
+ },
+ {
+  "set": "Wood060#1K",
+  "albedo": [
+   "Wood060_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood060_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Wood060_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood060#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood060__1K.npz"
+ },
+ {
+  "set": "Wood074#1K",
+  "albedo": [
+   "Wood074_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood074_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Wood074_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood074#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood074__1K.npz"
+ },
+ {
+  "set": "Wood075#1K",
+  "albedo": [
+   "Wood075_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood075_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "Wood075_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood075#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood075__1K.npz"
+ },
+ {
+  "set": "Wood092#1K",
+  "albedo": [
+   "Wood092_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "Wood092_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "Wood092#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\Wood092__1K.npz"
+ },
+ {
+  "set": "WoodChips003#1K",
+  "albedo": [
+   "WoodChips003_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodChips003_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodChips003_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodChips003#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodChips003__1K.npz"
+ },
+ {
+  "set": "WoodFloor007#1K",
+  "albedo": [
+   "WoodFloor007_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodFloor007_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodFloor007_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodFloor007#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodFloor007__1K.npz"
+ },
+ {
+  "set": "WoodFloor010#1K",
+  "albedo": [
+   "WoodFloor010_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodFloor010_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodFloor010_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodFloor010#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodFloor010__1K.npz"
+ },
+ {
+  "set": "WoodFloor036#1K",
+  "albedo": [
+   "WoodFloor036_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodFloor036_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodFloor036_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodFloor036#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodFloor036__1K.npz"
+ },
+ {
+  "set": "WoodFloor039#1K",
+  "albedo": [
+   "WoodFloor039_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodFloor039_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodFloor039_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodFloor039#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodFloor039__1K.npz"
+ },
+ {
+  "set": "WoodFloor041#1K",
+  "albedo": [
+   "WoodFloor041_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodFloor041_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodFloor041_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodFloor041#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodFloor041__1K.npz"
+ },
+ {
+  "set": "WoodFloor048#1K",
+  "albedo": [
+   "WoodFloor048_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodFloor048_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodFloor048#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodFloor048__1K.npz"
+ },
+ {
+  "set": "WoodSiding008#1K",
+  "albedo": [
+   "WoodSiding008_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodSiding008_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodSiding008_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "WoodSiding008_1K-JPG_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "WoodSiding008#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\WoodSiding008__1K.npz"
+ },
+ {
+  "set": "WoodSiding013#1K",
+  "albedo": [
+   "WoodSiding013_1K-JPG_Color.jpg"
+  ],
+  "roughness": [
+   "WoodSiding013_1K-JPG_Roughness.jpg"
+  ],
+  "ao": [
+   "WoodSiding013_1K-JPG_AmbientOcclusion.jpg"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "WoodSiding013#1K",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "..\\data\\cache\\WoodSiding013__1K.npz"
+ },
+ {
+  "set": "Wood_Barrel_Side_001",
+  "albedo": [
+   "Wood_Barrel_Side_001_Color.jpg"
+  ],
+  "roughness": [
+   "Wood_Barrel_Side_001_Roughness.jpg"
+  ],
+  "ao": [
+   "Wood_Barrel_Side_001_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Wood_Barrel_Side_001_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Wood_Barrel_Side_001",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Wood_Barrel_Side_001.npz"
+ },
+ {
+  "set": "Wood_Barrel_Side_0012",
+  "albedo": [
+   "Wood_Barrel_Side_0012_Color.jpg"
+  ],
+  "roughness": [
+   "Wood_Barrel_Side_0012_Roughness.jpg"
+  ],
+  "ao": [
+   "Wood_Barrel_Side_0012_AmbientOcclusion.jpg"
+  ],
+  "metalness": [
+   "Wood_Barrel_Side_0012_Metalness.jpg"
+  ],
+  "aug_albedo": [],
+  "material": "Wood_Barrel_Side_0012",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": true,
+  "cache": "..\\data\\cache\\Wood_Barrel_Side_0012.npz"
+ },
+ {
+  "set": "AOGA_monkhead",
+  "albedo": [
+   "AOGA_monkhead_Color.png"
+  ],
+  "roughness": [
+   "AOGA_monkhead_Roughness.png"
+  ],
+  "ao": [
+   "AOGA_monkhead_AmbientOcclusion.png"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "AOGA_monkhead",
+  "height": 1024,
+  "width": 1024,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "cache\\AOGA_monkhead.npz"
+ },
+ {
+  "set": "clothedstatue",
+  "albedo": [
+   "clothedstatue_Color.png"
+  ],
+  "roughness": [
+   "clothedstatue_Roughness.png"
+  ],
+  "ao": [
+   "clothedstatue_AmbientOcclusion.png"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "clothedstatue",
+  "height": 637,
+  "width": 561,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "cache\\clothedstatue.npz"
+ },
+ {
+  "set": "corset",
+  "albedo": [
+   "corset_Color.png"
+  ],
+  "roughness": [
+   "corset_Roughness.png"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "corset",
+  "height": 647,
+  "width": 712,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\corset.npz"
+ },
+ {
+  "set": "head",
+  "albedo": [
+   "head_Color.png"
+  ],
+  "roughness": [
+   "head_Roughness.png"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "head",
+  "height": 586,
+  "width": 605,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\head.npz"
+ },
+ {
+  "set": "statue2",
+  "albedo": [
+   "statue2_Color.png"
+  ],
+  "roughness": [
+   "statue2_Roughness.png"
+  ],
+  "ao": [
+   "statue2_AmbientOcclusion.png"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "statue2",
+  "height": 645,
+  "width": 709,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "cache\\statue2.npz"
+ },
+ {
+  "set": "statue3",
+  "albedo": [
+   "statue3_Color.png"
+  ],
+  "roughness": [
+   "statue3_Roughness.png"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "statue3",
+  "height": 607,
+  "width": 635,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\statue3.npz"
+ },
+ {
+  "set": "statuen",
+  "albedo": [
+   "statuen_Color.png"
+  ],
+  "roughness": [
+   "statuen_Roughness.png"
+  ],
+  "ao": [
+   "statuen_AmbientOcclusion.png"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "statuen",
+  "height": 621,
+  "width": 474,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "cache\\statuen.npz"
+ },
+ {
+  "set": "status1",
+  "albedo": [
+   "status1_Color.png"
+  ],
+  "roughness": [
+   "status1_Roughness.png"
+  ],
+  "ao": [
+   "status1_AmbientOcclusion.png"
+  ],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "status1",
+  "height": 650,
+  "width": 674,
+  "has_ao": true,
+  "has_metalness": false,
+  "cache": "cache\\status1.npz"
+ }
+]

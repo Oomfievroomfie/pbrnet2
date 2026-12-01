@@ -1806,6 +1806,41 @@ the metal items have not improved in structure with budget (`mae@hint1` 0.345 at
 `r51_1b`), which is the part a new material alone would not move; and the provenance split here comes from
 folder naming and visual inspection, not from anything the manifest records.
 
+### 8.25 A first A/B on adding eight hand-curated inputs
+
+Eight hand-curated sets were supplied in `inputs2/`: Color and Roughness for all eight, AO for five, no
+metalness map anywhere, so their metalness target is 0.0 by the absent-map convention - non-metal content,
+which is the class 8.24 points at. `work/build_inputs2.py` builds them into a second data root,
+`data_plus/`, by appending 1750 pool rows per set to a byte-for-byte copy of the existing pool, appending
+their rows to the three statistics tables, and listing all 392 sets; the existing 384 sets' rows are
+identical in both roots. `work/smoke_data_plus.py` asserts the wiring before any run - the root, every
+cache path, the row and set counts, a batch drawn from the new sets, and the evaluator - because the first
+attempt silently filtered the new sets out of the sampler and compared a run with itself.
+
+**Protocol.** Two arms, identical in every other respect: same model, fresh initialisation, seed 0, the
+recipe of 8.23 at 32 768 px per step with its 960 M px launch lr, budget 20 M px (610 updates), sampling
+weights untouched - the new sets are ordinary training data, 1.4 % of draws. Only the data root differs.
+The runs are `runs/a_base` (384 sets) and `runs/a_plus` (392 sets).
+
+| | monitor best MSE | external no-metal | external real-metal |
+|---|---|---|---|
+| `a_base` (384 sets) | 0.01715 | 0.203 | 0.151 |
+| `a_plus` (392 sets) | 0.02006 | 0.209 | 0.196 |
+
+Paired per image (`work/compare_arms.py`, 33 no-metal and 9 metal images): the plus arm is better on 13 of
+33 no-metal images, median delta +0.002; better on 3 of 9 metal images, median +0.06. The largest moves are
+single images in both directions (`Nord_M_H02` 0.201 -> 0.073, `stronghold_wall03` 0.143 -> 0.206).
+
+**What this says: nothing yet, and it is a power problem rather than a verdict.** Both arms are far from
+the shipped model (0.169 / 0.129 at 960 M px), so they are 610-update probes, not models; at 1.4 % of draws
+the new sets contribute about 280 000 pixel presentations each against 20 M for the catalogue. A 2 % data
+perturbation over 610 updates cannot be distinguished from seed noise, and the aggregate moved in the
+unhelpful direction by less than the spread between two 25-30 M px runs of the same recipe (8.22). To answer
+the question the comparison needs one of: the same arms at 240 M px or more, several seeds per arm, or both.
+Until then the honest statement is that adding these eight sets at this exposure did not move the external
+metric, and 8.24's read on what kind of data would help remains a hypothesis.
+
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |

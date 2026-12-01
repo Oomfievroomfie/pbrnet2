@@ -31,7 +31,8 @@ from pbrnet import descriptor as D  # noqa: E402
 from pbrnet import evaluate as EV  # noqa: E402
 from pbrnet import models as M  # noqa: E402
 
-POOL = ROOT / "data" / "baseline_pool"
+DATA = ROOT / "data"                       # override with --data (see work/build_inputs2.py)
+POOL = DATA / "baseline_pool"
 COUNT_BY_SCALE = (1000, 500, 250)          # build_pool.py: 1x, 0.5x, 0.25x per set
 GATE_SHIFT = -0.5                          # section 8.21; the checkpoint's class carries it
 CH = np.arange(54) % 3                     # statistic j's channel in the 54-block
@@ -249,10 +250,10 @@ class GPUData:
 
         self.stats_scales = None
         if stats_scale:
-            self.stats_scales = Tensor(np.load(ROOT / "data" / "gstats_scales.npy")).realize()
-        self.gstats = Tensor(np.load(ROOT / "data" / "gstats.npy")).realize()
+            self.stats_scales = Tensor(np.load(DATA / "gstats_scales.npy")).realize()
+        self.gstats = Tensor(np.load(DATA / "gstats.npy")).realize()
         self.baked_scales = None
-        bs = ROOT / "data" / "gstats_baked_scales.npy"
+        bs = DATA / "gstats_baked_scales.npy"
         if stats_aug and bs.exists():
             self.baked_scales = Tensor(np.load(bs)).realize()
         self.stats_scale, self.stats_aug = stats_scale, stats_aug
@@ -270,8 +271,8 @@ class GPUData:
         self.zero_idx = Tensor(np.asarray(D.ZERO_SLOT, dtype=np.int32)).realize()
         self.ch_t = Tensor(CH.astype(np.int32)).realize()
 
-        wtab = json.loads((ROOT / "data" / "set_weight.json").read_text()) \
-            if (ROOT / "data" / "set_weight.json").exists() else {}
+        wtab = json.loads((DATA / "set_weight.json").read_text()) \
+            if (DATA / "set_weight.json").exists() else {}
         w = np.array([wtab.get(e["set"], 1.0) for e in self.sets], dtype=np.float64)
         self.cumw = np.cumsum(w[self.setidx[self.idx]]) if weighted else None
         print(f"  device pool: {len(self.idx)} rows in the split, weighted={weighted}, "
@@ -552,11 +553,18 @@ def main():
     ap.add_argument("--tint_p", type=float, default=0.5)
     ap.add_argument("--hint_p", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--data", default="data", help="derived-data root, e.g. data_plus")
     ap.add_argument("--n_monitors", type=int, default=25)
     ap.add_argument("--lr_buckets", type=int, default=24)
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
 
+    global DATA, POOL
+    DATA = ROOT / a.data
+    POOL = DATA / "baseline_pool"
+    # pbrnet.data resolved its root at import time; keep split membership and cache paths on the
+    # same root as the pool, or the new sets are silently filtered out of the sampler.
+    DT.DATA = DATA
     rng = np.random.default_rng(a.seed)
     perms = [(p[:, None] * 3 + np.arange(3)[None, :]).reshape(-1).astype(np.int32)
              for _, p in D.permutations()]
