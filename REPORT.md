@@ -1806,39 +1806,51 @@ the metal items have not improved in structure with budget (`mae@hint1` 0.345 at
 `r51_1b`), which is the part a new material alone would not move; and the provenance split here comes from
 folder naming and visual inspection, not from anything the manifest records.
 
-### 8.25 A first A/B on adding eight hand-curated inputs
+### 8.25 A/B on the hand-curated inputs: eight sets, then fourteen
 
-Eight hand-curated sets were supplied in `inputs2/`: Color and Roughness for all eight, AO for five, no
-metalness map anywhere, so their metalness target is 0.0 by the absent-map convention - non-metal content,
-which is the class 8.24 points at. `work/build_inputs2.py` builds them into a second data root,
-`data_plus/`, by appending 1750 pool rows per set to a byte-for-byte copy of the existing pool, appending
-their rows to the three statistics tables, and listing all 392 sets; the existing 384 sets' rows are
-identical in both roots. `work/smoke_data_plus.py` asserts the wiring before any run - the root, every
-cache path, the row and set counts, a batch drawn from the new sets, and the evaluator - because the first
-attempt silently filtered the new sets out of the sampler and compared a run with itself.
+Hand-curated sets were supplied in `inputs2/`: first eight, then six more (paintings, Color and Roughness
+only). All of them are Color plus Roughness, AO on some, **no metalness map anywhere**, so their metalness
+target is 0.0 by the absent-map convention - non-metal content, which is the class 8.24 points at.
+`work/build_inputs2.py` builds them into a second data root, `data_plus/`, by appending 1750 pool rows per
+set to a copy of the existing pool, appending their rows to the three statistics tables, and listing every
+set; the existing 384 sets' rows are byte-identical in both roots. `work/smoke_data_plus.py` asserts the
+wiring before any run - root, every cache path, row and set counts, a batch drawn from the new sets, the
+evaluator - because the first attempt silently filtered the new sets out of the sampler and compared a run
+with itself.
 
-**Protocol.** Two arms, identical in every other respect: same model, fresh initialisation, seed 0, the
+**Protocol, both tests.** Two arms differing only in the data root; same model, fresh initialisation, the
 recipe of 8.23 at 32 768 px per step with its 960 M px launch lr, budget 20 M px (610 updates), sampling
-weights untouched - the new sets are ordinary training data, 1.4 % of draws. Only the data root differs.
-The runs are `runs/a_base` (384 sets) and `runs/a_plus` (392 sets).
+weights untouched - the new sets are ordinary training data, 1.4 % of draws for the eight-set arm and
+2.4 % for the fourteen-set arm. Three seeds per arm, medians compared (`work/median_compare.py`). The
+external metrics are the predicted metalness level at the default hint averaged over the 35 no-metal and
+10 real-metal images (`level`), and the mean absolute error against the operator's metalness mask at hint 1
+(`mask MAE`).
 
-| | monitor best MSE | external no-metal | external real-metal |
-|---|---|---|---|
-| `a_base` (384 sets) | 0.01715 | 0.203 | 0.151 |
-| `a_plus` (392 sets) | 0.02006 | 0.209 | 0.196 |
+| test | arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+|---|---|---|---|---|---|
+| 8 sets | base 384 | 0.0173 / 0.0169 / 0.0197 -> **0.0173** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
+| 8 sets | plus 392 | 0.0201 / 0.0170 / 0.0165 -> **0.0170** | 0.201 / 0.195 / 0.213 -> **0.2006** | 0.212 / 0.168 / 0.199 -> **0.1992** | 0.354 / 0.351 / 0.351 -> **0.3512** |
+| 14 sets | base 384 | 0.0173 / 0.0169 / 0.0197 -> **0.0173** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
+| 14 sets | plus 398 | 0.0186 / 0.0190 / 0.0182 -> **0.0186** | 0.173 / 0.171 / 0.171 -> **0.1714** | 0.134 / 0.133 / 0.144 -> **0.1339** | 0.362 / 0.369 / 0.373 -> **0.3692** |
 
-Paired per image (`work/compare_arms.py`, 33 no-metal and 9 metal images): the plus arm is better on 13 of
-33 no-metal images, median delta +0.002; better on 3 of 9 metal images, median +0.06. The largest moves are
-single images in both directions (`Nord_M_H02` 0.201 -> 0.073, `stronghold_wall03` 0.143 -> 0.206).
+**The eight-set test: no effect.** The levels move in the unhelpful direction (+1.8 % no-metal, +19.7 %
+metal) with one seed of three improving, while the mask error improves 4.1 % with all three seeds
+improving. The two readings contradict each other and the magnitudes sit inside the between-seed spread, so
+nothing is established.
 
-**What this says: nothing yet, and it is a power problem rather than a verdict.** Both arms are far from
-the shipped model (0.169 / 0.129 at 960 M px), so they are 610-update probes, not models; at 1.4 % of draws
-the new sets contribute about 280 000 pixel presentations each against 20 M for the catalogue. A 2 % data
-perturbation over 610 updates cannot be distinguished from seed noise, and the aggregate moved in the
-unhelpful direction by less than the spread between two 25-30 M px runs of the same recipe (8.22). To answer
-the question the comparison needs one of: the same arms at 240 M px or more, several seeds per arm, or both.
-Until then the honest statement is that adding these eight sets at this exposure did not move the external
-metric, and 8.24's read on what kind of data would help remains a hypothesis.
+**The fourteen-set test: a consistent effect on the external levels.** Both external levels fall with all
+three seeds improving and the arms' ranges non-overlapping: no-metal **0.1970 -> 0.1714 (-13.0 %)**, metal
+**0.1664 -> 0.1339 (-19.6 %)**. The operator-mask error is unchanged (0.3663 -> 0.3692, better in 2 of 3),
+so the model is not losing metal where the mask says metal exists; it is putting less metal on the external
+folder overall, which is the appearance prior weakening. The in-distribution monitor pays for it:
+0.01730 -> 0.01861 (+7.6 %, better in 1 of 3).
+
+**What this is and is not.** It is a three-seed same-recipe A/B, so the direction is credible: fourteen
+curated non-metal sets move the external metalness levels by 13-20 % at 20 M px. It is not a magnitude and
+not a ship: both arms are 610-update probes far from the shipped model (0.169 / 0.129 at 960 M px), the arm
+that improved had six extra paintings as well as the original eight, and the test does not isolate which of
+the six did the work. The next rung - the same two arms at a budget where the arms are models, and one arm
+per added group - is a run to choose, not a conclusion to draw.
 
 
 ## 9. Failure log

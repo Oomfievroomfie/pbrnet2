@@ -7778,6 +7778,114 @@
   "cache": "cache\\head.npz"
  },
  {
+  "set": "painting-01",
+  "albedo": [
+   "painting-01_Color.jpg"
+  ],
+  "roughness": [
+   "painting-01_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-01",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-01.npz"
+ },
+ {
+  "set": "painting-12",
+  "albedo": [
+   "painting-12_Color.jpg"
+  ],
+  "roughness": [
+   "painting-12_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-12",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-12.npz"
+ },
+ {
+  "set": "painting-20",
+  "albedo": [
+   "painting-20_Color.jpg"
+  ],
+  "roughness": [
+   "painting-20_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-20",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-20.npz"
+ },
+ {
+  "set": "painting-25",
+  "albedo": [
+   "painting-25_Color.jpg"
+  ],
+  "roughness": [
+   "painting-25_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-25",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-25.npz"
+ },
+ {
+  "set": "painting-36",
+  "albedo": [
+   "painting-36_Color.jpg"
+  ],
+  "roughness": [
+   "painting-36_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-36",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-36.npz"
+ },
+ {
+  "set": "painting-39",
+  "albedo": [
+   "painting-39_Color.jpg"
+  ],
+  "roughness": [
+   "painting-39_Roughness.jpg"
+  ],
+  "ao": [],
+  "metalness": [],
+  "aug_albedo": [],
+  "material": "painting-39",
+  "height": 512,
+  "width": 512,
+  "has_ao": false,
+  "has_metalness": false,
+  "cache": "cache\\painting-39.npz"
+ },
+ {
   "set": "statue2",
   "albedo": [
    "statue2_Color.png"
