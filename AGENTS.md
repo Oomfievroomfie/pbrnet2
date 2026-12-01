@@ -109,8 +109,21 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 ## 7. This machine
 
-* Windows AMD desktop, PyTorch **CPU only**; do not attempt torch-directml.
+* **Use `uv` for every Python environment and package install - `uv venv`, `uv pip install --python
+  <env>\Scripts\python.exe` - never `python -m venv` and never `pip`.** `venv` dies at `ensurepip` here
+  (the sandbox blocks piped subprocess stdio) and leaves an env with no pip, after which the obvious
+  retry is `pip install`, which is the wrong tool twice over.
+* **Set `UV_CACHE_DIR` to the repo's `.uvcache` first.** uv's default cache at
+  `%LOCALAPPDATA%\uv\cache` is not writable here and every uv command fails with `os error 5` until it
+  is redirected. `.uvcache/` is git-ignored.
+* Windows AMD desktop with an RX 6800. PyTorch is **CPU only** in `work/.venv` (torch 2.15); there are no
+  Windows ROCm wheels. The AMD HIP SDK is installed (`C:\Program Files\AMD\ROCm\6.1, 6.2`) and Vulkan is
+  present, but **no OpenCL ICD is registered** (`HKLM\SOFTWARE\Khronos\OpenCL\Vendors` does not exist),
+  so an OpenCL-based GPU backend needs AMD's OpenCL component installed first. Check the backend before
+  claiming a GPU works.
 * `C:\Program Files\Git\cmd\git.exe`; msys git fails with `CreateFileMapping ... Win32 error 5`.
+* `cmd` on PATH is the msys shim and cannot run in a pipeline; use `C:\Windows\System32\cmd.exe` or set
+  `$env:NAME` directly in PowerShell.
 * PowerShell is for running commands, not for editing files: no `&&`, no heredocs, no multi-line
   inline Python - write a script file instead.
 * `work/runs.ps1 "<prefix>" "<tag> --flags;tag2 --flags"` trains sequentially and logs to
