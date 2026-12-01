@@ -179,9 +179,11 @@ texture sets, and a validation split that leaks materials.
 
 ---
 
-## 6. The metallicity hint (the tool's control channel)
+## 6. The metallicity hint (a human-controlled input)
 
-This is one of the model's most important features. At dataset-build time a single scalar is computed from
+This is one of the model's most important features. It is a **human-controlled input**: one of the values the
+network is fed, whose value the human sets, so that when the network guesses wrong about metallicity the human
+can tell it so. At dataset-build time a single scalar is computed from
 the **ground-truth metalness map** of the whole texture:
 
 * mean < 0.02 -> 0.0
@@ -189,7 +191,7 @@ the **ground-truth metalness map** of the whole texture:
 * otherwise rescaled linearly between the two
 
 That scalar is replicated three times and placed at the front of the descriptor. It is not decoration: it is
-how the tool is told what to do, and it defines the two usage patterns the model exists to serve.
+the input the human steers, and it defines the two usage patterns the model exists to serve.
 
 * **0.5 is the neutral default** - bulk processing, where the pixels decide everything. At 0.5 the hint
   carries no instance information and the model is a pure albedo-to-maps predictor.
@@ -200,7 +202,7 @@ how the tool is told what to do, and it defines the two usage patterns the model
 **The hint is overridden to 0.5 with probability 0.5 during training on purpose.** The model is *supposed*
 to be default-0.5-tolerant: the bulk path is the common one, so it must be as good at 0.5 as the ends are at
 their end, and this override is what trains that. Training therefore exercises all three regimes, which is
-the intended input distribution of a control channel.
+the intended input distribution of a human-controlled input.
 
 The thresholds are the mapping from mean metalness to the control value, documented so that the hint a
 dataset produces is reproducible.
@@ -315,5 +317,5 @@ The obvious structural upgrades, in the language of the above description:
   the predicted maps are spatially coherent;
 * handle the ill-posedness explicitly (per-channel weighting, a metalness classification or
   multimodal head, uncertainty, user-supplied material priors) instead of silently averaging;
-* keep the metallicity hint as the control channel (§6) and split validation by texture set so that
+* keep the metallicity hint as a human-controlled input (§6) and split validation by texture set so that
   generalisation is actually measured.

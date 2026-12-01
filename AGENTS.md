@@ -97,12 +97,22 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   of the reference recipe". Section 5 is the training recipe, including the 50 % AO-baked-albedo substitution
   (stated purpose: robustness to inputs that already contain baked shading) and the 50 % Gaussian-blurred 9x9
   patch, which this repo's shipped recipe disables with `blur_p = 0.0`.
-* **The metallicity hint is one of the model's most important features** (section 6) - the tool's control
-  channel. 0.5 is the neutral bulk default; 0/1 is an operator asserting a material. It is deliberately
+* **The metallicity hint is one of the model's most important features** (section 6): it is a
+  **human-controlled input**, one of the network's inputs whose value the human sets so that when the network
+  guesses wrong about metallicity the human can correct it. 0.5 is the neutral bulk default; 0/1 is an
+  operator asserting a material. It is deliberately
   overridden to 0.5 with p = 0.5 during training **so the model is default-0.5-tolerant**, which is what the
   bulk path requires. It is a feature to be exercised and measured, never a defect, and it is never to be
   removed: the manual override is a reason the tool exists. REPORT 8.17 measured that training the hint
   policy improved bulk accuracy at hint 0.5 - the test of a feature doing real work.
+* **Three things that must never be confused with one another.**
+  * The `_XX_metalhint` image in `copyrighted_nocommit/` is the **evaluator's answer key**: it states what the
+    output *should be* for that texture and exists to be scored against. It is **not an input**, and no file
+    in that folder is ever an input to a run - not training, not a prior, not a calibration, not a constant.
+  * The **metallicity hint** is a **human-controlled input** to the network (previous bullet).
+  * The **metallicity gate** is a **mask**: the thing that decides when metallicity is allowed and when it is
+    not, from the whole-image statistics. **"Mask" is reserved for the gate** - not for a metalness map, not
+    for the hint, not for anything else.
 * **Do not reconstruct the reference from measurements and call it knowledge.** A measurement can say what a
   number is; only the description says why it is there.
 

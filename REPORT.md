@@ -17,8 +17,9 @@ field.
 on the RX 6800): the reference model's descriptor plus chroma, a learned local operator over the finest 9x9
 grid, a per-channel scaled-sigmoid head, the 54 whole-image statistics at the sample's own scale and with
 its own tint/gain/bake, those same statistics in the trunk as well as in the gate, the gate as a permission
-switch with its threshold fitted on dev, the metallicity hint as a control channel that overrides the gate
-at hint 0 or 1, and brightness/gamma jitter during training. It is the first run in this study to clear all
+switch with its threshold fitted on dev, the metallicity hint as a human-controlled input that overrides
+the gate at hint 0 or 1, and brightness/gamma jitter during training. It is the first run in this study to
+clear all
 three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075), metalness MSE
 **0.00320** (bar 0.0050), and both flagged external textures under 0.20 (`stronghold_wall01` 0.046,
 `rock_snow_01a` 0.159) - and it dominates every earlier run on the holdout, the external folder
@@ -30,7 +31,7 @@ three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075
 the enlarged catalogue (the 20 curated sets merged into `inputs/`, 8.26), with the clipped jitter. It is
 identical to `r51_1b` in distribution on the original 384 sets (holdout mean 0.00519 vs 0.00518) and much
 better on the external no-metal folder (0.110 vs 0.169, better on 23 of 33 images) - but it **under-detects
-metal**: recall inside the operator's metalness maps 0.347 -> 0.301, IoU 0.150 -> 0.096, and an error
+metal**: recall inside the hint references 0.347 -> 0.301, IoU 0.150 -> 0.096, and an error
 against them worse on 8 of 9 metal assets, and `stronghold_wall01` regresses 0.046 -> 0.153. All 20 added
 sets are non-metal, so the trunk learned "less metal" globally. It ships as a page
 (`web/pbr_infer_r52_cat.html`) for evaluation, not as the model; `r51_1b` stands until the same idiom is
@@ -87,8 +88,8 @@ statement of what the reference does and why.
 
 The 143 hand-assembled sets are 37 % of the catalogue but supply **64 of the 102 metalness maps**, and the
 ambientCG majority is procedural, so **essentially all of the metalness supervision in this study is
-authored by a person** - a hand-drawn metalness map on a photograph, or a node graph in Substance Designer. None of
-it is a measurement of a physical surface, which is why the label statistics in 8.24 matter.
+authored by a person** - a hand-drawn metalness map on a photograph, or a node graph in Substance Designer.
+None of it is a measurement of a physical surface, which is why the label statistics in 8.24 matter.
 The external test folder is hand-painted game art, i.e. nearest in kind to the hand-assembled third, not to
 the ambientCG two-thirds. All maps are resampled to the albedo's resolution and cached as uint8, both per set
 (`data/cache/*.npz`, with a 64x64 thumbnail) and as two consolidated memmaps (`data/flat/*.npy`) that the
@@ -389,7 +390,7 @@ behind it in `runs/qual_metrics.txt`.
 model's fixed multi-octave descriptor, chroma features, a learned 3x3 local operator over the finest
 9x9 sampled grid, a per-channel scaled-sigmoid output head, mix-aware sampling, no fine-patch blur
 augmentation, an image-level metalness gate driven by nine output statistics computed from the image
-statistics (8.16), and the **metallicity hint as a control channel that can override the gate** (8.17).
+statistics (8.16), and the **metallicity hint as a human-controlled input that can override the gate** (8.17).
 **186 440 parameters** (+14 % over the reference model), 525 s of training at 25 M pixel
 presentations - inside both brackets.
 
@@ -699,6 +700,10 @@ feature. That is the next experiment, not one this round completed.
 
 The two things that independently helped - the per-material gate (8.7) and a learned local operator
 over the sampled grid - turned out to be orthogonal, and together they are the best model found.
+
+**The gate is a mask**: a single learned scalar per material, computed from the whole-image statistics, that
+decides when metallicity is allowed and when it is not - it multiplies the trunk's metalness, so a closed
+gate silences the channel whatever the pixels say. That is the only thing in this study called a mask.
 
 **The local operator.** The descriptor model's structural gap versus the convolutional candidates is
 that it has no weight-shared local operator: each of the 243 finest-octave numbers gets its own
@@ -1148,13 +1153,15 @@ permitted here; its claim is only that it *cannot* store a per-material table, w
 about capacity, not a cross-validation result. The memorised head is still better on this dataset, and
 would still be the wrong thing to ship to a new material.
 
-### 8.17 The metallicity hint is the tool's control channel
+### 8.17 The metallicity hint is a human-controlled input
 
 This corrects an error made earlier in the study, and a mischaracterisation that came from the reference
 network description itself: its section 6 previously treated the hint as a defect, and its section 10
-advised a redesign to remove it. Both have been corrected in that document, because the hint is the
-tool's control channel and one of its most important features. Its value is computed from the material's
-metalness map at dataset-build time and then deliberately flushed to 0.5 with p = 0.5 in training
+advised a redesign to remove it. Both have been corrected in that document, because the hint is a
+human-controlled input - one of the network's inputs, whose value the human sets, so that when the network
+guesses wrong about metallicity the human can say so - and one of the tool's most important features. Its
+value is computed from the material's metalness map at dataset-build time and then deliberately flushed to
+0.5 with p = 0.5 in training
 **because the model is supposed to be default-0.5-tolerant**: 0.5 is the neutral value bulk inference
 runs at, with 0/1 reserved for an operator asserting a material. The hint was also earlier described
 here as "an input that cannot exist at test time" and removed in `descrnet` on that basis. That is
@@ -1221,25 +1228,31 @@ ground-truth hints.
 ### 8.18 The metalness channel is a switch, not a map (external test set)
 
 `copyrighted_nocommit/` holds 42 hand-painted game textures, in two folders: 32 with **no metal** at
-all, and 10 with **real metal** and an operator's metalness map for each. None of it is training data
+all, and 10 with **real metal**, each accompanied by an image whose name ends `_XX_metalhint`. That image
+is a **hint reference**: it states what the output *should be* for that texture, and its only role here is
+to be scored against. It is **not an input**. No file in that folder ever contributes to a run's learning:
+nothing there is trained on, and nothing there is used to fit a prior, a constant or a calibration. The one
+use the folder has is evaluation - the trained network is shown the albedo, and the prediction that comes out
+is compared with the reference. It is close in spirit to the metallicity hint, but it is a different thing:
+the hint is a human-controlled input, the human's assertion about a material, while the hint reference is the
+answer key that assertion is judged against. None of the folder is training data
 (`AGENTS.md` section 0); it is the first genuinely untainted test set in this study, and the model was
 fitted on 241 ambientCG sets plus 143 hand-assembled photograph sets (`AA*/AHM/AHT/AF_/AC_/AM_`), so it is
-not a completely foreign domain
-either - the training set already contains daggers, knives, chainmail, gauntlets and cauldrons from the
-`AA*` / `AAW` / `AHM` families, 50 of the 384 sets are smaller than 512 px, and 100 are smaller than
-1024. Both the content and the pixel scale are therefore represented in training, which is why the
-result below is a finding about the model and not about the domain.
+not a completely foreign domain either - the training set already contains daggers, knives, chainmail,
+gauntlets and cauldrons from the `AA*` / `AAW` / `AHM` families, 50 of the 384 sets are smaller than 512 px,
+and 100 are smaller than 1024. Both the content and the pixel scale are therefore represented in training,
+which is why the result below is a finding about the model and not about the domain.
 
-Prediction at the default hint 0.5, whole-image statistics (the train/test-consistent path), on the
-operator's metalness maps:
+Prediction at the default hint 0.5, whole-image statistics (the train/test-consistent path), scored
+against the hint references:
 
 | test folder | what was measured | result |
 |---|---|---|
 | 32 no-metal textures | mean predicted metalness | **0.231** (worst: 0.611, with 65 % of pixels > 0.5; `TX_B_N_Dark Elf_M_H01` 0.611 / 0.654, `TX_Guar_Limb` 0.574, `TX_Atronach_Storm_chest` 0.504) |
 | the same, upscaled to 1024 | mean predicted metalness | 0.30, i.e. it gets worse when the same picture is sampled more finely |
-| 10 real-metal textures, native size | metalness on steel | **0.001-0.038** on the gauntlet, shield, greave and sabre, all of which the operator marks 58-80 % metal |
+| 10 real-metal textures, native size | metalness on steel | **0.001-0.038** on the gauntlet, shield, greave and sabre, all of which the hint reference marks 58-80 % metal |
 | the same, upscaled to 512-1024 | metalness on steel | 0.21-0.55 - the *same material* is answered oppositely at two resolutions |
-| 10 real-metal textures | IoU(pred > 0.5, operator metalness map) | 0.09-0.46, and 0.00 on four of them |
+| 10 real-metal textures | IoU(pred > 0.5, hint reference > 0.5) | 0.09-0.46, and 0.00 on four of them |
 
 The scale sensitivity is the diagnostic. The gate's entire input is the 54-number whole-texture
 statistics table ("mean and std of each channel at nine octave levels, native resolution"), so
@@ -1354,8 +1367,8 @@ At the 6 M pixel budget, with the scale fix already in (8.18):
 
 So the photometric fix costs about 13 % of monitor MSE at this budget while making the gate behave like a
 calibrated number instead of a switch (8 of 24 materials land between the extremes, against 2) and giving
-the external steel its first nonzero metalness-map IoU. Two opposing effects at a budget that is a quarter of the
-real one; it needs the full-length run to separate them.
+the external steel its first nonzero metalness-map IoU. Two opposing effects at a budget that is a quarter
+of the real one; it needs the full-length run to separate them.
 
 ### 8.20 Input fidelity, and why the image-level gate must stay a switch
 
@@ -1734,7 +1747,7 @@ failures to get the step right: the difference between 40 px/ms and 308 px/ms is
 Looking at the rendered sheet it is the same model with cleaner shapes, not a different failure mode:
 the buckles, rings, studs and the sabre blade are traced more tightly, the hint-1 column no longer blows
 the appearance prior out to a bright grain, and the gauntlet and belt-button fills now read as the
-operator's metalness maps. One new-looking false positive is worth recording: on a repeating ornate frame in the
+hint references. One new-looking false positive is worth recording: on a repeating ornate frame in the
 no-metal folder the model paints a **bright checkerboard** of metal, i.e. it fires on a regular geometric
 motif rather than on shading - `look/newtest/ext_test_nometal_r51_1b_best.png`, tenth row.
 
@@ -1867,7 +1880,7 @@ weights untouched - the new sets are ordinary training data, 1.4 % of draws for 
 for fourteen and 2.7 % for sixteen. Three seeds per arm, medians compared (`work/median_compare.py`). The
 base arm does not depend on `inputs2` at all, so it is run once and shared by all three tests. The external
 metrics are the predicted metalness level at the default hint averaged over the 35 no-metal and 10 real-metal
-images (`level`), and the mean absolute error against the operator's metalness map at hint 1 (`map MAE`).
+images (`level`), and the mean absolute error against the hint reference at hint 1 (`map MAE`).
 
 | arm | monitor best MSE | external no-metal level | external metal level | metal map MAE |
 |---|---|---|---|---|
@@ -1888,7 +1901,7 @@ other way, 0.01730 -> 0.01861 (+7.6 %).
 **0.1970 -> 0.1494 (-24.2 %)**, metal **0.1664 -> 0.1261 (-24.2 %)**, all three seeds improving with
 non-overlapping ranges (no-metal 0.143-0.168 against 0.195-0.199; metal 0.126-0.140 against 0.162-0.175),
 map error unchanged (0.3663 -> 0.3599, better in 2 of 3), monitor **0.01730 -> 0.01728**. The model is not
-losing metal where the operator's metalness map says metal exists; it is putting less metal on the external folder
+losing metal where the hint reference says metal exists; it is putting less metal on the external folder
 overall, which is the appearance prior weakening.
 
 **What this is and is not.** Three seeds, same recipe, one variable, so the direction is credible for the
@@ -1973,14 +1986,14 @@ In distribution the candidate is indistinguishable from the shipped model. The d
 | no-metal, predicted level (35 images) | 0.169 | **0.110** |
 | no-metal, per image | - | better on **23 of 33** (`Trollbone_cuirass08` 0.293 -> 0.019, `c_t_lady_01` 0.353 -> 0.108, `shirtcommon_1` 0.283 -> 0.063, `telv_wood03` 0.232 -> 0.023), worse on 5 |
 | real-metal, predicted level (10 images) | 0.129 | 0.089 |
-| real-metal, **recall inside the operator's metalness map @hint1** | **0.347** | 0.301 |
+| real-metal, **recall inside the hint reference @hint1** | **0.347** | 0.301 |
 | real-metal, **IoU@0.5** | **0.150** | 0.096 |
 | real-metal, metalness-map MAE | - | **worse on 8 of 9** (`Saber_blade` 0.524 -> 0.759, `Steel_shield` 0.426 -> 0.519, `Steel_gauntlet` 0.547 -> 0.621) |
 | `stronghold_wall01` | **0.046** (85.2 % below 0.1) | 0.153 (62.5 % below 0.1) |
 
 So the candidate is **not a strict improvement, and it is not promoted**: it removes a lot of false metal on
 bright non-metal content and pays for it by under-detecting real metal - the level on the metal folder falls
-(0.129 -> 0.089) but the map moves *away* from the operator's metalness map (recall 0.347 -> 0.301, IoU 0.150 ->
+(0.129 -> 0.089) but the map moves *away* from the hint reference (recall 0.347 -> 0.301, IoU 0.150 ->
 0.096). The mechanism is not mysterious: all 20 added sets are non-metal, so the trunk learned "less metal"
 and applied it everywhere, including where metal is. That is the failure 8.24 predicted for a one-sided
 addition, and it is the reason to add **metal in the same idiom** rather than more non-metal: the next run
