@@ -1808,13 +1808,30 @@ folder naming and visual inspection, not from anything the manifest records.
 
 ### 8.25 A/B on the hand-curated inputs: eight sets, then fourteen
 
-Hand-curated sets were supplied in `inputs2/`: first eight, then six more (paintings, Color and Roughness
-only). All of them are Color plus Roughness, AO on some, **no metalness map anywhere**, so their metalness
-target is 0.0 by the absent-map convention - non-metal content, which is the class 8.24 points at.
-`work/build_inputs2.py` builds them into a second data root, `data_plus/`, by appending 1750 pool rows per
-set to a copy of the existing pool, appending their rows to the three statistics tables, and listing every
-set; the existing 384 sets' rows are byte-identical in both roots. `work/smoke_data_plus.py` asserts the
-wiring before any run - root, every cache path, row and set counts, a batch drawn from the new sets, the
+Hand-curated sets were supplied in `inputs2/` in two batches with different provenance, and the difference
+controls what the comparison is allowed to read:
+
+* **The first eight** are hand-picked screenshots of renders assembled from CC0 parts on Sketchfab: real
+  image content, objects against backgrounds, no metalness map (so metalness target 0.0 by the absent-map
+  convention), roughness present.
+* **The next six** are low-resolution images of public-domain paintings. Their Color is the painting; their
+  **Roughness is not a measurement** - it is the r51 network's own output, hand-fixed, rebalanced, painted
+  over and in places inverted by hand. It is model-derived supervision that happens to be closer to usable
+  than the raw prediction.
+
+That second point decides the analysis: **aggregate MSE is not interpretable for this comparison.** Roughness
+is one of its three channels, and for six of the fourteen added sets the roughness target was produced by the
+model being compared against, then hand-corrected. Training on it is partly self-distillation, so a change in
+the aggregate measures how much r51-shaped roughness pressure displaced other learning, not whether the data
+is good. **Only the metal-specific statistics are read here**: the external folder's metalness levels and the
+operator-mask error. Their targets are independent of the paintings' roughness - the metalness label is the
+absent-map zero, the same convention 282 of the base 384 sets use, so it is an honest negative rather than a
+measured one, but it is not derived from this model.
+
+`work/build_inputs2.py` builds either batch into a second data root, `data_plus/`, by appending 1750 pool
+rows per set to a copy of the existing pool, appending their rows to the three statistics tables, and listing
+every set; the existing 384 sets' rows are byte-identical in both roots. `work/smoke_data_plus.py` asserts
+the wiring before any run - root, every cache path, row and set counts, a batch drawn from the new sets, the
 evaluator - because the first attempt silently filtered the new sets out of the sampler and compared a run
 with itself.
 
@@ -1833,24 +1850,30 @@ external metrics are the predicted metalness level at the default hint averaged 
 | 14 sets | base 384 | 0.0173 / 0.0169 / 0.0197 -> **0.0173** | 0.195 / 0.197 / 0.199 -> **0.1970** | 0.162 / 0.175 / 0.166 -> **0.1664** | 0.366 / 0.373 / 0.352 -> **0.3663** |
 | 14 sets | plus 398 | 0.0186 / 0.0190 / 0.0182 -> **0.0186** | 0.173 / 0.171 / 0.171 -> **0.1714** | 0.134 / 0.133 / 0.144 -> **0.1339** | 0.362 / 0.369 / 0.373 -> **0.3692** |
 
+The `monitor best MSE` column is included for completeness only and **is not part of the finding** - it
+aggregates roughness, and for the six painting sets roughness is this model's own output. The metal columns
+are the ones with independent targets.
+
 **The eight-set test: no effect.** The levels move in the unhelpful direction (+1.8 % no-metal, +19.7 %
 metal) with one seed of three improving, while the mask error improves 4.1 % with all three seeds
 improving. The two readings contradict each other and the magnitudes sit inside the between-seed spread, so
 nothing is established.
 
-**The fourteen-set test: a consistent effect on the external levels.** Both external levels fall with all
-three seeds improving and the arms' ranges non-overlapping: no-metal **0.1970 -> 0.1714 (-13.0 %)**, metal
+**The fourteen-set test: a consistent effect on the external metalness levels.** Both fall with all three
+seeds improving and the arms' ranges non-overlapping: no-metal **0.1970 -> 0.1714 (-13.0 %)**, metal
 **0.1664 -> 0.1339 (-19.6 %)**. The operator-mask error is unchanged (0.3663 -> 0.3692, better in 2 of 3),
 so the model is not losing metal where the mask says metal exists; it is putting less metal on the external
-folder overall, which is the appearance prior weakening. The in-distribution monitor pays for it:
-0.01730 -> 0.01861 (+7.6 %, better in 1 of 3).
+folder overall, which is the appearance prior weakening. Both of those target sets are independent of this
+model, which is why they are the ones quoted.
 
-**What this is and is not.** It is a three-seed same-recipe A/B, so the direction is credible: fourteen
-curated non-metal sets move the external metalness levels by 13-20 % at 20 M px. It is not a magnitude and
-not a ship: both arms are 610-update probes far from the shipped model (0.169 / 0.129 at 960 M px), the arm
-that improved had six extra paintings as well as the original eight, and the test does not isolate which of
-the six did the work. The next rung - the same two arms at a budget where the arms are models, and one arm
-per added group - is a run to choose, not a conclusion to draw.
+**What this is and is not.** It is a three-seed same-recipe A/B, so the direction is credible for the metal
+statistics: fourteen curated non-metal sets move the external metalness levels by 13-20 % at 20 M px. It is
+not a magnitude, not a claim about roughness or aggregate accuracy (the paintings' roughness target is
+r51-derived and hand-fixed, so that axis is circular by construction), and not a ship: both arms are
+610-update probes far from the shipped model (0.169 / 0.129 at 960 M px), the arm that improved had six extra
+paintings as well as the original eight, and the test does not isolate which of the six did the work. The
+next rung - the same two arms where the arms are models, and one arm per added group - is a run to choose,
+not a conclusion to draw.
 
 
 ## 9. Failure log
