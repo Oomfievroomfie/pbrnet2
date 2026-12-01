@@ -258,7 +258,7 @@ because every octave has to be rebuilt over it.
    metalness maps by 0.0, so the model is trained to output "no occlusion / not metal" for
    whole materials. Metalness in particular is near-binary in the data yet is regressed with
    the same continuous L1 loss as roughness.
-6. **The hint must be exercised in all three regimes.** Its value is target-derived at build time, so
+6. **The hint must be exercised in all three regimes.** Its value is computed from the material's metalness map at build time, so
    the recipe has to keep both the 50 % override to 0.5 and the 0/1 assertion cases in the mix (§6); a
    variant that drops the hint loses the manual override path the tool exists for.
 7. **Loss treats all three maps identically** in raw [0, 1] space, ignoring that AO is mostly

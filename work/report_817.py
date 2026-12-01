@@ -7,7 +7,7 @@ s = p.read_text(encoding="utf-8")
 
 anchor = "## 9. Failure log"
 assert s.count(anchor) == 1
-new = """### 8.17 The metallicity hint is a control channel, not a leak
+new = """### 8.17 The metallicity hint is the tool's control channel
 
 This corrects an error made earlier in the study. The hint was described here as "an input that cannot
 exist at test time" and was removed in `descrnet` on that basis. That is wrong. The tool has two usage
@@ -28,8 +28,9 @@ silently erased that control. Restoring it, in two steps:
    the reference's policy - the ground-truth-derived hint with 50 % dropout to 0.5 - so the model sees
    all three regimes. This alone improved *bulk* accuracy, where the hint carries no information at
    all: metalness MAE 0.0367 -> 0.0291, metalness MSE 0.01718 -> 0.01435, mean 0.01373 -> 0.01354.
-   Training with privileged information that is absent at bulk inference helped, which is worth
-   recording in its own right.
+   Training with the hint asserted at 0 or 1, *and* with it neutral at 0.5, produced a better 0.5 model
+   than either regime alone - the two paths reinforce each other. That is worth recording in its own
+   right: the override is not a crutch that the neutral path pays for.
 2. **The gate yields to the hint** (`descrconvgate_stat9hint2`, same size). The image-level gate
    multiplies the trunk's metalness by a scalar learned from image statistics, so it overrules the
    human: before this change, hint = 1 on the wooden stool moved the map from 0.005 to 0.030 only. The

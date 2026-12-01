@@ -8,7 +8,7 @@ anchor = "## 9. Failure log"
 assert s.count(anchor) == 1
 new = """### 8.12 What each part of `descrnet` is actually worth
 
-`descrnet` was built by changing three things at once - the target-derived hint, the 16-unit
+`descrnet` was built by changing three things at once - the hint, the 16-unit
 bottleneck, and the post-sigmoid affine - which means nothing could be attributed to any of them.
 They are separated here, every run on the same recipe (MSE, lr 3e-3, 5 % warm-up, 25 M px, same
 splits), holdout sample set:

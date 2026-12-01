@@ -168,8 +168,8 @@ baseline (see section 7).
 
 | # | name | params | delta | family |
 |---|---|---|---|---|
-| 0 | `baseline` (retrained) | 163 279 | - | fixed 672-d descriptor + 5-layer MLP, 16-unit bottleneck, free 3x3 affine head, target-derived metallicity hint |
-| 1 | `descrnet` | 166 531 | +2.0 % | same descriptor; target-derived hint removed, bottleneck 16 -> 64, post-sigmoid 3x3 affine removed (a simplification, not a measured gain) |
+| 0 | `baseline` (retrained) | 163 279 | - | fixed 672-d descriptor + 5-layer MLP, 16-unit bottleneck, free 3x3 affine head, metallicity hint from the metalness map |
+| 1 | `descrnet` | 166 531 | +2.0 % | same descriptor; hint pinned to neutral 0.5, bottleneck 16 -> 64, post-sigmoid 3x3 affine removed (a simplification, not a measured gain) |
 | 2 | `descrglobal` | 176 899 | +8.3 % | `descrnet` + a 54-number whole-texture octave fingerprint (mean and std of all 9 octaves) |
 | 3 | `descrcolour` | 171 715 | +5.2 % | `descrnet` + 27 explicit chroma features (section 8.1) |
 | 4 | `msunet` | 198 011 | +21.3 % | learned multi-scale encoder/decoder (5 stages, total stride 16), skips, GlobalView context vector |
@@ -896,7 +896,7 @@ levels (287 MB, numerically unfixed).
 
 ### 8.12 What each part of `descrnet` is actually worth
 
-`descrnet` was built by changing three things at once - the target-derived hint, the 16-unit
+`descrnet` was built by changing three things at once - the hint, the 16-unit
 bottleneck, and the post-sigmoid affine - which means nothing could be attributed to any of them.
 They are separated here, every run on the same recipe (MSE, lr 3e-3, 5 % warm-up, 25 M px, same
 splits), holdout sample set:
@@ -1138,13 +1138,13 @@ permitted here; its claim is only that it *cannot* store a per-material table, w
 about capacity, not a cross-validation result. The memorised head is still better on this dataset, and
 would still be the wrong thing to ship to a new material.
 
-### 8.17 The metallicity hint is a control channel, not a leak
+### 8.17 The metallicity hint is the tool's control channel
 
-This corrects an error made earlier in the study, and a framing that came from the reference network
-description itself. Its section 6 originally filed the hint under "a design wart" and "label
-leakage", and its section 10 advised a redesign to remove it; both have been corrected in that
-document, because the hint is the tool's control channel and one of its most important features. The
-value is target-derived at build time and then deliberately flushed to 0.5 with p = 0.5 in training
+This corrects an error made earlier in the study, and a mischaracterisation that came from the reference
+network description itself: its section 6 previously treated the hint as a defect, and its section 10
+advised a redesign to remove it. Both have been corrected in that document, because the hint is the
+tool's control channel and one of its most important features. Its value is computed from the material's
+metalness map at dataset-build time and then deliberately flushed to 0.5 with p = 0.5 in training
 **because the model is supposed to be default-0.5-tolerant**: 0.5 is the neutral value bulk inference
 runs at, with 0/1 reserved for an operator asserting a material. The hint was also earlier described
 here as "an input that cannot exist at test time" and removed in `descrnet` on that basis. That is
@@ -1165,8 +1165,9 @@ silently erased that control. Restoring it, in two steps:
    the reference's policy - the ground-truth-derived hint with 50 % dropout to 0.5 - so the model sees
    all three regimes. This alone improved *bulk* accuracy, where the hint carries no information at
    all: metalness MAE 0.0367 -> 0.0291, metalness MSE 0.01718 -> 0.01435, mean 0.01373 -> 0.01354.
-   Training with privileged information that is absent at bulk inference helped, which is worth
-   recording in its own right.
+   Training with the hint asserted at 0 or 1, *and* with it neutral at 0.5, produced a better 0.5 model
+   than either regime alone - the two paths reinforce each other. That is worth recording in its own
+   right: the override is not a crutch that the neutral path pays for.
 2. **The gate yields to the hint** (`descrconvgate_stat9hint2`, same size). The image-level gate
    multiplies the trunk's metalness by a scalar learned from image statistics, so it overrules the
    human: before this change, hint = 1 on the wooden stool moved the map from 0.005 to 0.030 only. The

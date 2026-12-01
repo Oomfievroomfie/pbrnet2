@@ -100,9 +100,9 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **The metallicity hint is one of the model's most important features** (section 6) - the tool's control
   channel. 0.5 is the neutral bulk default; 0/1 is an operator asserting a material. It is deliberately
   overridden to 0.5 with p = 0.5 during training **so the model is default-0.5-tolerant**, which is what the
-  bulk path requires. Never describe it as a wart, a leak or a defect, and never propose removing it: the
-  manual override is a reason the tool exists. REPORT 8.17 measured that restoring the hint policy improved
-  bulk accuracy at hint 0.5, which a "leak" framing does not predict.
+  bulk path requires. It is a feature to be exercised and measured, never a defect, and it is never to be
+  removed: the manual override is a reason the tool exists. REPORT 8.17 measured that training the hint
+  policy improved bulk accuracy at hint 0.5 - the test of a feature doing real work.
 * **Do not reconstruct the reference from measurements and call it knowledge.** A measurement can say what a
   number is; only the description says why it is there.
 

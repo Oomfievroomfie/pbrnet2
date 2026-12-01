@@ -38,7 +38,7 @@ Why this one rather than the lower aggregate MSE:
   is image-level, so period-roll equivariance is exact, tiled == whole, and no seam appears (5).
 
 Against the reference model described in `baseline_model_description.md`, this is -34 % mean MSE,
--49 % metalness MSE and -43 % metalness MAE, with the target-derived metallicity hint removed.
+-49 % metalness MSE and -43 % metalness MAE, with the metallicity hint removed.
 
 **Known weaknesses, stated rather than hidden.** The metalness channel still under-reads metal on some
 achromatic-metal atlases; the worst-case false-metal area on zero-ground-truth textures is 21.6 % for

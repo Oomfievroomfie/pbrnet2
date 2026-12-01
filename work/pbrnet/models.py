@@ -204,7 +204,7 @@ class DescriptorMLP(nn.Module):
 class DescrNet(DescriptorMLP):
     """Same fixed descriptor, with the assessed hint and bottleneck weaknesses removed.
 
-    * target-derived metallicity hint removed (slots 0-2 pinned to the neutral 0.5);
+    * metallicity hint removed (slots 0-2 pinned to the neutral 0.5);
     * 16-unit bottleneck widened to 64 (the descriptor is unchanged, so the comparison is
       about capacity and head design, not representation);
     * the post-sigmoid 3x3 affine map is gone.  That map was the only thing that could push a
@@ -224,7 +224,7 @@ class DescrNet(DescriptorMLP):
 
 
 class BaselineNoHint(DescriptorMLP):
-    """Reference architecture with only the target-derived hint removed."""
+    """Reference architecture with only the metallicity hint removed."""
 
     use_hint = False
 
@@ -431,7 +431,7 @@ class DescrConvNet(DescrNet):
         if not hasattr(self, "c1"):
             return super().forward(x, thumb)
         desc, chroma = x[:, :672].clone(), x[:, 672:699]
-        desc[:, :3] = 0.5  # no target-derived hint, same as the parent model
+        desc[:, :3] = 0.5  # hint pinned to neutral 0.5, same as the parent model
         z = torch.cat([desc, chroma, self._local(desc)], 1)
         return self.head(self.out(self.trunk(z)))
 
@@ -600,7 +600,7 @@ class DescrConvGateStat9(DescrConvGateNet):
 class DescrConvGateStat9Hint(DescrConvGateStat9):
     """The shipped design with the metallicity hint restored as a control channel.
 
-    The reference model's hint is not a leak: it is the tool's manual override. Bulk work runs at 0.5
+    The reference model's hint is the tool's manual override. Bulk work runs at 0.5
     (neutral, pixels decide); re-processing a known-wrong material sets 0 or 1 and the human's
     assertion should dominate, even when the pixels look otherwise ("it looks like fur, it is copper
     wire brush"; "it looks like steel, it is plastic"). The hint shifts how metallific the map is; the
