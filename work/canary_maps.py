@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "work"))
 import memo_diag as MD  # noqa: E402
 from pbrnet import data as DT  # noqa: E402
+from pbrnet import infer as INF  # noqa: E402
 from pbrnet import runs as RUN  # noqa: E402
 from pbrnet import statpredict as SP  # noqa: E402
 
@@ -77,12 +78,20 @@ def main():
     preds = {}
     for tag in tags:
         model, cfg = RUN.load_run(tag)
+        use_thumb = bool(getattr(model, "thumb_dim", 0))
         for n in PAIR:
-            st = MD.fp(MD.as_img(albs[n]))
-            y = SP.predict_with_stats(model, MD.as_img(albs[n]), MD.st_t(st), hint=0.5,
-                                      mode="circular", rows=128)
-            preds[(tag, n)] = y.numpy()
+            img = MD.as_img(albs[n])
+            if use_thumb:
+                # the summary is a thumbnail of the image being predicted: computed here, per image,
+                # exactly as at any other inference time
+                y = INF.full_map(model, img, mode="circular", hint=0.5)
+            else:
+                st = MD.fp(img)
+                y = SP.predict_with_stats(model, img, MD.st_t(st), hint=0.5, mode="circular",
+                                          rows=128)
+            preds[(tag, n)] = y.detach().numpy() if hasattr(y, "detach") else y
         print(f"{tag}: predicted both images (model {cfg.get('model')}, "
+              f"summary={'thumbnail' if use_thumb else 'statistics'}, "
               f"exact_photo={int(bool(cfg.get('exact_photo')))}, seed={cfg.get('seed')})")
 
     for ci, cname in CH.items():

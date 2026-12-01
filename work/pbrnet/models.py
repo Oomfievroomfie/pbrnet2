@@ -767,9 +767,12 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
             self.register_buffer(f"sh_{key}", torch.from_numpy(np.asarray(ck[key], np.float32)))
         first = self.trunk[0]
-        self.trunk[0] = nn.Linear(first.in_features + self.thumb_dim + self.stat_dim,
-                                  first.out_features)
-        self.in_dim = self.in_dim + self.thumb_dim + self.stat_dim
+        # The trunk gets the nine oracle outputs, not the 192 thumbnail values: `head9` already
+        # summarises the thumbnail, and taking all 192 columns into a 192-wide first layer costs 37 k
+        # parameters, which puts the model outside the 163 279 +/- 25 % bracket. The gate reads the
+        # thumbnail itself, which is where the image-level decision belongs.
+        self.trunk[0] = nn.Linear(first.in_features + self.stat_dim, first.out_features)
+        self.in_dim = self.in_dim + self.stat_dim
         self.g1 = nn.Linear(self.thumb_dim + 1 + self.stat_dim, 32)
         self.g2 = nn.Linear(32, 1)
         nn.init.zeros_(self.g2.weight)
@@ -802,7 +805,7 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         s9 = self.head9(th)
         desc, chroma = x[:, :672].clone(), x[:, 672:699]
         desc[:, :3] = hint
-        z = torch.cat([desc, chroma, self._local(desc), s9, th], 1)
+        z = torch.cat([desc, chroma, self._local(desc), s9], 1)
         base = self.head(self.out(self.trunk(z)))
         self.last_base = base
         self.last_gate = self.gate(x)

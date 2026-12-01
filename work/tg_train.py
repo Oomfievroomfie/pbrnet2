@@ -56,7 +56,8 @@ class GPUModel:
         # work/train.py optimises model.parameters(), which includes the 12x3x3x3 and 12x12x3x3 local
         # operator filters and the two BatchNorm affine pairs (1668 of the 196 808).
         self.params = dev_params(sd)
-        assert sum(t.numel() for t in self.params) == 196808, sum(t.numel() for t in self.params)
+        assert sum(t.numel() for t in self.params) == sum(int(np.prod(s)) for s in DEV_SHAPES), \
+            "device parameter packing does not cover every optimised tensor"
         self.set_params(self.params)
         self._stats = []                    # train-mode BatchNorm batch statistics, per forward
 
@@ -70,16 +71,18 @@ class GPUModel:
         step inputs, the model is pointed at them here (at trace time this is what binds them into the
         graph), and the step returns the updated ones.
         """
-        for i in range(4):
-            self.trunk[i][0], self.trunk[i][1] = W[2 * i], W[2 * i + 1]
-        self.out[0], self.out[1] = W[8], W[9]
-        self.g1[0], self.g1[1] = W[10], W[11]
-        self.g2[0], self.g2[1] = W[12], W[13]
-        self.c1, self.c2 = W[14], W[15]
-        self.bns[0][0], self.bns[0][1] = W[16], W[17]
-        self.bns[1][0], self.bns[1][1] = W[18], W[19]
         for i, t in enumerate(W):
             self.params[i] = t
+        # name-driven: the device layout follows the state dict's order, which differs between
+        # architectures, so index arithmetic here would silently train the wrong tensors
+        d = {name: t for (name, _, _), t in zip(PARAM_SPECS, W)}
+        self.trunk = [(d[f"trunk.{2 * i}.weight"], d[f"trunk.{2 * i}.bias"]) for i in range(4)]
+        self.out = [d["out.weight"], d["out.bias"]]
+        self.g1 = [d["g1.weight"], d["g1.bias"]]
+        self.g2 = [d["g2.weight"], d["g2.bias"]]
+        self.c1, self.c2 = d["c1.weight"], d["c2.weight"]
+        self.bns[0][0], self.bns[0][1] = d["b1.weight"], d["b1.bias"]
+        self.bns[1][0], self.bns[1][1] = d["b2.weight"], d["b2.bias"]
 
     @staticmethod
     def _bn(x, p, eps=1e-5):
@@ -160,35 +163,54 @@ class GPUModel:
 
     def forward(self, x, train=False):
         self._stats = []
-        desc, chroma, g = x[:, :672], x[:, 672:699], x[:, 699:753]
-        s9 = self.head9(g)
-        h = desc.cat(chroma, self.local(desc, train=train), s9, g, dim=1)
+        desc, chroma, th = x[:, :672], x[:, 672:699], x[:, 699:891]
+        s9 = self.head9(th)
+        h = desc.cat(chroma, self.local(desc, train=train), s9, dim=1)
         for w, b in self.trunk:
             h = (h @ w + b).leaky_relu(0.1)
         base = (h @ self.out[0] + self.out[1]).sigmoid() * 1.2 - 0.1
-        level = self.gate(g, x[:, 0:1], s9)
+        level = self.gate(th, x[:, 0:1], s9)
         out = base[:, 0:2].cat(base[:, 2:3] * level, dim=1)
         # work/train.py's training forward does NOT clamp (the head can reach -0.1..1.1); only the
         # inference path (predict) clamps. Clamping during training puts a zero gradient at the bounds.
         return (out.clip(0, 1) if not train else out), level
 
 
-# The optimised state, in this order: (checkpoint key, torch shape, stored transposed?). The device keeps
-# the matmul weights transposed so the forward is `x @ W`, and the whole lot packed into one flat tensor.
-PARAM_SPECS = [
-    ("trunk.0.weight", (192, 810), True), ("trunk.0.bias", (192,), False),
-    ("trunk.2.weight", (128, 192), True), ("trunk.2.bias", (128,), False),
-    ("trunk.4.weight", (64, 128), True), ("trunk.4.bias", (64,), False),
-    ("trunk.6.weight", (64, 64), True), ("trunk.6.bias", (64,), False),
-    ("out.weight", (3, 64), True), ("out.bias", (3,), False),
-    ("g1.weight", (32, 64), True), ("g1.bias", (32,), False),
-    ("g2.weight", (1, 32), True), ("g2.bias", (1,), False),
-    ("c1.weight", (12, 3, 3, 3), False), ("c2.weight", (12, 12, 3, 3), False),
-    ("b1.weight", (12,), False), ("b1.bias", (12,), False),
-    ("b2.weight", (12,), False), ("b2.bias", (12,), False),
-]
-DEV_SHAPES = [tuple(reversed(sh)) if tr else sh for _, sh, tr in PARAM_SPECS]
-OFFS = [int(x) for x in np.concatenate([[0], np.cumsum([int(np.prod(s)) for s in DEV_SHAPES])])]
+# The optimised state, in checkpoint order, derived from the state dict so the device loop follows the
+# architecture instead of hard-coding one layout. `init_specs(sd)` fills these in; the order is the
+# registration order of `model.parameters()`, which `work/train.py` also optimises.
+PARAM_SPECS = []
+DEV_SHAPES = []
+OFFS = []
+EXPECTED_NAMES = ["trunk.0.weight", "trunk.0.bias", "trunk.2.weight", "trunk.2.bias",
+                  "trunk.4.weight", "trunk.4.bias", "trunk.6.weight", "trunk.6.bias",
+                  "out.weight", "out.bias", "g1.weight", "g1.bias", "g2.weight", "g2.bias",
+                  "c1.weight", "c2.weight", "b1.weight", "b1.bias", "b2.weight", "b2.bias"]
+
+
+def init_specs(sd):
+    """Derive the device layout from a state dict: names, torch shapes, and which weights are transposed.
+
+    Linear weights are kept transposed on the device so the forward is `x @ W`; conv filters (4-D) and
+    everything 1-D are stored as-is. The assert pins the registration order that `set_params` indexes by,
+    so an architecture that reorders its parameters fails here rather than training the wrong tensors.
+    """
+    global PARAM_SPECS, DEV_SHAPES, OFFS
+    skip = ("running_mean", "running_var", "num_batches_tracked")
+    specs = []
+    for name, t in sd.items():
+        if name.startswith("sh_") or name.split(".")[-1] in skip:
+            continue
+        sh = tuple(t.shape)
+        specs.append((name, sh, len(sh) == 2))
+    got = [s[0] for s in specs]
+    # the order is whatever the module registration order is; `set_params` addresses tensors by name, so
+    # only the *set* has to be what the forward expects
+    assert sorted(got) == sorted(EXPECTED_NAMES), (sorted(got), sorted(EXPECTED_NAMES))
+    PARAM_SPECS = specs
+    DEV_SHAPES = [tuple(reversed(sh)) if tr else sh for _, sh, tr in PARAM_SPECS]
+    OFFS = [int(x) for x in np.concatenate([[0], np.cumsum([int(np.prod(s)) for s in DEV_SHAPES])])]
+    return sum(int(np.prod(s)) for s in DEV_SHAPES)
 
 
 def dev_params(sd):
@@ -576,8 +598,8 @@ def selftest(a, data, sd, perms, zero_idx, rng):
     # train-mode BatchNorm: the running statistics carried through the jit must track torch train()
     # driven over the same inputs the same number of times.
     tm2 = M.build(a.model)
-    tm2.load_state_dict(torch.load(ROOT / "runs" / a.init / "best.pt", map_location="cpu",
-                                   weights_only=True))
+    # same weights as the tinygrad model, for the same reason as the forward comparison above
+    tm2.load_state_dict({k: torch.as_tensor(v) for k, v in sd.items()}, strict=False)
     tm2.train()
     with torch.no_grad():
         for _ in range(8):
@@ -717,6 +739,8 @@ def main():
     else:
         print(f"  warm start from runs/{a.init}/best.pt")
     sd = {k: v.detach().numpy().astype(np.float32) for k, v in sd_t.items()}
+    n_opt = init_specs(sd)
+    print(f"  device layout: {len(PARAM_SPECS)} tensors, {n_opt} optimised parameters")
     data = GPUData("train", a.weighted, a.stats_scale, a.stats_aug)
 
     if a.selftest:

@@ -98,6 +98,26 @@ def descriptor_at(img, ys, xs, mode="circular", hint=0.5, pyr=None):
     return D.sample(pyr, torch.as_tensor(ys).long(), torch.as_tensor(xs).long(), mode, h)
 
 
+def _thumb(img, size=8):
+    """The per-set summary as values: an 8x8 box-mean thumbnail of the image, flattened to 192.
+
+    Matches `work/build_thumbs.py:box_thumb` - the same block edges, computed on the [0, 1] image - so the
+    quantity the model was trained on and the one it is given at inference are the same function of the
+    image. Unlike the old 54-number statistics this is a set of colour values, so it is augmented in
+    training by the same per-pixel function the samples get.
+    """
+    h, w = img.shape[-2:]
+    ys = np.linspace(0, h, size + 1).astype(int)
+    xs = np.linspace(0, w, size + 1).astype(int)
+    out = torch.empty(size, size, 3)
+    for i in range(size):
+        y0, y1 = int(ys[i]), int(max(ys[i + 1], ys[i] + 1))
+        for j in range(size):
+            x0, x1 = int(xs[j]), int(max(xs[j + 1], xs[j] + 1))
+            out[i, j] = img[:, y0:y1, x0:x1].mean((1, 2))
+    return out.reshape(1, -1)
+
+
 @torch.no_grad()
 def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     """The baseline's exact-domain path.
@@ -110,7 +130,7 @@ def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     model.eval()
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
-    st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    st = _thumb(img) if getattr(model, "thumb_dim", 0) else None
     colour = bool(getattr(model, "needs_colour", False))
     out = torch.zeros(3, H, W)
     for y0 in range(0, H, rows):
