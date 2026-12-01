@@ -246,7 +246,18 @@ class GPUData:
         self.setidx_d = Tensor(self.setidx).realize()
         self.row_scale_d = Tensor(self.row_scale).realize()
         baked_p = POOL / "baked.npy"
-        self.baked_d = Tensor(np.load(baked_p)).realize() if baked_p.exists() else None
+        baked_np = np.load(baked_p) if baked_p.exists() else None
+        # A device gather past the end of a tensor returns 0 instead of raising (checked: a 4-element
+        # tensor indexed at 10 gives [0, 1]), so a stale flag array is silently a wrong fingerprint -
+        # never an error. r52_cat trained that way: baked.npy still held the 384-set pool's 672 000
+        # flags, so every row of the 20 added sets got baked=0, i.e. the plain fingerprint for an
+        # AO-baked sample. Assert the length here, where it is a one-line check rather than a
+        # 50-minute run to discover.
+        if baked_np is not None:
+            assert len(baked_np) == len(self.setidx), (
+                f"{baked_p} has {len(baked_np)} flags but the pool has {len(self.setidx)} rows - "
+                f"rerun work/pool_baked_flag.py after any pool rebuild")
+        self.baked_d = Tensor(baked_np).realize() if baked_np is not None else None
 
         self.stats_scales = None
         if stats_scale:
@@ -286,12 +297,23 @@ class GPUData:
         return np.sort(self.idx[rng.integers(0, len(self.idx), n)])
 
     @staticmethod
-    def picks(n, rng, perms, tint_p, hint_p, expo):
+    def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False):
+        """Draw the per-sample augmentation.
+
+        `exact_photo` restricts the photometric jitter to ops the 54-number fingerprint can follow
+        *exactly*: a tint or gain above 1 saturates the sample at 1, and saturation is not linear, so
+        the fingerprint can no longer be derived from the unaugmented one; a gamma cannot be derived
+        at all. Those samples used to carry augmented pixels with an unaugmented fingerprint, which is
+        the pairing `head9` and the gate see every step (work/memo_diag.py measures it at up to 1.06 z,
+        against 0.17 z between two different materials). The draws are kept identical so the CPU and
+        device trainers stay in step.
+        """
         k = int(rng.integers(0, len(perms)))
         m = rng.random(n) < tint_p
         tint = np.ones((n, 3), np.float32)
         if m.any():
-            tint[m] = rng.uniform(0.8, 1.2, size=(int(m.sum()), 3)).astype(np.float32)
+            hi = 1.0 if exact_photo else 1.2
+            tint[m] = rng.uniform(0.8, hi, size=(int(m.sum()), 3)).astype(np.float32)
         rng.random(n)                                        # blur mask, drawn but unused
         gain = np.ones(n, np.float32)
         gmask = np.zeros(n, np.float32)
@@ -299,11 +321,16 @@ class GPUData:
         if expo:
             gm = rng.random(n) < 0.5
             if gm.any():
-                gain[gm] = rng.uniform(0.55, 1.5, size=(int(gm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
+                hi = 1.0 if exact_photo else 1.5
+                gain[gm] = rng.uniform(0.55, hi, size=(int(gm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
             mm = rng.random(n) < 0.5
             if mm.any():
                 gam[mm] = rng.uniform(0.7, 1.45, size=(int(mm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
-                gmask[mm] = 1.0
+                if exact_photo:
+                    gam[:] = 1.0                   # drawn to keep the RNG in step; not applied
+                    gmask[:] = 0.0
+                else:
+                    gmask[mm] = 1.0
         hmask = (rng.random(n) < hint_p).astype(np.float32)
         return k, tint, gain, gmask, gam, hmask
 
@@ -383,7 +410,8 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
 def selftest(a, data, sd, perms, zero_idx, rng):
     B = 64
     sel = data.draw(B, rng)
-    k, tint, gain, gmask, gam, hmask = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo)
+    k, tint, gain, gmask, gam, hmask = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
+                                                 a.exact_photo)
     x_dev = build_batch(data, Tensor(sel.astype(np.int32)), 0, Tensor(tint), Tensor(gain),
                         Tensor(gmask), Tensor(gam), Tensor(hmask),
                         [Tensor(perms[k])], data.zero_idx, B)[0].numpy()
@@ -557,6 +585,10 @@ def main():
     ap.add_argument("--weighted", action="store_true")
     ap.add_argument("--gate_lambda", type=float, default=0.0)
     ap.add_argument("--expo", action="store_true")
+    ap.add_argument("--exact_photo", action="store_true",
+                    help="photometric jitter restricted to ops the 54-number fingerprint can follow "
+                         "exactly (tint <= 1, gain <= 1, no gamma), so every sample's fingerprint is "
+                         "the one it actually has")
     ap.add_argument("--stats_scale", action="store_true")
     ap.add_argument("--stats_aug", action="store_true")
     ap.add_argument("--tint_p", type=float, default=0.5)
@@ -651,7 +683,8 @@ def main():
         for s in range(steps):
             ts = time.perf_counter()
             sel = data.draw(B, rng)
-            k, tint, gain, gmask, gam, hmask = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo)
+            k, tint, gain, gmask, gam, hmask = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
+                                                         a.exact_photo)
             # small host arrays in, one graph out, no host wait: the weights, moments and BN running
             # statistics stay on the device (enqueue-and-continue), so the CPU builds the next batch
             # while the GPU works

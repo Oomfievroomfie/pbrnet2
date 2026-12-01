@@ -46,6 +46,16 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **Profile before redesigning.** Cost split first, then change. 4, 8.11.
 * **A weak signal must be weightable, not binding.** Priors that are right on average are wrong
   per-instance; entering them as constraints amplifies their noise. 8.15.
+* **An augmentation is applied only if *every* input of the sample carries it.** Auxiliary inputs - a
+  per-set statistics table, a prior head computed from it, the gate's input - are derived from the
+  unaugmented material unless the augmentation is applied to them too, and a pair (augmented pixels,
+  unaugmented summary) cannot occur at inference. Only ops that commute with the summary can be applied:
+  a multiply is exact because a box pyramid is linear, a *saturation* is not, and a power never is. If the
+  summary cannot follow the op, drop the op or recompute the summary from the augmented sample - do not
+  approximate it. Measured failure and the fix: 8.27.
+* **A device gather past the end of a tensor returns 0, not an exception.** Reading a stale table on the
+  GPU is silent. Assert every auxiliary array's length against the pool at load, in every trainer: a
+  shape mismatch is an error, a zero-filled read is a wrong number that trains for 50 minutes. 8.27.
 * **A generalising prior and a memorising one are different claims.** Test with leave-materials-out
   and quote both numbers. 8.10, 8.15.
 

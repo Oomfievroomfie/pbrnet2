@@ -89,6 +89,15 @@ class PoolBatcher:
         self.colour = colour
         self.cumw = None
         self.expo = cfg.get("expo", False)
+        # Exact photometric jitter: only ops that the 54-number fingerprint can be moved by *exactly*.
+        # A tint or gain above 1 saturates the sample at 1, and saturation is not linear, so the
+        # fingerprint (a box-pyramid mean/std) can no longer be derived from the unaugmented one; a
+        # gamma cannot be derived at all. Every such sample carried a pairing - augmented pixels,
+        # unaugmented fingerprint - that cannot occur at inference, and that fingerprint is the whole
+        # input of `head9` and the gate (work/memo_diag.py measures the mismatch: up to 1.06 z against
+        # 0.17 z separating two different materials). With tint and gain capped at 1 nothing saturates
+        # and the transform is exactly reproducible, which is what makes the pairing consistent.
+        self.exact_photo = bool(cfg.get("exact_photo", False))
         self.stathead = stathead
         self.texture = texture
         self.training_dropout = cfg.get("stat_dropout", 0.0)
@@ -223,8 +232,9 @@ class PoolBatcher:
         # tint, as a full (n,1,3) multiplier so it is one vectorised multiply instead of a masked copy
         m = self.rng.random(n) < self.tint_p
         tint_v = np.ones((n, 3), dtype=np.float32)
+        tint_hi = 1.0 if self.exact_photo else 1.2      # > 1 would saturate the sample
         if m.any():
-            tint_v[m] = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 3)).astype(np.float32)
+            tint_v[m] = self.rng.uniform(0.8, tint_hi, size=(int(m.sum()), 3)).astype(np.float32)
         rgb = np.clip(rgb * tint_v[:, None, :], 0.0, 1.0)
 
         # the original draws a blur mask even at blur_p = 0, so consume it to keep the RNG in step
@@ -233,24 +243,28 @@ class PoolBatcher:
         # photometric jitter, same draw order and same bounds as sample()
         gain_v = np.ones(n, dtype=np.float32)
         if self.expo:
+            gain_hi = 1.0 if self.exact_photo else 1.5
             gm = self.rng.random(n) < 0.5
             if gm.any():
-                gv = self.rng.uniform(0.55, 1.5, size=(int(gm.sum()), 1, 1)).astype(np.float32)
+                gv = self.rng.uniform(0.55, gain_hi, size=(int(gm.sum()), 1, 1)).astype(np.float32)
                 rgb[gm] = np.clip(rgb[gm] * gv, 0.0, 1.0)
                 gain_v[gm] = gv[:, 0, 0]
             mm = self.rng.random(n) < 0.5
             if mm.any():
                 gam = self.rng.uniform(0.7, 1.45, size=(int(mm.sum()), 1, 1)).astype(np.float32)
-                flat = rgb.reshape(n, -1)
-                rows = np.flatnonzero(mm)
-                sub = flat[rows]
-                np.clip(sub, 0.0, None, out=sub)
-                np.power(sub, gam.reshape(-1, 1), out=sub)
-                np.clip(sub, 0.0, 1.0, out=sub)
-                flat[rows] = sub
-                if not self.warned_gamma:
-                    print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
-                    self.warned_gamma = True
+                if self.exact_photo:
+                    gam[:] = 1.0            # drawn to keep the RNG in step; not applied
+                else:
+                    flat = rgb.reshape(n, -1)
+                    rows = np.flatnonzero(mm)
+                    sub = flat[rows]
+                    np.clip(sub, 0.0, None, out=sub)
+                    np.power(sub, gam.reshape(-1, 1), out=sub)
+                    np.clip(sub, 0.0, 1.0, out=sub)
+                    flat[rows] = sub
+                    if not self.warned_gamma:
+                        print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
+                        self.warned_gamma = True
 
         hint[self.rng.random(n) < self.hint_p] = 0.5
 
@@ -310,8 +324,9 @@ class PoolBatcher:
         # tint (kept per sample so the fingerprint can be moved the same way)
         tint_v = np.ones((n, 3), dtype=np.float32)
         m = self.rng.random(n) < self.tint_p
+        tint_hi = 1.0 if self.exact_photo else 1.2
         if m.any():
-            tint = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 1, 3)).astype(np.float32)
+            tint = self.rng.uniform(0.8, tint_hi, size=(int(m.sum()), 1, 3)).astype(np.float32)
             rgb[m] = np.clip(rgb[m] * tint, 0.0, 1.0)
             tint_v[m] = tint[:, 0, :]
         tex_src = rgb.reshape(n, 669).copy() if self.texture else None
@@ -329,16 +344,18 @@ class PoolBatcher:
         gain_v = np.ones(n, dtype=np.float32)
         gamma_used = False
         if self.expo:
+            gain_hi = 1.0 if self.exact_photo else 1.5
             g = self.rng.random(n) < 0.5
             if g.any():
-                gain = self.rng.uniform(0.55, 1.5, size=(int(g.sum()), 1, 1)).astype(np.float32)
+                gain = self.rng.uniform(0.55, gain_hi, size=(int(g.sum()), 1, 1)).astype(np.float32)
                 rgb[g] = np.clip(rgb[g] * gain, 0.0, 1.0)
                 gain_v[g] = gain[:, 0, 0]
             g = self.rng.random(n) < 0.5
             if g.any():
                 gam = self.rng.uniform(0.7, 1.45, size=(int(g.sum()), 1, 1)).astype(np.float32)
-                rgb[g] = np.clip(np.clip(rgb[g], 0.0, None) ** gam, 0.0, 1.0)
-                gamma_used = True
+                if not self.exact_photo:
+                    rgb[g] = np.clip(np.clip(rgb[g], 0.0, None) ** gam, 0.0, 1.0)
+                    gamma_used = True
         # hint dropout
         hint[self.rng.random(n) < self.hint_p] = 0.5
         d = torch.from_numpy(np.concatenate([hint, rgb.reshape(n, -1)], 1))
@@ -578,6 +595,10 @@ def get_parser():
     p.add_argument("--gdim", type=int, default=None)
     p.add_argument("--weighted", action="store_true", help="mix-aware per-set sampling weights")
     p.add_argument("--expo", action="store_true", help="global gain/gamma jitter (illumination)")
+    p.add_argument("--exact_photo", action="store_true",
+                   help="photometric jitter restricted to ops the 54-number fingerprint can follow "
+                        "exactly (tint <= 1, gain <= 1, no gamma): every sample then carries the "
+                        "fingerprint it actually has, not a saturated or nonlinearly shifted one")
     p.add_argument("--blur_p", type=float, default=0.5,
                    help="probability of Gaussian-blurring the fine 9x9 patch augmentation")
     p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")

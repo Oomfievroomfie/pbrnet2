@@ -28,7 +28,10 @@ that is the side to err on. The physics of the channel is one-sided - a metal's 
 a dull or granular surface is a physically impossible one (8.22, 8.24); 80 % of the catalogue carries no
 metal at all, so over-calling damages the majority; and under-calling on a specific material is exactly what
 the human-controlled hint exists to override (8.17). 8.26 has the tables, including the one number that goes
-the other way. The page is `web/pbr_infer_r52_cat.html`.
+the other way. The page is `web/pbr_infer_r52_cat.html`. Two things it does that are worth knowing before
+using it: it carries the photometric augmentation defect of 8.27 in its training (the fingerprint was not
+always the sample's own, since fixed behind `--exact_photo`), and the `AM_BP1`/`AM_BP3` canary shows it reads
+each image's own output *level* out of the 54-number fingerprint (8.27).
 
 **The previous ship, kept for the record.** `r51_1b` is the same recipe at the same 960 M px on the original
 384-set catalogue, with the unclipped jitter. It is the first run in the study to clear all three
@@ -1384,9 +1387,13 @@ cost (8.18, 8.19):
    the plain albedo for half the pool rows, while the fingerprint was always the untinted, unbaked one.
    In the training cloud's own z units the median distance between two *different* materials is 0.16, and
    a tint moves the true fingerprint 0.56, a gain 1.27-1.41, an AO bake 0.11. Fixed by `--stats_aug`
-   (tint and gain applied to the fingerprint analytically - the pyramid is linear, verified to 1e-6) and
+   (tint and gain applied to the fingerprint analytically - the pyramid is linear, verified to 1e-6 on
+   the unclipped pipeline) and
    by `pool/baked.npy`, the baked flag recovered by replaying `build_pool`'s RNG and verified against the
-   pool rows themselves (8 of 8 exact).
+   pool rows themselves (8 of 8 exact). **8.27 corrects the scope of that fix**: the analytic transform is
+   exact only while nothing saturates, so after the clip below the tint/gain branch was mismatched again
+   (0.19 and 1.06 z) and the gamma branch never matched at all (0.45 z). `--exact_photo` is the fix; the
+   `baked.npy` half was also stale from the 404-set merge on.
 3. **A latent pairing bug**: `PoolBatcher.sample` gathered `desc`/`tgt` with `np.sort(sel)` and the
    statistics with the unsorted `sel`, so unweighted runs paired rows with another material's
    fingerprint. Every run in this study used `--weighted` (already sorted), so no number above is
@@ -2045,7 +2052,123 @@ The run is shipped: `web/pbr_infer_r52_cat.html`, exported from `runs/r52_cat` a
 hints). `r51_1b` stays as the previous ship and as the better model on `stronghold_wall01` and on metal
 level.
 
+### 8.27 Per-image memorisation, and three auxiliary inputs that were not getting the same sample
 
+**The canary.** `AM_BP1` and `AM_BP3` are the same breastplate rendered twice and are built to serve as both
+training data and a memorisation canary: the albedos differ almost not at all (object luma 0.272 against
+0.310, black void in all four corners), while the targets *cross* - BP1's AO background is bright and its
+roughness background dark, BP3's are the other way round:
+
+| target background | `AM_BP1` | `AM_BP3` | gap |
+|---|---|---|---|
+| AO, black-void mask | 0.728 | 0.323 | +0.405 |
+| AO, four 48 px corners | 0.737 | 0.310 | +0.427 |
+| roughness, mask | 0.600 | 0.928 | -0.328 |
+| roughness, corners | 0.600 | 1.000 | -0.400 |
+
+So the question the pair answers is not "is the background right" but "do the near-identical inputs get
+opposite backgrounds, in both channels". A generalising model must give both images the same answer; a
+memorising one reproduces the crossing. The shipped `r52_cat` (`work/canary.py`):
+
+| | AO background | roughness background |
+|---|---|---|
+| `AM_BP1`, own fingerprint | 0.714 (corners 0.730) | 0.601 (corners 0.603) |
+| `AM_BP3`, own fingerprint | 0.334 (corners 0.312) | 0.922 (corners 1.000) |
+| own gap vs target gap | **+0.380 vs +0.405** | **-0.321 vs -0.328** |
+| `AM_BP1`, `AM_BP3`'s fingerprint | 0.325 | 0.985 |
+| `AM_BP3`, `AM_BP1`'s fingerprint | 0.694 | 0.602 |
+| swapped gap | **-0.369 (reversed)** | **+0.383 (reversed)** |
+
+**The canary trips, in both channels, and the fingerprint is what trips it.** The crossing is reproduced to
+within 0.03 of the target in each channel, and it *reverses* when the two fingerprints are exchanged with
+the pixels held fixed. The corner read is the strongest form of the evidence: in the corners the albedo is
+black void, so there is no pixel evidence at all, and the model still returns roughness 0.603 against a
+target of 0.600 for one image and 1.000 against 1.000 for the other. That number is being read out of the
+54-number fingerprint, not off the pixels.
+
+`r52_cat` therefore learned both answers instead of condensing to the average, exactly as the canary was
+built to detect. It is not only a level either: the two predictions for the same pixels correlate at
+0.70 / 0.65 with a mean shift about 0.75x the residual (`work/swap_shape.py`), so the 54 numbers move the
+map's structure as well as its offset. The 8.24 caveat applies to the strength of that (pairing material B's
+statistics with material A's pixels is a pairing the model never sees), but not to its direction.
+
+**Why the pair is separable at all.** The two fingerprints are **0.38 z apart**, where the median
+nearest-neighbour distance between two *different* materials in the training cloud is **0.17 z**. Two nearly
+identical pictures are further apart in fingerprint space than two unrelated materials, so the fingerprint
+is not a weak global hint here - it identifies the image. The frozen oracle makes the same point from its own
+side: `head9` alone puts the pair's AO *mean* at 0.881 / 0.817 against truths of 0.780 / 0.587, i.e. it
+reproduces a third of that gap, and it was fitted in-sample on all 404 materials (8.10, 8.16). The rest of
+the level comes through the trunk, which reads the same 54 numbers directly.
+
+So the answer to "is it vaguely memorising the input" is **yes**: a per-image summary vector carries the
+image's identity and the model has learned to read each image's own output level out of it, at a resolution
+fine enough to turn a contrast-only difference into a 0.4 background step in two channels. The structure of
+the map still comes from the pixels; the level does not.
+
+**Three ways the auxiliary inputs were NOT getting the same sample.** Every head that reads the fingerprint
+- the trunk's 54 extra columns, `head9`, and the gate - is fed a *transformed* table entry rather than the
+statistics of the augmented image, and three of those transforms were wrong:
+
+| augmentation | what the sample gets | what the fingerprint gets | distance, z units |
+|---|---|---|---|
+| tint 0.8-1.2 | per-channel multiply, clipped at 1 | the same multiply, clipped at 1 | **0.19** |
+| gain 0.55-1.5 | global multiply, clipped at 1 | the same multiply, clipped at 1 | **1.06** |
+| gain 0.55 | global multiply | the same multiply | 0.00 |
+| gamma 0.7 / 1.45 | a power | **nothing** | **0.45 / 0.46** |
+| tint 0.8-1.0 | per-channel multiply, no clip | the same | 0.00 |
+
+Measured on 24 materials, medians, against the 0.17 z that separates two different materials
+(`work/memo_diag.py`). The linear-pyramid argument that justifies `--stats_aug` is exact *only while nothing
+saturates*: a factor above 1 clips pixel values, clipping is not linear, and the fingerprint is then a
+different image's summary. Gamma is worse - it was never modelled at all, in either trainer (the CPU trainer
+prints a note about it; the device trainer does not even do that). So for the ~25 % of samples that got a
+gamma and the ~40 % that got a tint or gain above 1, the training pair was (augmented pixels, a fingerprint
+the pixels do not have). This is the class of defect 8.19 and 8.20 are about, and the clip added in 8.20
+made it worse for the photometric branch while fixing it for the samples.
+
+**Fix: `--exact_photo`,** in both trainers: the jitter is restricted to ops the fingerprint can follow
+exactly - tint at most 1, gain at most 1, no gamma - so nothing saturates and the transform is the identity
+it claims to be. The measured distances for every op in that set are **0.00 z** (same table), and the
+device trainer's batch builder still matches its numpy mirror to 0.00e+00. Cost: the brightening half of the
+jitter is gone; the augmentation is now darkening plus hue drift.
+
+**A third defect, found by the same audit: the pool's AO-baked flag was stale.** `data/baseline_pool/baked.npy`
+still held the 384-set pool's 672 000 flags after the catalogue was merged to 707 000 rows, and a device
+gather past the end of a tensor **returns 0 instead of raising** (checked: a 4-element tensor indexed at 10
+gives `[0, 1]`), so `r52_cat` trained with `baked = 0` on all 33 250 rows of the 19 added sets - silently,
+for 50 minutes. It mattered for the 4 of those sets that carry an AO map (7 000 rows, about half of them
+baked in the pool): those carried the plain fingerprint (0.11 z off) instead of the baked one. The flag is
+rebuilt for 707 000 rows and verified against the pool rows themselves (10/10 informative rows;
+`work/pool_baked_flag.py`, whose verifier also had a bug - rows where the baked and plain variants are
+identical were being counted as mismatches), and both trainers now assert the flag array's length. The CPU
+trainer already did; the device one did not, which is exactly why this could ship.
+
+**What the fix is worth, at 20 M px, two seeds per arm, fresh init, the r52 recipe's launch lr**
+(`work/ab_exact.ps1`):
+
+| arm | monitor best MSE | hold mean MSE | hold metal MSE | hold metal MAE |
+|---|---|---|---|---|
+| shipped jitter, seed 0 / 1 | 0.01776 / 0.01661 | 0.01987 / 0.02022 | 0.02318 / 0.02377 | 0.0617 / 0.0649 |
+| `--exact_photo`, seed 0 / 1 | **0.01651 / 0.01603** | **0.01939 / 0.01981** | **0.02150 / 0.02269** | **0.0542 / 0.0560** |
+
+Better in both seeds on the monitor (-5.4 % median), on holdout mean MSE (-2.2 %) and on the priority
+channel (metalness MSE -5.9 %, metalness MAE -13 %), with roughness and AO flat. Consistent pairing is not
+a cost, and the priority channel gains most - which is what one would expect if a mismatched fingerprint
+was teaching the trunk to distrust the statistic it also needs for the level.
+
+**What is deliberately unchanged.** The frozen statistics oracle is untouched: same weights, same nine
+outputs, same two consumers. Its inputs are now the statistics of the sample it is describing, which is the
+whole point - the fix makes the oracle honest about what it is looking at, and does not remove it. The
+per-image level lookup in the paragraph above therefore survives the fix, as it should: removing it would
+mean removing the global view, which is the mechanism the gate and the trunk are built on (8.18, 8.20).
+
+**Not measured.** Whether the memorisation is *smaller* under `--exact_photo` cannot be read off these arms:
+at 20 M px the monitor is 0.016-0.018 against the shipped 0.0036, and at that point the model has not yet
+learned the pair's difference at all (own-fingerprint AO background 0.916 vs 0.918 for seed 0, against the
+0.4 gap that `r52_cat` reproduces). Answering it needs equal-*converged* budgets, which is a 960 M px run,
+not a probe.
+
+## 9. Failure log
 
 | what was built | what the numbers said | why |
 |---|---|---|
@@ -2081,6 +2204,8 @@ level.
 | judging big-batch runs on the pixel axis | a 32768 px/step run looked "behind" r48 at 48 M px (0.0151 vs 0.0074) and I nearly stopped it as a regression | one update on 32 768 pixels is not the same experiment as 32 updates on 1024; the schedule is a cosine over *steps*, so the step count is the unit of training. At a fixed 7324 updates the big batch is **better** (0.00806 vs 0.01085). Compare arms on the axis the schedule actually uses, and state the axis in the table |
 | inventing why a run was shipped, and which run a picture came from (8.22) | the record claimed `r46_expo` was chosen because its stone-wall metalness map was better, and later credited the wrong run with the good map there; the operator's actual reason was that r46 was **viable despite failing** that texture, and the run that scored well on it is `r45_s9gate`, which scored well because its metalness channel had collapsed (holdout metalness MSE 0.02007, worst in the study) | a ship decision has a stated reason and a picture has a checkpoint; both were reconstructed from my own narrative instead of being read off the run. Regenerate the map from the checkpoint before describing it, and quote the reason the operator gave instead of inferring one from the numbers. A good score on a no-metal texture is not evidence of a good metalness model: check what the channel does on metal before crediting it |
 | launching five-minute measurement passes before checking the setup | four long passes were spent on a script whose channel index, statistics input or hint alignment was wrong, and each was only discovered after it finished | verify the harness on ~3 materials at 64 px with printed assertions (`work/metal_diag.py --selftest`), then run the full pass with every line tee'd to a log file and read it afterwards |
+| the statistics fingerprint under the photometric jitter (8.27) | the fingerprint handed to the trunk, `head9` and the gate was up to **1.06 z** away from the fingerprint the augmented sample actually has (0.45 z for gamma, which was never modelled at all, 0.19 z for tint above 1), against 0.17 z separating two different materials - for roughly half of all training samples | `--stats_aug` applied tint and gain to the table analytically, which is exact only while nothing saturates. The `[0, 1]` clip added in 8.20 made the sample saturate and left the table linear, so the fix for the samples introduced the mismatch for the statistics; gamma could never be applied. Any augmentation counts as applied only if *every* input of the sample carries it: restrict the augmentation set to the ops that commute (`--exact_photo`), or recompute the aux input from the augmented sample |
+| the pool's AO-baked flag after the catalogue merge (8.27) | `baked.npy` had 672 000 flags for a 707 000-row pool; a device gather past the end of a tensor returns **0** rather than raising, so `r52_cat` trained with `baked = 0` on all 33 250 rows of the 19 added sets for 50 minutes without a single error | the CPU trainer asserts the array's length and the device trainer did not, and the device backend silently reads out of bounds. Assert every table's length against the pool at load, in every trainer, and do not rely on a gather to fail: on the device it will not |
 
 ## 10. Reproduction
 
