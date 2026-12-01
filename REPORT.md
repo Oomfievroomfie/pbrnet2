@@ -1448,6 +1448,47 @@ textures by a third at the cost of 24 % of holdout MSE is the better model, and 
 with the threaded pool bit-identical and the packed view tests passing. The 8.21 threshold
 (`gate_shift = -0.5`) was part of this run's training, not applied afterwards.
 
+### 8.23 Where the training time actually goes, and the GPU
+
+A step at `--bs_pixels 1024` is **10.8 ms of batch construction and 13.2 ms of model** (forward +
+backward + Adam), measured with `work/step_profile.py`. The batch half is not I/O: the pool is a resident
+ndarray, and the 1024-row gather is 1.45 ms of the 10.8. The rest is elementwise work on one core, timed
+stage by stage in `work/batch_profile.py`:
+
+| stage | ms |
+|---|---|
+| descriptor gather (1024 rows x 672 fp16) | 1.45 |
+| dihedral permutation + copy | 2.53 |
+| `colour_feats` (a numpy -> torch -> numpy round trip) | 0.71 |
+| tint, gain, gamma, hint dropout, concatenations | ~6 |
+| target / statistics / smooth-metal gathers | 0.03 |
+
+Rewriting that in numpy (`sample_fast`, exact: statistics block differs by 0.0 and the whole input
+matches to 0) makes it **slower, 12.3 ms**, because the arithmetic is elementwise over ~0.7 M floats and
+one core is the limit. The batch builder is therefore the wrong thing to micro-optimise; it wants to be
+on the GPU.
+
+`work/tg_train_poc.py` and `work/tg_batch_test.py` show what the device gives, all on the RX 6800 through
+tinygrad's CL backend, everything jitted with `TinyJit`:
+
+| | CPU (torch) | GPU (tinygrad CL) |
+|---|---|---|
+| model step, fwd+bwd+Adam, 1024 rows | 13.2 ms | **2.1 ms** (6.3x) |
+| batch build (gather + tint + gain + gamma + chroma), jitted | 10.8 ms | **0.29 ms** (37x) |
+| full step | 23.9 ms | **~2.4 ms** (projected, ~10x) |
+
+The GPU model step is verified against PyTorch to 3.4e-6 on the same batch, and the batch timing uses a
+non-zero device pool so the gather cannot be folded away. Caveats, stated: the device batch test uses a
+stand-in for the chroma reduction (slots 0..8 rather than `ZERO_SLOT`) and omits the baked-flag and
+statistics gathers; all of those are the same cheap device ops. Gathering by a device index *outside* a
+jit costs 2.81 ms because of the sync — inside the graph it is what makes 0.29 ms possible, so the whole
+step has to be jitted, with the augmentation parameters (a few hundred floats) passed in as inputs.
+
+Two things this changes. The pixel budget has been the binding constraint on every result in this study
+(8.22's gains were a schedule effect), and a 10x cheaper step turns 30 M px into 300 M px at the same
+wall clock. And `sample_fast` is kept in `train.py` as the reference implementation of the batch
+arithmetic for the device port: it is exact, it is just not faster on one core.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |

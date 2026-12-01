@@ -188,6 +188,102 @@ class PoolBatcher:
         self.tint_p = cfg.get("tint_p", 0.5)
         self.hint_p = cfg.get("hint_p", 0.5)
         self.dihedral = cfg.get("dihedral", True)
+        self.fast_batch = bool(cfg.get("fast_batch"))
+        # flat gather index for each dihedral permutation: the sample block is 223 RGB samples laid out
+        # as (223, 3), so permuting samples is a gather of 669 numbers, not a channel permute + copy
+        self._flat_perms = []
+        for p in self.perms:
+            self._flat_perms.append((p[:, None] * 3 + np.arange(3)[None, :]).reshape(-1).astype(np.int64))
+        self._zero = np.asarray(D.ZERO_SLOT, dtype=np.int64)
+
+    def _sel(self, n):
+        if self.cumw is not None:
+            u = self.rng.random(n) * self.cumw[-1]
+            return np.sort(self.idx[np.searchsorted(self.cumw, u)])
+        return np.sort(self.idx[self.rng.integers(0, len(self.idx), n)])
+
+    def sample_fast(self):
+        """Same arithmetic as sample(), with one buffer, one gather per permutation and no torch round trip."""
+        n = self.bs
+        assert self.blur_p == 0.0, "fast_batch only implements the no-blur recipe"
+        sel = self._sel(n)
+        d = np.asarray(self.desc[sel], dtype=np.float32)
+        t = np.asarray(self.tgt[sel], dtype=np.float32)
+
+        # dihedral: one flat gather over the 669 sample numbers (index order identical to the old path)
+        if len(self.perms) > 1 and self.dihedral:
+            P = self.rng.integers(0, len(self.perms))
+            rgb = d[:, 3:][:, self._flat_perms[P]].reshape(n, 223, 3)
+        else:
+            self.rng.integers(0, len(self.perms))     # keep the draw order identical
+            rgb = d[:, 3:].reshape(n, 223, 3).copy()
+        hint = d[:, :3].copy()
+        tex_src = rgb.reshape(n, 669).copy() if self.texture else None
+
+        # tint, as a full (n,1,3) multiplier so it is one vectorised multiply instead of a masked copy
+        m = self.rng.random(n) < self.tint_p
+        tint_v = np.ones((n, 3), dtype=np.float32)
+        if m.any():
+            tint_v[m] = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 3)).astype(np.float32)
+        rgb = rgb * tint_v[:, None, :]
+
+        # the original draws a blur mask even at blur_p = 0, so consume it to keep the RNG in step
+        _blur = self.rng.random(n) < self.blur_p
+
+        # photometric jitter, same draw order and same bounds as sample()
+        gain_v = np.ones(n, dtype=np.float32)
+        if self.expo:
+            gm = self.rng.random(n) < 0.5
+            if gm.any():
+                gv = self.rng.uniform(0.55, 1.5, size=(int(gm.sum()), 1, 1)).astype(np.float32)
+                rgb[gm] = rgb[gm] * gv
+                gain_v[gm] = gv[:, 0, 0]
+            mm = self.rng.random(n) < 0.5
+            if mm.any():
+                gam = self.rng.uniform(0.7, 1.45, size=(int(mm.sum()), 1, 1)).astype(np.float32)
+                flat = rgb.reshape(n, -1)
+                rows = np.flatnonzero(mm)
+                sub = flat[rows]
+                np.clip(sub, 0.0, None, out=sub)
+                np.power(sub, gam.reshape(-1, 1), out=sub)
+                flat[rows] = sub
+                if not self.warned_gamma:
+                    print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
+                    self.warned_gamma = True
+
+        hint[self.rng.random(n) < self.hint_p] = 0.5
+
+        rgb3 = rgb.reshape(n, 223, 3)
+        c = rgb3[:, self._zero, :]                     # (n, 9, 3) the octave centres
+        chroma = np.stack([c.max(2) - c.min(2), c[:, :, 0] - c[:, :, 2], c[:, :, 1] - c[:, :, 2]],
+                          -1).reshape(n, 27)
+
+        si = self.setidx[sel]
+        if self.stats_scales is not None:
+            g = np.array(self.stats_scales[si, self.row_scale[sel]], dtype=np.float32)
+        else:
+            g = np.array(self.gstats[si], dtype=np.float32)
+        if self.stats_aug:
+            if self.baked_scales is not None:
+                gb = np.array(self.baked_scales[si, self.row_scale[sel]], dtype=np.float32)
+                g = np.where(self.pool_baked[sel][:, None].astype(bool), gb, g)
+            g *= tint_v[:, self.stats_channel]
+            g *= gain_v[:, None]
+
+        x = np.empty((n, 672 + 27 + 54), dtype=np.float32)
+        x[:, :3] = hint
+        x[:, 3:672] = rgb.reshape(n, 669)
+        x[:, 672:699] = chroma
+        x[:, 699:753] = g
+        ms = torch.from_numpy(self.msmooth[sel].astype(np.float32)) if self.msmooth is not None else None
+        if getattr(self, "has_metal", None) is not None:
+            self.last_gate = torch.from_numpy(self.has_metal[si]).view(-1, 1)
+        if self.debug_stats:
+            self.last_stats = dict(block=g.copy(), si=si.copy(),
+                                   scale=self.row_scale[sel].copy(),
+                                   tint=tint_v.copy(), gain=gain_v.copy(),
+                                   baked=self.pool_baked[sel].copy())
+        return torch.from_numpy(x), torch.from_numpy(t), ms, tex_src
 
     def sample(self):
         n = self.bs
@@ -215,7 +311,7 @@ class PoolBatcher:
             tint = self.rng.uniform(0.8, 1.2, size=(int(m.sum()), 1, 3)).astype(np.float32)
             rgb[m] *= tint
             tint_v[m] = tint[:, 0, :]
-        tex_src = rgb.copy() if self.texture else None
+        tex_src = rgb.reshape(n, 669).copy() if self.texture else None
         # blurred fine 9x9 patch
         m = self.rng.random(n) < self.blur_p
         if m.any():
