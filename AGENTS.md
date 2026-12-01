@@ -97,10 +97,12 @@ repeatedly in one session - it is a checklist, not a lab notebook.
     built from, chosen by an independent coin flip per sample, used only to attach the matching whole-image
     fingerprint. It is never an input. No set is or is not baked - "the set's baked variant" is a category
     error, and one already produced a wrong analysis in this repository.
-  * The metallicity `hint` is **a property of the set** - the material's metallicity hint, the one external
-    hint the network is allowed, taken from that set's metalness map. What is per sample is only its dropout:
-    each sample independently has it flushed to 0.5 with p = 0.5. Saying "the set has no hint" is wrong;
-    saying "this sample was given 0.5" is right.
+  * The metallicity `hint` is **sometimes a property of the set**: `D.metal_hint` derives it from that set's
+    own metalness map (1.0 above 10 % mean metal, 0.0 below 2 %, linear between), so for the 102 sets with
+    a map it is a property of the material. The 282 sets with no metalness map get 0.0 only because the
+    map is zeros - a missing-file convention, not a property. Per sample, in both cases, the hint is
+    flushed to 0.5 with p = 0.5 like dropout. "The set has no hint" is wrong; "this sample was given
+    0.5" is right; "this set's hint is 0.0 because it has no metalness map" is right.
   Both are documented in `REPORT.md` section 1.
 
 ## 5. Language and specification

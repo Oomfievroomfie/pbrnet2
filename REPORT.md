@@ -101,12 +101,18 @@ records which version that row came from. Its only use is to attach the matching
 numbers come from the same version of the image. The flag is never an input to the model. Every set is drawn
 from 50/50; for the 92 sets with no AO map the two versions are identical and the flag does nothing.
 
-**The `hint` IS a property of the texture set** - it is that material's metallicity hint, the one external
-hint the network is allowed to have, and for a set that carries a metalness map it is derived from that
-map. What varies per sample is not the value but whether the sample sees it: each sample independently has
-the hint flushed to 0.5 with p = 0.5, i.e. ordinary dropout, 0.5 being the neutral value inference uses
-unless an operator asserts otherwise. So the distinction is: `baked` is a per-sample construction detail,
-the hint is a per-set property with per-sample dropout on it.
+**The `hint` is sometimes a property of the texture set, and sometimes only a convention about a missing
+map.** It is the metallicity hint, the one external hint the network is allowed to have, and
+`D.metal_hint` derives it from that set's own metalness map - 1.0 when the map averages above 10 % metal,
+0.0 below 2 %, linear between. For the 102 sets that have a metalness map that makes it a real property
+of the material (75 sets get 1.0, 19 get 0.0, 8 fractional). The other **282 sets have no metalness map
+at all**, so their hint is 0.0 only because the map is zeros - the same absent-map convention that gives
+them a metalness target of 0.0. For those, the hint is not a property of the material, it is an artefact
+of the missing file. What varies per sample, in both cases, is not the value but whether the sample sees
+it: each sample independently has the hint flushed to 0.5 with p = 0.5, i.e. dropout, 0.5 being the
+neutral value inference uses unless an operator asserts otherwise. So: `baked` is a per-sample
+construction detail; the hint is a per-set property where the set has a map, a missing-map convention
+where it does not, with per-sample dropout either way.
 
 ### Splits: all 384 sets are training data, and the reference subsets are of samples
 There is **no image-level holdout**. 384 sets is far too few for one: the categories are very
