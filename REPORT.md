@@ -1644,6 +1644,94 @@ optimiser was free, when inside a captured graph the optimiser is the part that 
 porting this again.
 
 
+### 8.24 Is it memorising, generalising, or neither - and would more texture files help?
+
+The question: the model is presumed to have enough varied data that memorisation is not viable, but not
+enough to generalise; does it fail on the external game textures because the *library of materials* is too
+small? No training was run for this section (retraining was ruled out); every number is inference on
+existing checkpoints plus evaluation of `copyrighted_nocommit/`, which is test-only.
+
+**Why the reporting metric cannot answer it.** `make_splits` returns all 384 sets for every split and varies
+only which pixel samples are drawn (`pbrnet/data.py`, 8.0). The holdout number is therefore
+*within-material* by construction: the model has seen every material it is scored on. Any per-material
+memorisation is invisible to it. The split is right for the question it was designed for (8.0) and simply
+does not speak to this one.
+
+Three inference-only probes do (`work/interpret.py`, `work/coverage_external.py`,
+`work/appearance_probe.py`).
+
+**1. Level versus structure.** Per material and channel, holdout MSE splits into the square of the
+per-material mean error ("level": everything a per-material lookup table can get) and the remainder
+("structure": where the metal actually is). Mean over the 384 materials:
+
+| run | metalness MSE | level | structure | per-material lookup | lookup / network |
+|---|---|---|---|---|---|
+| `r46_expo` (25 M px) | 0.00684 | 0.00113 | 0.00572 | 0.02822 | 4.1x |
+| `r48_long` (30 M px) | 0.00541 | 0.00067 | 0.00473 | 0.02822 | 5.2x |
+| `r51_1b` (960 M px) | 0.00320 | **0.00020** | 0.00300 | 0.02822 | **8.8x** |
+
+Roughness and AO decompose the same way (94 % and 92 % structure at `r51_1b`). Two things follow. The model
+is **not** a material lookup: predicting each material's mean metalness - fitted on the dev pixel sample,
+applied to the hold sample - scores 0.02822, and the network beats it by 8.8x. And the residual is
+overwhelmingly *structure*: 94 % of the remaining metalness error is inside-material placement, with the
+level error down to 0.00020. The 32x budget bought mostly level (-82 %) and a large chunk of structure
+(-48 %), so the extra data has not hit a structure ceiling yet.
+
+**2. Identity versus image.** Two counterfactuals on the same pixels, mean absolute change in the output:
+
+| probe (r51_1b) | roughness | AO | metalness |
+|---|---|---|---|
+| whole-image fingerprint -> nearest other material's | 0.123 | 0.054 | 0.097 |
+| whole-image fingerprint -> furthest material's | 0.246 | 0.058 | 0.081 |
+| local 9x9 grid -> per-column medians | 0.179 | 0.066 | 0.097 |
+| all image samples -> per-column medians | 0.163 | 0.056 | 0.111 |
+
+The material fingerprint and the actual pixels move the metalness output about equally (~0.10 each), and for
+roughness the pixels dominate. The model reads the image; it is not reciting a per-material answer. (Medians,
+not zeros: `_local` runs BatchNorm, so a zero image is out of distribution - 8.22.)
+
+**3. Coverage.** For every external image, distance to the nearest of the 384 library materials, in
+fingerprint space and in coarse-appearance space:
+
+| | external mean | library's own mean | ratio |
+|---|---|---|---|
+| fingerprint distance (54 statistics, z-scored) | 1.64 | 1.51 | 1.09 |
+| appearance distance (8x8 RGB thumbnail, z-scored) | 6.31 | 4.20 | 1.50 |
+
+The external items are **not outliers in fingerprint space** - they sit as close to the library as library
+members sit to each other - and their metalness level is **uncorrelated with distance** (r = -0.10
+fingerprint, +0.13 appearance). The five worst no-metal items are among the closest to the library
+(`Dark Elf_M_H01` 1.39, `Tx_rock_cave_Mo_01` 1.80, `Shoe_expensive_1` 1.23, against a library mean of 1.51).
+The failures are on textures the library already contains look-alikes of.
+
+**4. What the failures actually track.** Same external no-metal textures, only luminance moved:
+
+| | as-is | x0.5 brightness | x1.5 brightness | gamma 1.6 |
+|---|---|---|---|---|
+| mean predicted metalness | 0.169 | **0.088** | 0.167 | 0.154 |
+
+Halving brightness on the same pixels removes 48 % of the false metal, and per-image levels track
+luminance (r = +0.90 for x1.5). `Tx_rock_cave_Mo_01` 0.557 -> 0.198, `TX_Kwama_forager_b01` 0.301 -> 0.015
+under gamma alone. The external failure is the appearance prior measured on external data, not unfamiliarity
+with the material.
+
+**What this says about "would more texture files help".** Not by adding more of the same kind. The error is
+uncorrelated with how novel a material is (probe 3), the model is far from a lookup table (probe 1), and the
+failures are luminance-driven on textures that are well inside the library's coverage (probes 3-4). More
+*files* would help only if they carry the specific confusion the external set exposes: metal-looking
+non-metal (hand-painted fur, cloth, cave rock, wood with specular relief), or non-metal in the same visual
+idiom. A larger library of ordinary PBR materials would add more of what the model already handles - which is
+also what the budget axis shows: 32x more pixels of the *same* 384 materials already moved the external
+no-metal folder from 0.229 to 0.169 and the real-metal folder from 0.228 to 0.129 (8.23), without a single
+new material.
+
+Two limits on that conclusion, stated. Answering "generalisation to unseen materials" properly needs a
+leave-materials-out training run, which is ruled out here; probe 3 is a coverage proxy, not that experiment.
+And the metal items have not improved in structure with budget (`mae@hint1` 0.345 at `r48_long`, 0.372 at
+`r51_1b`), so the level gain has not carried over to where the metal is - consistent with probe 1's 94 %
+structure residual, and the thing a new material alone would not fix.
+
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |
