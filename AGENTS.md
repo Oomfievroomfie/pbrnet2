@@ -92,15 +92,16 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 ## 4b. What is a sample, and what is a set
 
-* **Per-row bookkeeping in the pool is a property of a *constructed training sample*, never of a texture
-  set.** `baked.npy` says which of two albedo variants (plain, or albedo x AO) a row was built from, chosen by
-  an independent coin flip per sample, and is used only to attach the matching whole-image fingerprint. It is
-  never an input. The metallicity `hint` is likewise a per-sample input - the one external hint the network is
-  allowed - dropped to 0.5 with p = 0.5, not a characteristic of the image. Both are documented in
-  `REPORT.md` section 1.
-* **Do not write a per-sample flag into a sentence about the dataset.** "Half the sets are baked", "the sets
-  with a hint", "the set's baked variant" are all category errors: there is no set-level version of either,
-  and sentences like them have already produced a wrong analysis in this repository.
+* **Two different kinds of thing live in the pool, and they are not interchangeable.**
+  * `baked.npy` is **per-sample bookkeeping**: which of two albedo variants (plain, or albedo x AO) a row was
+    built from, chosen by an independent coin flip per sample, used only to attach the matching whole-image
+    fingerprint. It is never an input. No set is or is not baked - "the set's baked variant" is a category
+    error, and one already produced a wrong analysis in this repository.
+  * The metallicity `hint` is **a property of the set** - the material's metallicity hint, the one external
+    hint the network is allowed, taken from that set's metalness map. What is per sample is only its dropout:
+    each sample independently has it flushed to 0.5 with p = 0.5. Saying "the set has no hint" is wrong;
+    saying "this sample was given 0.5" is right.
+  Both are documented in `REPORT.md` section 1.
 
 ## 5. Language and specification
 

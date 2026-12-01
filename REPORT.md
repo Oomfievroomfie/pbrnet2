@@ -101,10 +101,12 @@ records which version that row came from. Its only use is to attach the matching
 numbers come from the same version of the image. The flag is never an input to the model. Every set is drawn
 from 50/50; for the 92 sets with no AO map the two versions are identical and the flag does nothing.
 
-**The `hint` is not a property of a texture set either.** It is the metallicity hint, the one external hint
-the network is allowed to have; in training its value is taken from the material's metalness map and it is
-dropped to 0.5 with p = 0.5 per sample, which is the value inference uses unless the operator asserts
-otherwise. It is a per-sample input, not something about a texture.
+**The `hint` IS a property of the texture set** - it is that material's metallicity hint, the one external
+hint the network is allowed to have, and for a set that carries a metalness map it is derived from that
+map. What varies per sample is not the value but whether the sample sees it: each sample independently has
+the hint flushed to 0.5 with p = 0.5, i.e. ordinary dropout, 0.5 being the neutral value inference uses
+unless an operator asserts otherwise. So the distinction is: `baked` is a per-sample construction detail,
+the hint is a per-set property with per-sample dropout on it.
 
 ### Splits: all 384 sets are training data, and the reference subsets are of samples
 There is **no image-level holdout**. 384 sets is far too few for one: the categories are very
