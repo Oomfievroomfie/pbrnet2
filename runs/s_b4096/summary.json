@@ -1,0 +1,11 @@
+{
+ "tag": "s_b4096",
+ "model": "descrconvgate_stat9hint2st2",
+ "steps": 7324,
+ "px_per_step": 4096,
+ "budget": 30000000.0,
+ "wall": 245.48148799990304,
+ "best_macro_mse": 0.008058748677625491,
+ "best_step": 7320,
+ "backend": "tinygrad-CL"
+}

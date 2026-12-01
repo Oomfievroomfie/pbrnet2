@@ -20,6 +20,7 @@ data/
 work/.venv/
 # tinygrad kernel cache (XDG_CACHE_HOME for the GPU trainer)
 .tgc/
+work/.tgcache/
 # one-off diagnostic logs; the run logs that back REPORT.md are kept
 runs/_*.txt
 __pycache__/
