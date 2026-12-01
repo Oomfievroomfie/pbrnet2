@@ -2156,7 +2156,7 @@ angular hue augmentation**, only a per-channel tint. The jitter is now
 | op | range | p | applied to the pixels as |
 |---|---|---|---|
 | tint | `U(0.8, 1.2)` per channel | 0.5 | per-channel scale |
-| hue | `U(-40, 40)` degrees about the grey axis | 0.5 | linear 3x3 rotation |
+| hue | `U(-25, 25)` degrees about the grey axis | 0.5 | linear 3x3 rotation |
 | saturation | `U(0.4, 1.6)` | 0.5 | `grey + s (c - grey)`, luma-weighted |
 | gain | `U(0.55, 1.5)` | 0.5 | global scale, then clip |
 | gamma | `U(0.4, 2.5)`, log-symmetric | 0.5 | `(.)^gamma`, then clip |

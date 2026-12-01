@@ -288,7 +288,7 @@ class PoolBatcher:
             if self.colour_aug and not self.exact_photo:
                 hm = self.rng.random(n) < 0.5
                 if hm.any():
-                    hue_v[hm] = np.deg2rad(self.rng.uniform(-40.0, 40.0, size=int(hm.sum())))
+                    hue_v[hm] = np.deg2rad(self.rng.uniform(-25.0, 25.0, size=int(hm.sum())))
                     hused[hm] = 1.0
                 sm = self.rng.random(n) < 0.5
                 if sm.any():
@@ -410,7 +410,7 @@ class PoolBatcher:
             if self.colour_aug and not self.exact_photo:
                 g2 = self.rng.random(n) < 0.5
                 if g2.any():
-                    hue_v[g2] = np.deg2rad(self.rng.uniform(-40.0, 40.0, size=int(g2.sum())))
+                    hue_v[g2] = np.deg2rad(self.rng.uniform(-25.0, 25.0, size=int(g2.sum())))
                     hused[g2] = 1.0
                 g2 = self.rng.random(n) < 0.5
                 if g2.any():

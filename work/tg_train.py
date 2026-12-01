@@ -307,7 +307,7 @@ class GPUData:
         the whole-image summary's means and variances); gamma is a power and only applies to the pixels.
 
         Ranges: tint U(0.8, 1.2), gain U(0.55, 1.5), gamma U(0.4, 2.5) (log-symmetric about 1; the old
-        0.7-1.45 could not darken or lift enough to be an illumination augmentation), hue U(-40, 40)
+        0.7-1.45 could not darken or lift enough to be an illumination augmentation), hue U(-25, 25)
         degrees, saturation U(0.4, 1.6). Gain followed by a clip plus a gamma is how a contrast curve is
         produced from these primitives, which is what the AM_BP canary pair needs.
 
@@ -345,7 +345,7 @@ class GPUData:
             if colour_aug and not exact_photo:
                 hm = rng.random(n) < 0.5
                 if hm.any():
-                    hue[hm] = np.deg2rad(rng.uniform(-40.0, 40.0, size=int(hm.sum()))).astype(np.float32)
+                    hue[hm] = np.deg2rad(rng.uniform(-25.0, 25.0, size=int(hm.sum()))).astype(np.float32)
                     hused[hm] = 1.0
                 sm = rng.random(n) < 0.5
                 if sm.any():
