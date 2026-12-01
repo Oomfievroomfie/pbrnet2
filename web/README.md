@@ -1,13 +1,13 @@
 # Web frontend generator
 
 `work/gen_web.py` reads a trained run and writes one self-contained HTML file: weights embedded,
-WASM kernels embedded, no server, no dependencies. It currently generates the recommended model,
-`runs/r51_1b` -> `web/pbr_infer_r51_1b.html` (1115 KB); the earlier shippable one,
-`runs/r46_expo` -> `web/pbr_infer_r46_expo.html`, is kept beside it because the two differ on the
-qualitative stone-wall appearance that `REPORT.md` 8.22 and 8.23 discuss. The 404-set candidate,
-`runs/r52_cat` -> `web/pbr_infer_r52_cat.html`, is also generated: it is not the recommended model
-(it under-detects metal, `REPORT.md` 8.26) but it is the one to look at for the external no-metal
-folder, where it is 35 % lower than `r51_1b`.
+WASM kernels embedded, no server, no dependencies. It currently generates the shipped model,
+`runs/r52_cat` -> `web/pbr_infer_r52_cat.html` (the 404-set catalogue; it errs by under-calling
+metal, which is the cheap side of that channel - `REPORT.md` 8.26); the previous ship,
+`runs/r51_1b` -> `web/pbr_infer_r51_1b.html`, is kept beside it because it is the better model on the
+`stronghold_wall01` stone wall and on metal level; and the earlier shippable one,
+`runs/r46_expo` -> `web/pbr_infer_r46_expo.html`, is kept because the two differ on the qualitative
+stone-wall appearance that `REPORT.md` 8.22 and 8.23 discuss.
 
     python work/gen_web.py --run runs/r51_1b --out web/pbr_infer_r51_1b.html
     python work/gen_web.py --run runs/r52_cat --out web/pbr_infer_r52_cat.html

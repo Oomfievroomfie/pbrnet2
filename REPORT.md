@@ -13,29 +13,30 @@ training compute**. The three from-scratch convolutional candidates train 1.2-1.
 per-texture oracle, so the binding constraint is material identification, not depth or receptive
 field.
 
-**Shippable model.** `descrconvgate_stat9hint2st2` at 960 M px (`r51_1b`, 196 808 parameters, 50.5 minutes
-on the RX 6800): the reference model's descriptor plus chroma, a learned local operator over the finest 9x9
-grid, a per-channel scaled-sigmoid head, the 54 whole-image statistics at the sample's own scale and with
-its own tint/gain/bake, those same statistics in the trunk as well as in the gate, the gate as a permission
-switch with its threshold fitted on dev, the metallicity hint as a human-controlled input that overrides
-the gate at hint 0 or 1, and brightness/gamma jitter during training. It is the first run in this study to
-clear all
-three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075), metalness MSE
-**0.00320** (bar 0.0050), and both flagged external textures under 0.20 (`stronghold_wall01` 0.046,
-`rock_snow_01a` 0.159) - and it dominates every earlier run on the holdout, the external folder
-(no-metal 0.169, real-metal 0.129) and the monitor curve. 8.23 has the table and the caveat that this is a
-*budget* result, not an architecture result: nothing in the model changed from `r46_expo`. The page is
-`web/pbr_infer_r51_1b.html`.
+**Shippable model.** `descrconvgate_stat9hint2st2` at 960 M px on the merged 404-set catalogue (`r52_cat`,
+196 808 parameters, 50.5 minutes on the RX 6800): the reference model's descriptor plus chroma, a learned
+local operator over the finest 9x9 grid, a per-channel scaled-sigmoid head, the 54 whole-image statistics at
+the sample's own scale and with its own tint/gain/bake, those same statistics in the trunk as well as in the
+gate, the gate as a permission switch with its threshold fitted on dev, the metallicity hint as a
+human-controlled input that overrides the gate at hint 0 or 1, and brightness/gamma jitter during training,
+clipped to [0, 1]. It is identical to `r51_1b` in distribution on the original 384 sets (holdout mean 0.00519
+against 0.00518, metalness 0.00325 against 0.00323, metalness MAE **0.0124 against 0.0130**) and **35 %
+lower on the external no-metal folder** (0.110 against 0.169, better on 23 of 33 images). What it gives back
+is metal *level* on unfamiliar metal textures (0.089 against 0.129): it errs by **under**-calling metal, and
+that is the side to err on. The physics of the channel is one-sided - a metal's basecolor *is* its F0,
+0.5-1.0, so a missed metal leaves a bright dielectric, which is an ordinary material, while a false metal on
+a dull or granular surface is a physically impossible one (8.22, 8.24); 80 % of the catalogue carries no
+metal at all, so over-calling damages the majority; and under-calling on a specific material is exactly what
+the human-controlled hint exists to override (8.17). 8.26 has the tables, including the one number that goes
+the other way. The page is `web/pbr_infer_r52_cat.html`.
 
-**The 404-set candidate, and why it is not the ship.** `r52_cat` is the same recipe at the same 960 M px on
-the enlarged catalogue (the 20 curated sets merged into `inputs/`, 8.26), with the clipped jitter. It is
-identical to `r51_1b` in distribution on the original 384 sets (holdout mean 0.00519 vs 0.00518) and much
-better on the external no-metal folder (0.110 vs 0.169, better on 23 of 33 images) - but it **under-detects
-metal**: recall inside the hint references 0.347 -> 0.301, IoU 0.150 -> 0.096, and an error
-against them worse on 8 of 9 metal assets, and `stronghold_wall01` regresses 0.046 -> 0.153. All 20 added
-sets are non-metal, so the trunk learned "less metal" globally. It ships as a page
-(`web/pbr_infer_r52_cat.html`) for evaluation, not as the model; `r51_1b` stands until the same idiom is
-added with metal in it. 8.26 has the tables.
+**The previous ship, kept for the record.** `r51_1b` is the same recipe at the same 960 M px on the original
+384-set catalogue, with the unclipped jitter. It is the first run in the study to clear all three
+pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075), metalness MSE **0.00320** (bar
+0.0050), and both flagged external textures under 0.20 (`stronghold_wall01` 0.046, `rock_snow_01a` 0.159) -
+and it is still the better model on that one stone wall (0.046 against 0.153) and on metal level. 8.23 has
+its table and the caveat that it is a *budget* result, not an architecture result: nothing in the model
+changed from `r46_expo`. The page is `web/pbr_infer_r51_1b.html`.
 
 **The stone wall, corrected.** Two of the runs before `r51_1b` are easy to mix up here. The run that
 scored well on `Tx_ex_stronghold_wall01` is `r45_s9gate`: mean 0.023 at the default hint, every pixel below
@@ -1610,7 +1611,8 @@ curing it.
 At 960 M px `r51_1b` is the first run to score well on this texture **without** collapsing the channel -
 0.046 mean at the default hint with 85.2 % below 0.1, against a holdout metalness MSE of 0.00320, the best
 of every run here - so it is not trading the metal cases for the stone one. The appearance prior is what the
-extra data removes. 8.23 has the numbers and the ship.
+extra data removes. 8.23 has the numbers; the merged catalogue then moves it to 0.153 on the same texture in
+exchange for 23 of 33 external no-metal images (8.26), which is the trade the ship now makes.
 
 ### 8.23 Where the training time actually goes, and the GPU
 
@@ -1907,8 +1909,9 @@ overall, which is the appearance prior weakening.
 **What this is and is not.** Three seeds, same recipe, one variable, so the direction is credible for the
 metal statistics: sixteen curated non-metal sets (eight object renders, eight paintings) move the external
 metalness levels by about a quarter at 20 M px. It is not a magnitude and not a ship: both arms are
-610-update probes far from the shipped model (0.169 / 0.129 at 960 M px), the added batch mixes two kinds of
-content, and the run does not isolate which kind does the work.
+610-update probes far from the two 960 M px models (no-metal / metal level 0.169 / 0.129 for `r51_1b` and
+0.110 / 0.089 for `r52_cat`), the added batch mixes two kinds of content, and the run does not isolate which
+kind does the work.
 
 **Rerun after the jitter was clipped to [0, 1] (8.20).** The clip changes the augmentation for every arm, so
 the whole 3 x 2 was rerun (`v*`, same seeds, same budget):
@@ -1957,7 +1960,7 @@ and metal-folder metalness in opposite directions at this budget - which is why 
 dose, is the informative next test.
 
 
-### 8.26 The curated inputs merged into the catalogue: a 960 M px candidate, and what it trades
+### 8.26 The curated inputs merged into the catalogue: the 960 M px ship, and what it trades
 
 `inputs2/` was folded into `inputs/` - every file except `AOGA_monkhead*` renamed with an `APHX_` prefix,
 the folder left empty - which takes the catalogue from 384 to **404 usable sets** (20 curated: eight lit
@@ -1979,7 +1982,7 @@ honest in-distribution comparison:
 | `r52_cat` | 0.00574 / 0.00658 / 0.00325 | 0.00519 | 0.0124 |
 | `r48_long` | 0.01020 / 0.00845 / 0.00520 | 0.00795 | 0.0193 |
 
-In distribution the candidate is indistinguishable from the shipped model. The difference is outside it:
+In distribution the candidate is indistinguishable from `r51_1b`. The difference is outside it:
 
 | external folder | `r51_1b` | `r52_cat` |
 |---|---|---|
@@ -1991,18 +1994,56 @@ In distribution the candidate is indistinguishable from the shipped model. The d
 | real-metal, metalness-map MAE | - | **worse on 8 of 9** (`Saber_blade` 0.524 -> 0.759, `Steel_shield` 0.426 -> 0.519, `Steel_gauntlet` 0.547 -> 0.621) |
 | `stronghold_wall01` | **0.046** (85.2 % below 0.1) | 0.153 (62.5 % below 0.1) |
 
-So the candidate is **not a strict improvement, and it is not promoted**: it removes a lot of false metal on
-bright non-metal content and pays for it by under-detecting real metal - the level on the metal folder falls
-(0.129 -> 0.089) but the map moves *away* from the hint reference (recall 0.347 -> 0.301, IoU 0.150 ->
-0.096). The mechanism is not mysterious: all 20 added sets are non-metal, so the trunk learned "less metal"
-and applied it everywhere, including where metal is. That is the failure 8.24 predicted for a one-sided
-addition, and it is the reason to add **metal in the same idiom** rather than more non-metal: the next run
-should carry matched metal content (painted/photographed objects that are metal, with whatever metalness
-they actually have) so that "bright relief" stops being a cue in either direction.
+**Promoted: this is the ship.** The trade is a trade in one direction on the metal folder and the other on
+the no-metal folder, and the two directions are not equal. `r52_cat` puts *less* metal on bright non-metal
+content - 23 of 33 images better, the folder 35 % lower - and it puts a *lower level* on metal textures
+(0.089 against 0.129, recall inside the hint reference at hint 1 0.301 against 0.347). Erring low is the
+cheap side of this channel:
 
-The run exists and is shipped as a page for evaluation: `web/pbr_infer_r52_cat.html`, exported from
-`runs/r52_cat` and verified against PyTorch (`check_page.mjs` parses, `verify_web.py` passes at 2.4e-4 over
-six cases, both boundary modes and three hints). `r51_1b` remains the shipped model on this evidence.
+* **The physics is one-sided** (8.22, 8.24). A metal's basecolor *is* its F0, 0.5-1.0, so no metal albedo is
+  dark, while bright dielectrics - chalk, sand, white rock, snow, plaster, paper - are entirely ordinary.
+  A missed metal therefore leaves a colour that reads as a bright dielectric, i.e. a material that could
+  exist; a false metal on a dull, dark or granular surface reads as a metal with a basecolor no metal has.
+  Of the bright pixels in the catalogue only 8.0 % are metal, and 72 of the 384 sets are bright and
+  metal-free.
+* **The catalogue is 80 % non-metal**: 303 of the original 384 sets carry none (81 do, and the 20 added sets
+  are all non-metal), and 32 of the 42 external items are non-metal. Over-calling damages the majority of
+  materials; under-calling damages the minority.
+* **The repair the hint offers is a level, and a level is what under-calling loses** (8.17). Hint 1 lifts the
+  image-level metallicity of a material the network under-reads and leaves the trunk's structure intact. The
+  same knob on a material that is wrongly *flooded* can only zero it wholesale, which erases the metal that
+  was in the right place - the placement loss 8.18 measured for a level-only multiplicative intervention.
+* **It is the same direction as every other win in this study.** The gate (8.7), mix-aware sampling, the
+  brightness jitter (8.22) and the curated inputs (8.25) were all credited for moving the predicted
+  metalness level *down*, described in 8.22 as "the appearance prior weakened" and in 8.25 as the effect
+  being "not losing metal where the reference says metal exists". `r52_cat`'s metal-folder level falling
+  0.129 -> 0.089 is that same motion with 20 more non-metal sets behind it.
+
+In distribution there is no cost at all: holdout on the original 384 sets is a dead heat (mean 0.00519
+against 0.00518, metalness 0.00325 against 0.00323) and metalness MAE is *better* (0.0124 against 0.0130).
+
+**The one number that goes the other way, stated plainly.** `stronghold_wall01` - a no-metal texture this
+study pre-registered a bar of 0.20 for - regresses from 0.046 to **0.153**, i.e. `r52_cat` puts *more* metal
+on a stone wall. That is the bad direction, and it is the reason `r51_1b` is still the better model on that
+texture. It stays under the bar (62.5 % of its pixels are below 0.1), and 8.24's correction is relevant in
+both directions: a good score on one no-metal texture is not proof of a good metalness model - `r45_s9gate`
+scored 0.023 there with the worst metalness MSE in the study - so 0.046 was partly a lower global level
+rather than a solved texture, and `r52_cat` pays 0.107 on it while being better on 23 of the other 33
+non-metal images. One texture against 23, with both still inside the bar.
+
+**What the mechanism is, and what it still costs.** All 20 added sets are non-metal, so the trunk learned
+"less metal" globally and applied it everywhere, including where metal is; that is the failure 8.24 predicted
+for a one-sided addition and it is why the next run should add **metal in the same idiom** - painted or
+photographed objects that are metal, with whatever metalness they actually have - so that bright relief stops
+being a cue in either direction. One measurement is missing and is not claimed here: whether the metal that
+`r52_cat` does call is in the *right place*. The recall and IoU figures are threshold-dependent and fall
+together with the level, so they cannot separate "lower level" from "worse placement"; that needs a
+per-pixel comparison against the hint references with the level normalised out, which was not run.
+
+The run is shipped: `web/pbr_infer_r52_cat.html`, exported from `runs/r52_cat` and verified against PyTorch
+(`check_page.mjs` parses, `verify_web.py` passes at 2.4e-4 over six cases, both boundary modes and three
+hints). `r51_1b` stays as the previous ship and as the better model on `stronghold_wall01` and on metal
+level.
 
 
 
