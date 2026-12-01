@@ -26,6 +26,15 @@ three pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075
 *budget* result, not an architecture result: nothing in the model changed from `r46_expo`. The page is
 `web/pbr_infer_r51_1b.html`.
 
+**The 404-set candidate, and why it is not the ship.** `r52_cat` is the same recipe at the same 960 M px on
+the enlarged catalogue (the 20 curated sets merged into `inputs/`, 8.26), with the clipped jitter. It is
+identical to `r51_1b` in distribution on the original 384 sets (holdout mean 0.00519 vs 0.00518) and much
+better on the external no-metal folder (0.110 vs 0.169, better on 23 of 33 images) - but it **under-detects
+metal**: recall inside the operator masks 0.347 -> 0.301, IoU 0.150 -> 0.096, mask error worse on 8 of 9
+metal assets, and `stronghold_wall01` regresses 0.046 -> 0.153. All 20 added sets are non-metal, so the
+trunk learned "less metal" globally. It ships as a page (`web/pbr_infer_r52_cat.html`) for evaluation, not
+as the model; `r51_1b` stands until the same idiom is added with metal in it. 8.26 has the tables.
+
 **The stone wall, corrected.** Two of the runs before `r51_1b` are easy to mix up here. The run that
 scored well on `Tx_ex_stronghold_wall01` is `r45_s9gate`: mean 0.023 at the default hint, every pixel below
 0.1. It is good there because its metalness channel collapsed - that run used the statistics head's
@@ -1934,7 +1943,54 @@ and metal-folder metalness in opposite directions at this budget - which is why 
 dose, is the informative next test.
 
 
-## 9. Failure log
+### 8.26 The curated inputs merged into the catalogue: a 960 M px candidate, and what it trades
+
+`inputs2/` was folded into `inputs/` - every file except `AOGA_monkhead*` renamed with an `APHX_` prefix,
+the folder left empty - which takes the catalogue from 384 to **404 usable sets** (20 curated: eight lit
+object renders, twelve paintings; all non-metal, no metalness map anywhere) and the pool from 672 000 to
+**707 000 rows**. `work/inventory.py`, then `build_cache`/`build_flat`/`build_pool`/`build_stats`/
+`build_stats_scales`/`build_stats_baked` were rerun from scratch on the merged catalogue.
+
+**A reporting caveat first, because the merge breaks every older number's comparability.** `mon` is
+`sets[::16]` over the catalogue and `hold` draws from all sets, so both populations changed when the 20 sets
+were inserted (alphabetically, near the front). `r52_cat`'s monitor MSE of **0.00360** against `r51_1b`'s
+0.00489 is therefore **not** a comparison - the two numbers are means over different 24 materials - and the
+404-set holdout (0.00515 vs 0.00844) is worse than useless, because `r51_1b` never saw those 20 sets.
+`work/hold_base384.py` rebuilds the hold point list restricted to the original 384 sets, and that is the only
+honest in-distribution comparison:
+
+| | holdout, original 384 sets: r / ao / m | mean | metal MAE |
+|---|---|---|---|
+| `r51_1b` | 0.00584 / 0.00646 / 0.00323 | 0.00518 | 0.0130 |
+| `r52_cat` | 0.00574 / 0.00658 / 0.00325 | 0.00519 | 0.0124 |
+| `r48_long` | 0.01020 / 0.00845 / 0.00520 | 0.00795 | 0.0193 |
+
+In distribution the candidate is indistinguishable from the shipped model. The difference is outside it:
+
+| external folder | `r51_1b` | `r52_cat` |
+|---|---|---|
+| no-metal, predicted level (35 images) | 0.169 | **0.110** |
+| no-metal, per image | - | better on **23 of 33** (`Trollbone_cuirass08` 0.293 -> 0.019, `c_t_lady_01` 0.353 -> 0.108, `shirtcommon_1` 0.283 -> 0.063, `telv_wood03` 0.232 -> 0.023), worse on 5 |
+| real-metal, predicted level (10 images) | 0.129 | 0.089 |
+| real-metal, **recall inside the mask @hint1** | **0.347** | 0.301 |
+| real-metal, **IoU@0.5** | **0.150** | 0.096 |
+| real-metal, mask MAE | - | **worse on 8 of 9** (`Saber_blade` 0.524 -> 0.759, `Steel_shield` 0.426 -> 0.519, `Steel_gauntlet` 0.547 -> 0.621) |
+| `stronghold_wall01` | **0.046** (85.2 % below 0.1) | 0.153 (62.5 % below 0.1) |
+
+So the candidate is **not a strict improvement, and it is not promoted**: it removes a lot of false metal on
+bright non-metal content and pays for it by under-detecting real metal - the level on the metal folder falls
+(0.129 -> 0.089) but the map moves *away* from the operator's mask (recall 0.347 -> 0.301, IoU 0.150 ->
+0.096). The mechanism is not mysterious: all 20 added sets are non-metal, so the trunk learned "less metal"
+and applied it everywhere, including where metal is. That is the failure 8.24 predicted for a one-sided
+addition, and it is the reason to add **metal in the same idiom** rather than more non-metal: the next run
+should carry matched metal content (painted/photographed objects that are metal, with whatever metalness
+they actually have) so that "bright relief" stops being a cue in either direction.
+
+The run exists and is shipped as a page for evaluation: `web/pbr_infer_r52_cat.html`, exported from
+`runs/r52_cat` and verified against PyTorch (`check_page.mjs` parses, `verify_web.py` passes at 2.4e-4 over
+six cases, both boundary modes and three hints). `r51_1b` remains the shipped model on this evidence.
+
+
 
 | what was built | what the numbers said | why |
 |---|---|---|
