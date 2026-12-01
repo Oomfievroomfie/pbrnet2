@@ -2139,13 +2139,58 @@ to the gate. A canary built to catch per-image level memorisation is therefore *
 by any such model - which is the honest result, and it is why 8.16's protocol framing matters: in
 distribution, all 404 materials are training data and reading each one's level is legitimate.
 
-**What `--exact_photo` below does and does not do.** It fixes three real pairing defects in the auxiliary
-inputs. It does **not** touch the canary: the exact summary is still 100 % separable, so consistency and
-memorisation are independent problems and I should not have written them in one breath. Turning the
-augmentation down, which is what `--exact_photo` does, cannot be *the* answer for a memorisation symptom -
-the correct statement is that a whole-image summary makes the pair identifiable no matter how the pixels are
-augmented, and the only summaries exactly invariant to a monotone remap are order statistics at level 0
-(coarse octave statistics are box means, and a pointwise map does not commute with a box mean).
+**Correction: the contrast family is wider than I measured, and two ops were missing entirely.** I first
+fitted a single global `(gain, gamma)` to the pair's per-decile mean luma, got a structured residual, and
+concluded that no member of the family reaches BP3. That measurement was incomplete in three ways. Gain
+followed by a *clip* at 1 compresses the highlight end and gamma compresses or lifts the shadow end, so
+`(gain, gamma, clip)` is an S-curve generator, not a one-way power; the fit was on deciles of mean luma
+rather than per channel; and it was a fit to the *image*, not a measurement of what the network does.
+The operator's own test is the informative one: BP1 under high gain and high gamma makes the model grow a
+dark trim inside the armour edge in AO and a halo in roughness - partial BP3-like structure - so the family
+does reach that part of output space, and the pair is not out of reach to it.
+
+Two things were wrong with the jitter regardless of that, and both are fixed: **the gamma range
+(0.7-1.45) is too narrow to be an illumination augmentation at all**, and **there was no saturation or
+angular hue augmentation**, only a per-channel tint. The jitter is now
+
+| op | range | p | applied to the pixels as |
+|---|---|---|---|
+| tint | `U(0.8, 1.2)` per channel | 0.5 | per-channel scale |
+| hue | `U(-40, 40)` degrees about the grey axis | 0.5 | linear 3x3 rotation |
+| saturation | `U(0.4, 1.6)` | 0.5 | `grey + s (c - grey)`, luma-weighted |
+| gain | `U(0.55, 1.5)` | 0.5 | global scale, then clip |
+| gamma | `U(0.4, 2.5)`, log-symmetric | 0.5 | `(.)^gamma`, then clip |
+
+Tint, hue, saturation and gain are *linear* colour maps, so they compose into one 3x3 matrix per sample,
+and the summary can follow them exactly in its means (`A mean`) and in its standard deviations as far as
+the diagonal of the covariance goes (`sqrt(diag(A diag(var) A^T))`). Gamma and the clips are not linear and
+the summary cannot follow them; that residual is measured in `work/memo_diag.py` and reported rather than
+assumed away. Storing a full 3x3 covariance per octave instead of three standard deviations would make the
+linear part exact including the cross-terms - 81 numbers per set-scale instead of 54 - and is the next step
+if the residual turns out to matter.
+
+**Live hypothesis, not settled: the summary is fed somewhere with the capacity to decode it into an
+identity.** The trunk receives all 54 numbers as 54 columns of its first layer (54 -> 192, 10 368 weights),
+and 8.18/8.20 put them there on purpose. A canary measures that capacity as much as it measures the input,
+so consistency of the input does not exonerate the architecture. The variants to test are the 8.7 placement
+(summary to the gate only, `st1`), a bottlenecked summary (54 -> 4 -> trunk), and no summary in the trunk
+at all - each measured on the canary the way this section says to measure it: the pair's maps, per image
+and per channel, at 1:1.
+
+**Correction to the A/B below: it compares two augmentation strategies on aggregate holdout numbers, which
+is the comparison the canary pair exists to make meaningless.** A model that memorises BP1 and BP3 scores
+better on any pooled MSE/MAE than one that does not, so those columns cannot rank the `--exact_photo` arm
+against the shipped one. The table stands as evidence that the exact path trains and does not collapse, not
+as evidence that it is better. Ranking the two needs the pair's maps, per channel at 1:1, which is
+`work/canary_maps.py` and is not yet run across enough configurations to rank anything.
+
+**How to measure this pair, now written into `AGENTS.md` section 2.** The pair is intentionally ill-posed:
+two inputs that differ only by a contrast curve, with crossing targets, cannot both be reproduced by a model
+that is not memorising them. So any pooled performance number is contaminated by it - memorising scores
+better, generalising scores worse - and aggregate metrics are only comparable across *seeds, training lengths
+and additions of unique inputs*, where the canary contributes the same distortion to both arms. Comparing an
+augmentation strategy or a network structure requires the pair's maps, per image and per channel, at full
+resolution, and per-pixel behaviour.
 
 **Three ways the auxiliary inputs were NOT getting the same sample.** Separate from the above, and real: 
 

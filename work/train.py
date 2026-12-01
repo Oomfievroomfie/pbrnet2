@@ -79,6 +79,31 @@ def gauss_kernel(sigma=1.3, r=2):
 BLUR = gauss_kernel()
 
 
+def colour_matrix(tint, gain, hue, hused, sat, sused):
+    """Per-sample 3x3 linear colour map, saturation @ hue @ diag(tint*gain), flattened to (n, 9).
+
+    Mirror of `work/tg_train.py:colour_matrix` - identical arithmetic, kept in both trainers because the
+    device one must not import torch and this one must not import tinygrad. Linear colour maps commute with
+    a box pyramid, so the whole-image summary follows them in its means (A m) and, as far as the covariance
+    diagonal goes, in its variances (sum_j A_ij^2 var_j). Hue rotates about the grey axis and preserves
+    luma; saturation mixes toward luma grey.
+    """
+    n = tint.shape[0]
+    eye = np.eye(3, dtype=np.float32)
+    D = np.zeros((n, 3, 3), np.float32)
+    di = np.arange(3)
+    D[:, di, di] = tint * gain[:, None]
+    c, s = np.cos(hue), np.sin(hue)
+    J = np.full((3, 3), 1.0 / 3.0, np.float32)
+    K = np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]], np.float32) / np.sqrt(3.0)
+    H = c[:, None, None] * eye[None] + (1.0 - c)[:, None, None] * J[None] + s[:, None, None] * K[None]
+    w = np.array([0.299, 0.587, 0.114], np.float32)
+    S = sat[:, None, None] * eye[None] + (1.0 - sat)[:, None, None] * w[None, None, :]
+    H = np.where(hused[:, None, None] > 0, H, eye[None])
+    S = np.where(sused[:, None, None] > 0, S, eye[None])
+    return (S @ H @ D).reshape(n, 9).astype(np.float32)
+
+
 class PoolBatcher:
     """Draws augmented (descriptor, target) batches from the precomputed baseline pool."""
 
@@ -197,6 +222,8 @@ class PoolBatcher:
         self.tint_p = cfg.get("tint_p", 0.5)
         self.hint_p = cfg.get("hint_p", 0.5)
         self.dihedral = cfg.get("dihedral", True)
+        # saturation and angular hue: linear colour maps, applied to the samples and to the summary
+        self.colour_aug = bool(cfg.get("colour_aug", True))
         self.fast_batch = bool(cfg.get("fast_batch"))
         # flat gather index for each dihedral permutation: the sample block is 223 RGB samples laid out
         # as (223, 3), so permuting samples is a gather of 669 numbers, not a channel permute + copy
@@ -242,6 +269,10 @@ class PoolBatcher:
 
         # photometric jitter, same draw order and same bounds as sample()
         gain_v = np.ones(n, dtype=np.float32)
+        hue_v = np.zeros(n, dtype=np.float32)
+        sat_v = np.ones(n, dtype=np.float32)
+        hused = np.zeros(n, dtype=np.float32)
+        sused = np.zeros(n, dtype=np.float32)
         if self.expo:
             gain_hi = 1.0 if self.exact_photo else 1.5
             gm = self.rng.random(n) < 0.5
@@ -251,20 +282,27 @@ class PoolBatcher:
                 gain_v[gm] = gv[:, 0, 0]
             mm = self.rng.random(n) < 0.5
             if mm.any():
-                gam = self.rng.uniform(0.7, 1.45, size=(int(mm.sum()), 1, 1)).astype(np.float32)
-                if self.exact_photo:
-                    gam[:] = 1.0            # drawn to keep the RNG in step; not applied
-                else:
-                    flat = rgb.reshape(n, -1)
-                    rows = np.flatnonzero(mm)
-                    sub = flat[rows]
-                    np.clip(sub, 0.0, None, out=sub)
-                    np.power(sub, gam.reshape(-1, 1), out=sub)
-                    np.clip(sub, 0.0, 1.0, out=sub)
-                    flat[rows] = sub
-                    if not self.warned_gamma:
-                        print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
-                        self.warned_gamma = True
+                gam = self.rng.uniform(0.4, 2.5, size=(int(mm.sum()), 1, 1)).astype(np.float32)
+                if not self.exact_photo:
+                    rgb[mm] = np.clip(np.clip(rgb[mm], 0.0, None) ** gam, 0.0, 1.0)
+            if self.colour_aug and not self.exact_photo:
+                hm = self.rng.random(n) < 0.5
+                if hm.any():
+                    hue_v[hm] = np.deg2rad(self.rng.uniform(-40.0, 40.0, size=int(hm.sum())))
+                    hused[hm] = 1.0
+                sm = self.rng.random(n) < 0.5
+                if sm.any():
+                    sat_v[sm] = self.rng.uniform(0.4, 1.6, size=int(sm.sum()))
+                    sused[sm] = 1.0
+            else:
+                self.rng.random(n)
+                self.rng.random(n)
+            amix = colour_matrix(tint_v, gain_v, hue_v, hused, sat_v, sused)
+            if (hused > 0).any() or (sused > 0).any():
+                A = amix.reshape(n, 3, 3)
+                rgb = np.clip(np.einsum("bij,bnj->bni", A, rgb), 0.0, 1.0)
+        else:
+            amix = None
 
         hint[self.rng.random(n) < self.hint_p] = 0.5
 
@@ -286,6 +324,15 @@ class PoolBatcher:
             np.clip(g, 0.0, 1.0, out=g)          # same [0, 1] ceiling as the samples
             g *= gain_v[:, None]
             np.clip(g, 0.0, 1.0, out=g)
+            if amix is not None:
+                # the same linear colour map the samples got, on the summary: means exactly, standard
+                # deviations through the variances. Gamma and the clips cannot be followed; that
+                # residual is measured in work/memo_diag.py rather than assumed away.
+                A = amix.reshape(n, 3, 3)
+                s = g.reshape(n, 9, 2, 3)
+                mean = np.einsum("bij,bnj->bni", A, s[:, :, 0, :])
+                var = np.einsum("bij,bnj->bni", A * A, s[:, :, 1, :] ** 2)
+                g = np.stack([mean, np.sqrt(np.maximum(var, 1e-8))], 2).reshape(n, 54)
 
         x = np.empty((n, 672 + 27 + 54), dtype=np.float32)
         x[:, :3] = hint
@@ -342,6 +389,10 @@ class PoolBatcher:
         # Both are clipped to [0, 1]: the input at inference is an 8-bit image, so a gain can only
         # saturate, and without the clip the jitter fed the model values up to ~1.8 that cannot occur.
         gain_v = np.ones(n, dtype=np.float32)
+        hue_v = np.zeros(n, dtype=np.float32)
+        sat_v = np.ones(n, dtype=np.float32)
+        hused = np.zeros(n, dtype=np.float32)
+        sused = np.zeros(n, dtype=np.float32)
         gamma_used = False
         if self.expo:
             gain_hi = 1.0 if self.exact_photo else 1.5
@@ -352,10 +403,28 @@ class PoolBatcher:
                 gain_v[g] = gain[:, 0, 0]
             g = self.rng.random(n) < 0.5
             if g.any():
-                gam = self.rng.uniform(0.7, 1.45, size=(int(g.sum()), 1, 1)).astype(np.float32)
+                gam = self.rng.uniform(0.4, 2.5, size=(int(g.sum()), 1, 1)).astype(np.float32)
                 if not self.exact_photo:
                     rgb[g] = np.clip(np.clip(rgb[g], 0.0, None) ** gam, 0.0, 1.0)
                     gamma_used = True
+            if self.colour_aug and not self.exact_photo:
+                g2 = self.rng.random(n) < 0.5
+                if g2.any():
+                    hue_v[g2] = np.deg2rad(self.rng.uniform(-40.0, 40.0, size=int(g2.sum())))
+                    hused[g2] = 1.0
+                g2 = self.rng.random(n) < 0.5
+                if g2.any():
+                    sat_v[g2] = self.rng.uniform(0.4, 1.6, size=int(g2.sum()))
+                    sused[g2] = 1.0
+            else:
+                self.rng.random(n)
+                self.rng.random(n)
+            amix = colour_matrix(tint_v, gain_v, hue_v, hused, sat_v, sused)
+            if (hused > 0).any() or (sused > 0).any():
+                A = amix.reshape(n, 3, 3)
+                rgb = np.clip(np.einsum("bij,bnj->bni", A, rgb), 0.0, 1.0)
+        else:
+            amix = None
         # hint dropout
         hint[self.rng.random(n) < self.hint_p] = 0.5
         d = torch.from_numpy(np.concatenate([hint, rgb.reshape(n, -1)], 1))
@@ -381,6 +450,12 @@ class PoolBatcher:
                 np.clip(g, 0.0, 1.0, out=g)      # same [0, 1] ceiling as the samples
                 g *= gain_v[:, None]
                 np.clip(g, 0.0, 1.0, out=g)
+                if amix is not None:
+                    A = amix.reshape(n, 3, 3)
+                    s = g.reshape(n, 9, 2, 3)
+                    mean = np.einsum("bij,bnj->bni", A, s[:, :, 0, :])
+                    var = np.einsum("bij,bnj->bni", A * A, s[:, :, 1, :] ** 2)
+                    g = np.stack([mean, np.sqrt(np.maximum(var, 1e-8))], 2).reshape(n, 54)
                 if gamma_used and not self.warned_gamma:
                     print("  note: gamma jitter is not modelled in the fingerprint (only gain is)")
                     self.warned_gamma = True
@@ -597,8 +672,10 @@ def get_parser():
     p.add_argument("--expo", action="store_true", help="global gain/gamma jitter (illumination)")
     p.add_argument("--exact_photo", action="store_true",
                    help="photometric jitter restricted to ops the 54-number fingerprint can follow "
-                        "exactly (tint <= 1, gain <= 1, no gamma): every sample then carries the "
-                        "fingerprint it actually has, not a saturated or nonlinearly shifted one")
+                        "exactly (tint <= 1, gain <= 1, no gamma, no hue/saturation): every sample then "
+                        "carries the fingerprint it actually has, at the cost of the augmentation")
+    p.add_argument("--no_colour_aug", action="store_true",
+                   help="disable the saturation and angular-hue augmentation")
     p.add_argument("--blur_p", type=float, default=0.5,
                    help="probability of Gaussian-blurring the fine 9x9 patch augmentation")
     p.add_argument("--gate_lambda", type=float, default=0.0, help="weight of the per-material gate loss")

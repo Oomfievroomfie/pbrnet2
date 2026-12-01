@@ -297,16 +297,23 @@ class GPUData:
         return np.sort(self.idx[rng.integers(0, len(self.idx), n)])
 
     @staticmethod
-    def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False):
+    def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False, colour_aug=True):
         """Draw the per-sample augmentation.
 
-        `exact_photo` restricts the photometric jitter to ops the 54-number fingerprint can follow
-        *exactly*: a tint or gain above 1 saturates the sample at 1, and saturation is not linear, so
-        the fingerprint can no longer be derived from the unaugmented one; a gamma cannot be derived
-        at all. Those samples used to carry augmented pixels with an unaugmented fingerprint, which is
-        the pairing `head9` and the gate see every step (work/memo_diag.py measures it at up to 1.06 z,
-        against 0.17 z between two different materials). The draws are kept identical so the CPU and
-        device trainers stay in step.
+        Photometric family: per-channel tint, then a global gain, then an angular hue rotation about the
+        grey axis, then a saturation scale, then a gamma - all clipped to [0, 1] at each step, because the
+        input at inference is an 8-bit image. Tint, gain, hue and saturation are *linear* colour maps, so
+        they compose into one 3x3 matrix `amix` (applied to the sampled colours and, by the same matrix, to
+        the whole-image summary's means and variances); gamma is a power and only applies to the pixels.
+
+        Ranges: tint U(0.8, 1.2), gain U(0.55, 1.5), gamma U(0.4, 2.5) (log-symmetric about 1; the old
+        0.7-1.45 could not darken or lift enough to be an illumination augmentation), hue U(-40, 40)
+        degrees, saturation U(0.4, 1.6). Gain followed by a clip plus a gamma is how a contrast curve is
+        produced from these primitives, which is what the AM_BP canary pair needs.
+
+        `exact_photo` restricts the jitter to ops the 54-number summary can follow exactly (tint and gain
+        at most 1, no gamma, no hue, no saturation change). Its measured 0.00 z mismatch is what makes it
+        useful as a *consistency control*, not as a recipe: it costs the augmentation.
         """
         k = int(rng.integers(0, len(perms)))
         m = rng.random(n) < tint_p
@@ -318,6 +325,10 @@ class GPUData:
         gain = np.ones(n, np.float32)
         gmask = np.zeros(n, np.float32)
         gam = np.ones(n, np.float32)
+        hue = np.zeros(n, np.float32)
+        sat = np.ones(n, np.float32)
+        hused = np.zeros(n, np.float32)
+        sused = np.zeros(n, np.float32)
         if expo:
             gm = rng.random(n) < 0.5
             if gm.any():
@@ -325,17 +336,74 @@ class GPUData:
                 gain[gm] = rng.uniform(0.55, hi, size=(int(gm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
             mm = rng.random(n) < 0.5
             if mm.any():
-                gam[mm] = rng.uniform(0.7, 1.45, size=(int(mm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
+                gam[mm] = rng.uniform(0.4, 2.5, size=(int(mm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
                 if exact_photo:
                     gam[:] = 1.0                   # drawn to keep the RNG in step; not applied
                     gmask[:] = 0.0
                 else:
                     gmask[mm] = 1.0
+            if colour_aug and not exact_photo:
+                hm = rng.random(n) < 0.5
+                if hm.any():
+                    hue[hm] = np.deg2rad(rng.uniform(-40.0, 40.0, size=int(hm.sum()))).astype(np.float32)
+                    hused[hm] = 1.0
+                sm = rng.random(n) < 0.5
+                if sm.any():
+                    sat[sm] = rng.uniform(0.4, 1.6, size=int(sm.sum())).astype(np.float32)
+                    sused[sm] = 1.0
+            else:
+                rng.random(n)                      # keep the draw count identical
+                rng.random(n)
         hmask = (rng.random(n) < hint_p).astype(np.float32)
-        return k, tint, gain, gmask, gam, hmask
+        amix = colour_matrix(tint, gain, hue, hused, sat, sused)
+        return k, tint, gain, gmask, gam, hmask, amix
 
 
-def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B):
+def colour_matrix(tint, gain, hue, hused, sat, sused):
+    """Per-sample 3x3 linear colour map, saturation @ hue @ diag(tint*gain), flattened to (n, 9).
+
+    Every op here is linear in RGB, so it commutes with the box pyramid: the whole-image summary of the
+    augmented image has mean A m and covariance A C A^T. Storing only per-channel standard deviations means
+    the cross terms of C are unknown, so the summary follows the diagonals - sqrt(sum_j A_ij^2 var_j) - and
+    the off-diagonal part is an unmeasured residual (a full 3x3 covariance per octave would fix it: 81
+    numbers per set-scale instead of 54).
+
+    Hue: rotation about the grey axis, H = c I + (1-c) J + s K with J = 1/3 and K = (1/sqrt3) [[0,1,-1],
+    [-1,0,1], [1,-1,0]], which preserves luma. Saturation: mix toward luma grey, S = s I + (1-s) 1 w^T.
+    """
+    n = tint.shape[0]
+    eye = np.eye(3, dtype=np.float32)
+    D = np.zeros((n, 3, 3), np.float32)
+    di = np.arange(3)
+    D[:, di, di] = tint * gain[:, None]
+    c, s = np.cos(hue), np.sin(hue)
+    J = np.full((3, 3), 1.0 / 3.0, np.float32)
+    K = np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]], np.float32) / np.sqrt(3.0)
+    H = c[:, None, None] * eye[None] + (1.0 - c)[:, None, None] * J[None] + s[:, None, None] * K[None]
+    w = np.array([0.299, 0.587, 0.114], np.float32)
+    S = sat[:, None, None] * eye[None] + (1.0 - sat)[:, None, None] * w[None, None, :]
+    H = np.where(hused[:, None, None] > 0, H, eye[None])
+    S = np.where(sused[:, None, None] > 0, S, eye[None])
+    return (S @ H @ D).reshape(n, 9).astype(np.float32)
+
+
+def mat3(a9, x, B, square=False):
+    """Apply the (B, 9) row-major 3x3 `a9` to the last axis of `x` (B, N, 3), optionally squared."""
+    cols = [x[:, :, 0], x[:, :, 1], x[:, :, 2]]
+    outs = []
+    for i in range(3):
+        acc = None
+        for j in range(3):
+            k = a9[:, 3 * i + j].reshape(B, 1)
+            if square:
+                k = k * k
+            term = k * cols[j]
+            acc = term if acc is None else acc + term
+        outs.append(acc)
+    return Tensor.stack(outs[0], outs[1], outs[2], dim=2)
+
+
+def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B, amix=None):
     """Everything the model receives, assembled on the device.
 
     Every argument here is a tensor that is already an input of the jitted graph, so there is no
@@ -350,6 +418,9 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B)
     # Without this 12-24 % of the sampled values sat above 1 (up to 1.8 with gain + gamma, 2.3 with tint).
     rgb = (rgb * tint.reshape(B, 1, 3)).clip(0, 1)
     rgb = (rgb * gain.reshape(B, 1, 1)).clip(0, 1)
+    if amix is not None:
+        # hue rotation and saturation: linear in RGB, clipped the same way as the rest
+        rgb = mat3(amix, rgb, B).clip(0, 1)
     powered = ((rgb ** gam.reshape(B, 1, 1))).clip(0, 1)
     gm = gmask.reshape(B, 1, 1)
     rgb = powered * gm + rgb * (1 - gm)
@@ -373,12 +444,22 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B)
         # inference is 8-bit, so a photometric op can only saturate
         g = (g * tint[:, data.ch_t]).clip(0, 1)
         g = (g * gain.reshape(B, 1)).clip(0, 1)
+        if amix is not None:
+            # the same linear colour map the pixels got, on the summary: means exactly (A m) and
+            # standard deviations through the variances (sqrt(diag(A diag(var) A^T))). The summary
+            # cannot follow a gamma or a clip, and those stay the known residual.
+            s = g.reshape(B, 9, 2, 3)
+            mean = mat3(amix, s[:, :, 0, :], B)
+            v = s[:, :, 1, :] * s[:, :, 1, :]                      # variances in
+            std = mat3(amix, v, B, square=True)                     # sum_j A_ij^2 var_j
+            std = (std.clip(1e-8, None) ** 0.5)
+            g = mean.reshape(B, 9, 1, 3).cat(std.reshape(B, 9, 1, 3), dim=2).reshape(B, 54)
 
     x = hint.cat(rgb.reshape(B, 669), chroma, g, dim=1)
     return x, data.tgt[sel].float(), data.has_metal_d[si].reshape(B, 1)
 
 
-def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
+def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
     """Independent numpy form of the same arithmetic, for the selftest."""
     B = len(sel)
     d = np.load(POOL / "desc.npy")[sel].astype(np.float32)
@@ -386,6 +467,9 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
     rgb = d[:, 3:][:, perms[k].astype(np.int64)].reshape(B, 223, 3)
     rgb = np.clip(rgb * tint[:, None, :], 0, 1)
     rgb = np.clip(rgb * gain[:, None, None], 0, 1)
+    if amix is not None:
+        A = np.asarray(amix, np.float32).reshape(B, 3, 3)
+        rgb = np.clip(np.einsum("bij,bnj->bni", A, rgb), 0, 1)
     powered = np.clip(rgb ** gam[:, None, None], 0, 1)
     rgb = powered * gmask[:, None, None] + rgb * (1 - gmask[:, None, None])
     hint = hint * (1 - hmask[:, None]) + 0.5 * hmask[:, None]
@@ -402,6 +486,13 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
     if data.stats_aug:
         g = np.clip(g * tint[:, CH], 0, 1)
         g = np.clip(g * gain[:, None], 0, 1)
+        if amix is not None:
+            A = np.asarray(amix, np.float32).reshape(B, 3, 3)
+            s = g.reshape(B, 9, 2, 3)
+            mean = np.einsum("bij,bnj->bni", A, s[:, :, 0, :])
+            var = np.einsum("bij,bnj->bni", A * A, s[:, :, 1, :] ** 2)
+            std = np.sqrt(np.maximum(var, 1e-8))
+            g = np.stack([mean, std], 2).reshape(B, 54)
     x = np.concatenate([hint, rgb.reshape(B, 669), chroma, g], 1).astype(np.float32)
     return x
 
@@ -410,12 +501,15 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms):
 def selftest(a, data, sd, perms, zero_idx, rng):
     B = 64
     sel = data.draw(B, rng)
-    k, tint, gain, gmask, gam, hmask = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
-                                                 a.exact_photo)
+    k, tint, gain, gmask, gam, hmask, amix = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
+                                                       a.exact_photo)
+    use_amix = a.expo and not a.exact_photo
+    amix_t = Tensor(amix) if use_amix else None
     x_dev = build_batch(data, Tensor(sel.astype(np.int32)), 0, Tensor(tint), Tensor(gain),
                         Tensor(gmask), Tensor(gam), Tensor(hmask),
-                        [Tensor(perms[k])], data.zero_idx, B)[0].numpy()
-    x_ref = numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms)
+                        [Tensor(perms[k])], data.zero_idx, B, amix_t)[0].numpy()
+    x_ref = numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms,
+                        amix if use_amix else None)
     print(f"batch builder: device vs numpy   max|diff| {np.abs(x_dev - x_ref).max():.2e}")
     for lo, hi, name in [(0, 3, "hint"), (3, 672, "samples"), (672, 699, "chroma"), (699, 753, "stats")]:
         print(f"  {name:8s} max|diff| {np.abs(x_dev[:, lo:hi] - x_ref[:, lo:hi]).max():.2e}")
@@ -652,11 +746,11 @@ def main():
         return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + np.cos(np.pi * t))
 
     @TinyJit
-    def train_step(sel, tint, gain, gmask, gam, hmask, flatperm, step, wf, mf, vf, *bn_in):
+    def train_step(sel, tint, gain, gmask, gam, hmask, amix, flatperm, step, wf, mf, vf, *bn_in):
         W = flat_unpack(wf)
         model.set_params(W)
         x, y, gt = build_batch(data, sel, 0, tint, gain, gmask, gam, hmask,
-                               [flatperm], data.zero_idx, B)
+                               [flatperm], data.zero_idx, B, amix)
         out, level = model.forward(x, train=True)
         d = (out - y).abs()
         near = (d < 0.1).float()
@@ -683,13 +777,15 @@ def main():
         for s in range(steps):
             ts = time.perf_counter()
             sel = data.draw(B, rng)
-            k, tint, gain, gmask, gam, hmask = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
-                                                         a.exact_photo)
+            k, tint, gain, gmask, gam, hmask, amix = data.picks(B, rng, perms, a.tint_p, a.hint_p,
+                                                               a.expo, a.exact_photo)
+            amix_t = Tensor(amix) if (a.expo and not a.exact_photo) else Tensor(
+                np.tile(np.eye(3, dtype=np.float32).reshape(9), (B, 1)))
             # small host arrays in, one graph out, no host wait: the weights, moments and BN running
             # statistics stay on the device (enqueue-and-continue), so the CPU builds the next batch
             # while the GPU works
             res = train_step(Tensor(sel.astype(np.int32)), Tensor(tint), Tensor(gain),
-                             Tensor(gmask), Tensor(gam), Tensor(hmask),
+                             Tensor(gmask), Tensor(gam), Tensor(hmask), amix_t,
                              perms_t[k], Tensor(opt.step_size(lr_at(s))), wf, mf, vf, *bn_dev)
             # ONE schedule and ONE wait per step. Realizing the five outputs separately costs four
             # extra device round trips and drops the batch-32768 step from 307 to 190 px/ms

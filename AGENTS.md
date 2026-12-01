@@ -49,10 +49,29 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **An augmentation is applied only if *every* input of the sample carries it.** Auxiliary inputs - a
   per-set statistics table, a prior head computed from it, the gate's input - are derived from the
   unaugmented material unless the augmentation is applied to them too, and a pair (augmented pixels,
-  unaugmented summary) cannot occur at inference. Only ops that commute with the summary can be applied:
-  a multiply is exact because a box pyramid is linear, a *saturation* is not, and a power never is. If the
-  summary cannot follow the op, drop the op or recompute the summary from the augmented sample - do not
-  approximate it. Measured failure and the fix: 8.27.
+  unaugmented summary) cannot occur at inference. Only ops that commute with the summary can be applied
+  exactly: a *linear* colour map (per-channel tint, gain, saturation, hue rotation) commutes with a box
+  pyramid's means and, given a covariance table, with its standard deviations; a *saturation at 1* (a clip)
+  does not, and a power never does. If the summary cannot follow the op, either recompute it from the
+  augmented sample or measure and report the mismatch - do not assume it away. 8.27.
+* **A per-image summary fed to a network with capacity is an identity channel.** A whole-image statistic
+  vector distinguishes two images that differ by nothing but a contrast curve, in every form tested
+  (absolute, ratio-normalised, recomputed exactly from the augmented image). Feeding it into a trunk with
+  10 k first-layer weights therefore hands the network a material ID, whatever the column is called -
+  "gate", "prior" or "context". Capacity for memorisation is a separate question from input consistency,
+  and it is the one that decides whether a canary trips.
+* **The dataset contains ill-posed items on purpose, and they contaminate aggregate performance numbers.**
+  The AM_BP1/AM_BP3 canary pair is built so that no non-memorising model can reproduce both targets: the
+  albedos differ only by a contrast curve and the targets cross. A model that memorises the pair therefore
+  scores *better* on any pooled MSE/MAE, and a model that generalises scores *worse* on it. Aggregate
+  performance numbers - holdout MSE, per-channel MAE, monitor values - are only comparable across **seeds,
+  training lengths and additions of unique inputs**, where the canary's contribution is the same in both
+  arms. To compare **augmentation strategies or network structures**, use the pair's maps: per image, per
+  channel, full resolution, side by side, plus per-pixel behaviour. Quoting "A beats B on holdout MSE"
+  between two recipes is quoting the canary's intended distortion. 8.27.
+* **No hypothesis is at 0 % or 100 %.** Every one of them remains updatable: a clean 0.00e+00 on one check
+  is a reason to look elsewhere next, not a proof, and "I verified this five times" is not a confidence
+  level. Keep the list of live suspects and re-test the cheap ones when a new symptom appears. 8.27.
 * **A device gather past the end of a tensor returns 0, not an exception.** Reading a stale table on the
   GPU is silent. Assert every auxiliary array's length against the pool at load, in every trainer: a
   shape mismatch is an error, a zero-filled read is a wrong number that trains for 50 minutes. 8.27.
