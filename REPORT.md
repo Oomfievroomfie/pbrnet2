@@ -1885,11 +1885,38 @@ overall, which is the appearance prior weakening.
 metal statistics: sixteen curated non-metal sets (eight object renders, eight paintings) move the external
 metalness levels by about a quarter at 20 M px. It is not a magnitude and not a ship: both arms are
 610-update probes far from the shipped model (0.169 / 0.129 at 960 M px), the added batch mixes two kinds of
-content, and the run does not isolate which kind does the work. The next rung - the same arms where the arms
-are models, and one arm per content group - is a run to choose, not a conclusion to draw.
-paintings as well as the original eight, and the test does not isolate which of the six did the work. The
-next rung - the same two arms where the arms are models, and one arm per added group - is a run to choose,
-not a conclusion to draw.
+content, and the run does not isolate which kind does the work.
+
+**Rerun after the jitter was clipped to [0, 1] (8.20).** The clip changes the augmentation for every arm, so
+the whole 3 x 2 was rerun (`v*`, same seeds, same budget):
+
+| arm | monitor best MSE | external no-metal level | external metal level | metal mask MAE |
+|---|---|---|---|---|
+| base 384, clipped | 0.0221 / 0.0200 / 0.0166 -> **0.02001** | 0.203 / 0.213 / 0.202 -> **0.2029** | 0.162 / 0.178 / 0.167 -> **0.1671** | 0.387 / 0.355 / 0.386 -> **0.3856** |
+| plus 400, clipped | 0.0193 / 0.0168 / 0.0174 -> **0.01736** | 0.158 / 0.160 / 0.166 -> **0.1597** | 0.142 / 0.130 / 0.127 -> **0.1304** | 0.363 / 0.367 / 0.371 -> **0.3673** |
+
+The new-data effect survives the fix and is unchanged in size: **no-metal 0.2029 -> 0.1597 (-21.3 %)** and
+**metal 0.1671 -> 0.1304 (-21.9 %)**, both with all three seeds improving and non-overlapping ranges; mask
+error 0.3856 -> 0.3673 (better in 2 of 3); monitor 0.02001 -> 0.01736 (better in 2 of 3).
+
+**Was clipping a regression or a feature at this budget? A small regression, on every metric, for the base
+arm:**
+
+| base arm | unclipped (`t*`) | clipped (`v*`) | change |
+|---|---|---|---|
+| monitor best MSE | 0.01730 | 0.02001 | +15.7 % worse |
+| external no-metal level | 0.1970 | 0.2029 | +3.0 % worse |
+| external metal level | 0.1664 | 0.1671 | flat (+0.4 %) |
+| metal mask MAE | 0.3663 | 0.3856 | +5.3 % worse |
+
+So the unclipped jitter was accidentally acting as a stronger anti-prior augmentation: by spending a fifth of
+its values above the range inference can present, it pushed the bright end further than a saturating 8-bit
+input ever could, and at 610 updates that helped. The plus arm is barely affected by the clip (no-metal
+0.1494 -> 0.1597, metal 0.1261 -> 0.1304), so the new inputs do not depend on it. The clip is still the right
+thing - a model that can be handed 1.8 at train time and only 1.0 at test time has a train/inference
+mismatch, and the direction of that mismatch is now measured rather than assumed - but at this budget it
+costs a few per cent, and whether it is a net regression at the budgets the report actually ships is
+untested.
 
 
 ## 9. Failure log
