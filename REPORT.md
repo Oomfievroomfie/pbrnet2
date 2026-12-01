@@ -2105,9 +2105,49 @@ image's identity and the model has learned to read each image's own output level
 fine enough to turn a contrast-only difference into a 0.4 background step in two channels. The structure of
 the map still comes from the pixels; the level does not.
 
-**Three ways the auxiliary inputs were NOT getting the same sample.** Every head that reads the fingerprint
-- the trunk's 54 extra columns, `head9`, and the gate - is fed a *transformed* table entry rather than the
-statistics of the augmented image, and three of those transforms were wrong:
+**Why the canary trips: the augmentation reaches the pixels and cannot reach the summary.** The obvious
+next question is whether the pair's *input distributions* overlap, because if they did, no function of the
+input could tell them apart and the model would be forced to one answer. Measured by sampling the trainer's
+own augmentation (tint, gain, gamma, dihedral, position) for both images and asking a linear classifier to
+predict which image a sample came from, per input block (`work/dist_overlap.py`, 5120 samples, chance is
+50 %):
+
+| input block | positions held out within the same draws | whole draws held out |
+|---|---|---|
+| descriptor (672 sampled colour numbers) | 58.1 % | **54.0 %** |
+| chroma (27) | 51.2 % | **51.3 %** |
+| the 54-number summary, as shipped | 100.0 % | **100.0 %** |
+| the 54-number summary, exact (of the augmented image) | 98.8 % | **100.0 %** |
+| ... ratio-normalised by level 0 | 100.0 % | 100.0 % |
+| ... log-ratio normalised | 100.0 % | 100.0 % |
+| ... std-shape only | 100.0 % | 100.0 % |
+| everything, with the shipped summary | 100.0 % | 100.0 % |
+| everything, with the exact summary | 98.4 % | 99.3 % |
+
+So **the augmentation is doing its job on the pixels**: at 54 % across draws the sampled colour field of
+`AM_BP1` and that of `AM_BP3` are statistically indistinguishable, which is exactly the overlap the pair was
+built to test. The whole-image summary is not: it identifies the image perfectly, in *every* form tried -
+as shipped, computed exactly from the augmented image, and normalised three different ways. That is not a
+tuning problem. Two images that differ by a contrast curve have genuinely different *shapes* of octave
+distribution, and any whole-image statistic of them differs; a per-sample scalar multiply cannot map one
+cloud onto the other, and neither can dividing the summary by its own level-0 brightness.
+
+**This is the correct answer to "the augmentation is not causing their input distributions to overlap":**
+it overlaps for everything except the one input that is a summary of the whole image. The model has an input
+whose entire purpose is to describe the image, and it gives that input to the trunk, to the frozen oracle and
+to the gate. A canary built to catch per-image level memorisation is therefore **tripped by construction**
+by any such model - which is the honest result, and it is why 8.16's protocol framing matters: in
+distribution, all 404 materials are training data and reading each one's level is legitimate.
+
+**What `--exact_photo` below does and does not do.** It fixes three real pairing defects in the auxiliary
+inputs. It does **not** touch the canary: the exact summary is still 100 % separable, so consistency and
+memorisation are independent problems and I should not have written them in one breath. Turning the
+augmentation down, which is what `--exact_photo` does, cannot be *the* answer for a memorisation symptom -
+the correct statement is that a whole-image summary makes the pair identifiable no matter how the pixels are
+augmented, and the only summaries exactly invariant to a monotone remap are order statistics at level 0
+(coarse octave statistics are box means, and a pointwise map does not commute with a box mean).
+
+**Three ways the auxiliary inputs were NOT getting the same sample.** Separate from the above, and real: 
 
 | augmentation | what the sample gets | what the fingerprint gets | distance, z units |
 |---|---|---|---|
