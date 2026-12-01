@@ -66,13 +66,15 @@ below are retrained without it; see section 1.
 
 | group | sets | with AO | with metalness | what it is |
 |---|---|---|---|---|
-| ambientCG-style, `<Name><NNN>#1K` | 241 | 181 | 30 | scanned/rendered PBR material sets, all maps from the same capture |
+| ambientCG-style, `<Name><NNN>#1K` | 241 | 181 | 30 | flat tiling PBR sets, **mostly procedural - Substance Designer graphs - with a minority of photographic scans** (the dataset's provenance; the manifest does not record which set is which, and no attempt was made to infer it per set); the maps are authored in the same graph, not measured |
 | hand-assembled, `AA*/AHM/AHT/AF_` | 112 | 85 | 64 | a photograph as albedo with the other maps paired to it by hand |
 | hand-assembled, `AC_*/AM_*` and one other | 31 | 26 | 8 | same, smaller batches |
 | **total** | **384** | **292** | **102** | |
 
-The 143 hand-assembled sets are 37 % of the catalogue but supply **64 of the 102 metalness maps**, so most
-of the metalness supervision is a human assigning metalness to a photograph, not a scanner measuring it.
+The 143 hand-assembled sets are 37 % of the catalogue but supply **64 of the 102 metalness maps**, and the
+ambientCG majority is procedural, so **essentially all of the metalness supervision in this study is
+authored by a person** - a hand-drawn mask on a photograph, or a node graph in Substance Designer. None of
+it is a measurement of a physical surface, which is why the label statistics in 8.24 matter.
 The external test folder is hand-painted game art, i.e. nearest in kind to the hand-assembled third, not to
 the ambientCG two-thirds. All maps are resampled to the albedo's resolution and cached as uint8, both per set
 (`data/cache/*.npz`, with a 64x64 thumbnail) and as two consolidated memmaps (`data/flat/*.npy`) that the
@@ -1664,17 +1666,18 @@ small? No training was run for this section (retraining was ruled out); every nu
 existing checkpoints plus evaluation of `copyrighted_nocommit/`, which is test-only.
 
 **0. What the training catalogue actually is.** This is not one library. It is two datasets that happen to
-be folder-alike, and an earlier draft of this section got that wrong by assuming "ambientCG-style scans"
+be folder-alike, and an earlier draft of this section got that wrong twice over - assuming one library,
+and assuming its majority were scans
 (now corrected in section 1, `work/data_provenance.py`, `work/data_prior.py`, sheets in `look/data_*.png`):
 
 | | sets | carry any metal | mean metal fraction | what a set is |
 |---|---|---|---|---|
-| ambientCG, `<Name><NNN>#1K` | 241 | **15** (6 %) | 0.031 | flat tiling scan, all maps from one capture; 30 have a metalness map and half of those are all zero |
+| ambientCG, `<Name><NNN>#1K` | 241 | **15** (6 %) | 0.031 | flat tiling PBR set, mostly procedural (Substance Designer graphs, not scans); 30 have a metalness map and half of those are all zero |
 | hand-assembled, `AA*/AHM/AHT/AF_/AC_/AM_` | 143 | **66** (46 %) | 0.183 | a photograph of an object, with a metalness map **drawn by hand** - mostly the object's silhouette or a region of it, white on black |
 
 Two facts follow and they drive everything below. **81 % of the metal-carrying sets are hand-assembled**, so
-the metalness supervision is overwhelmingly a human marking a region of a photograph, not a scanner
-measuring a tiling material. And that supervision is **coupled to brightness**: over the 81 metal-carrying
+the metalness supervision is overwhelmingly a person marking a region of a photograph, and the ambientCG
+majority is procedural rather than scanned - so **all** of it is authored, none of it measured. And that supervision is **coupled to brightness**: over the 81 metal-carrying
 sets the median correlation between albedo luminance and metalness is **+0.38**, and 41 % of them exceed
 +0.5, because in a photograph of a brass goblet or a steel gauntlet the bright, detailed object *is* the
 metal thing against a dark background.
@@ -1684,12 +1687,12 @@ means):
 
 | group | sets | roughness | AO | metalness |
 |---|---|---|---|---|
-| ambientCG scans | 241 | 0.00565 | 0.00572 | **0.00140** |
+| ambientCG (mostly procedural) | 241 | 0.00565 | 0.00572 | **0.00140** |
 | hand-assembled | 143 | 0.00601 | 0.00685 | **0.00624** |
 | metal-carrying | 81 | 0.00574 | 0.00672 | 0.01308 |
 | no metal | 303 | 0.00579 | 0.00598 | 0.00057 |
 
-Metalness is **4.5x worse on the hand-assembled half** than on the scans, and 23x worse on the 81
+Metalness is **4.5x worse on the hand-assembled half** than on the ambientCG half, and 23x worse on the 81
 metal-carrying sets than on the 303 that are metalness-zero - which is where the entire metalness problem
 lives, and where the supervision is a hand-drawn mask rather than a measurement. Roughness and AO differ by
 under 20 % between the halves, so this is not "object photographs are harder in general".
@@ -1748,7 +1751,7 @@ mechanism.
 
 What *does* separate them is which half of the catalogue the nearest neighbour comes from. 69 % of the
 external items have their nearest fingerprint neighbour in the hand-assembled third, and those items get
-**more** false metal than the ones whose neighbour is an ambientCG scan: 0.222 against 0.151 at `r51_1b`
+**more** false metal than the ones whose neighbour is an ambientCG set: 0.222 against 0.151 at `r51_1b`
 (0.288 against 0.161 at `r48_long`). Sitting nearer the object-photograph half pushes the output toward
 "metal", which is the same direction as that half's label structure. It is not explained by the neighbour's
 own metal content (correlation with the nearest neighbour's metal fraction is +0.04, and only 3 of the 14
@@ -1776,9 +1779,10 @@ not as "more materials" in the abstract. The two levers the data points to are:
   minority of bright non-metal objects against dark backgrounds. More files of that specific kind - a
   photograph of a non-metal object, rendered in the same style, with an all-zero metalness map - would
   attack the actual error, and is what the earlier `--expo` augmentation was approximating statistically.
-* **More *measured* tiling metalness, not more tiling scans.** 30 of the 241 ambientCG sets have a metalness
-  map and only 15 carry any metal; the other 211 are "no map, so 0.0", which is a negative label by absence
-  rather than by measurement. Metalness on flat materials is where the supervision is thinnest.
+* **Metalness maps on the flat/procedural half at all.** 30 of the 241 ambientCG sets have a metalness map
+  and only 15 carry any metal; the other 211 are "no map, so 0.0", a negative label by absence rather
+  than a statement that the material is non-metal. That is the thinnest part of the supervision, and it
+  is exactly where a procedural PBR set would normally ship one map per set.
 
 What is *not* indicated is a bigger library of ordinary materials: the error is uncorrelated with how novel
 a material is (probe 3), the model is far from a lookup table (probe 1), and 32x more pixels of the same 384
@@ -1792,6 +1796,8 @@ not improved in structure with budget (`mae@hint1` 0.345 at `r48_long`, 0.372 at
 probe 1's 94 % structure residual - a new material alone would not move that. And the provenance split here
 comes from folder naming and file layout, which is what the manifest records; it is not a claim about how
 each individual map was produced.
+
+| assuming what the training data was instead of reading it (8.24) | an analysis of memorisation and coverage was built on "387 ambientCG-style scan sets", and concluded that more ordinary PBR materials would not help. The catalogue is **two datasets** - 241 ambientCG sets (mostly procedural Substance Designer, not scans) and 143 hand-assembled sets of photographed objects with hand-drawn masks - and **81 % of the metal-carrying sets are the hand-assembled third**, whose labels couple brightness to metalness (median r +0.38) | step 1 is to look at the input distribution before reasoning from it: group the catalogue by layout, count the maps per group, and *look* at a contact sheet of each group (`work/data_provenance.py`, `work/data_sheets.py`, `look/data_*.png`). A provenance claim the manifest does not record has to come from the person who assembled the data, not from a plausible-sounding filename convention. Every conclusion that depended on the assumption was re-derived on the real composition, and the "more PBR materials" recommendation was withdrawn |
 
 ## 9. Failure log
 
