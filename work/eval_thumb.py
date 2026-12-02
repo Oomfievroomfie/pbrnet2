@@ -15,6 +15,9 @@ from train_thumb import evaluate, sample_materials
 PAIR = ("AM_BP1", "AM_BP3")
 
 
+# These are the old magnitude readings of the canary - own gap, swapped gap, mean absolute change when the
+# summary is exchanged. They measure how much the summary drives the map, not whether the map reproduces the
+# pair; work/canary_background.py is the test (REPORT.md 8.27, 8.33).
 @torch.no_grad()
 def canary(model, target_points=8192):
     images = []

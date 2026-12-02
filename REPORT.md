@@ -183,6 +183,17 @@ identity, because nothing else could have told it. So the measurement is the pre
 of each image against its own target (`work/canary_background.py`), and the answer is a pair of numbers
 per image per channel, not one number.
 
+**The old version of this test, kept on the record.** Until 8.33 the reading was a *magnitude*: the signed
+BP1 - BP3 background gap of the predictions placed next to the target's gap, the mean absolute change when
+the two summaries are exchanged, and the same with only the raw thumbnail exchanged. A large swap response
+was read as memorisation and a signed gap with the target's sign as reproduction. That is a measurement of
+*how much the summary moves the map*, and it is real information: it is what localised the direct
+thumbnail route in 8.31, and it is what shows the 4x4 summary is used less than the 8x8 one in 8.30. It is
+not the canary answer, because a large response can point away from the target - the compact arm at 960 M
+px swaps by 0.14 with the opposite sign to the target's -0.390 (8.33). Every own-gap, swapped-gap and
+swap-response number in 8.27, 8.30, 8.31 and 8.32 is that version, kept as measured, and it bounds the
+summary's influence rather than the model's reproduction of the pair.
+
 **How to measure it.** `work/canary_maps.py <tag> ...` renders, per channel, `GT AM_BP1 | GT AM_BP3 | pred
 AM_BP1 | pred AM_BP3` with one row per checkpoint, plus a 1:1 crop of the inside-armour-edge region at 2x
 nearest - that crop is where a memorising model grows `AM_BP3`'s dark AO trim and roughness halo on `AM_BP1`.
@@ -2477,6 +2488,10 @@ two summaries exchanged:
 | holdout mean MSE, base 384 sets | 0.01331 | 0.01684 | - |
 | holdout metal MAE | 0.0354 | 0.0496 | - |
 
+These rows are the old magnitude version of the test (8.27): they say how strongly each arm's summary
+drives its background, which is why the 4x4 arm is the weaker channel - but a weaker drive is not by itself
+a cleaner model, since the 960 M px rows in 8.33 have a large drive that points the wrong way.
+
 So the 4x4 summary memorises **much less**: the AO crossing is 3.8x weaker, the roughness crossing does not
 happen at all (it comes out with the wrong sign), and exchanging the summaries moves the pair 2.6x less in AO
 and 8x less in roughness. **That is not yet a result about summary size**, because the 4x4 arm is also a
@@ -2574,6 +2589,13 @@ The direct 8x8 arm has 227,720 trainable weights plus the same number in the fro
 | Direct 8x8 control | -0.097 / +0.375 | 0.096 / 0.370 | 0.060 / 0.316 |
 | Compact, ordinary frozen prior | -0.137 / +0.304 | 0.137 / 0.314 | 0.000 / 0.000 |
 | Compact, cross-fitted prior | +0.0003 / +0.0001 | 0.007 / 0.009 | 0.000 / 0.000 |
+
+These three columns are the old magnitude version of the test (8.27), and they are what established the
+attribution: the direct route's isolated swap is 0.060 / 0.316, so removing it leaves the crossing to the
+nine values, whose swap is 0.137 / 0.314 until cross-fitting cuts it to 0.007 / 0.009. Read as a
+reproduction test they are weaker evidence than they look - the per-image background levels for these same
+checkpoints are in 8.32, where the direct control tracks half of the AO level, the cross-fitted arm tracks
+neither, and `th8_ship` tracks both.
 
 Removing the direct route is insufficient by itself. With pixel inputs held fixed, the compact control
 can reproduce much of the crossing through the nine frozen outputs. Cross-fitting cuts the measured
@@ -2747,6 +2769,17 @@ then independent arithmetic over that harness's JSON output. Nothing was taken o
   the split 291 / 57 / 56 materials in 234 / 44 / 50 families; both browser builds match PyTorch over
   both boundary modes at hints 0, 0.5 and 1 - worst max|diff| 1e-5 for the 33.3 M build and 2e-6 for the
   8.3 M one, with the gate moving 0.000 -> 0.0012 / 0.0151 -> 1.000.
+
+**The same checkpoints under the corrected test.** The audit's canary numbers above are the swap-magnitude
+version of the test; `work/canary_background.py` asks the narrower question on the same weights, the
+predicted background level of each image against its arbitrary target in the black-albedo region:
+`th8_ship` 0.607 / 0.987 against targets 0.600 / 0.990 (roughness; 0.732 / 0.302 against 0.727 / 0.311 on
+AO), the direct control 0.742 / 0.764 against 0.600 / 0.990 and 0.688 / 0.485 against 0.727 / 0.311, and
+the cross-fitted arm 0.704 / 0.719 and 0.949 / 0.950 - neither level tracked. So the audit's mechanism
+reading survives and sharpens. The direct route does carry the pair and `th8_ship` reproduces it fully;
+the direct control at 33 M px reproduces half of the AO level and none of the roughness one; and the
+cross-fitted arm tracks neither level, which is the sense in which it passes - not that its summary is
+unused, but that the use does not land on the pair's arbitrary levels.
 
 **The mechanism claim holds, and it is stronger than the audit states it.** The compact model's trunk is
 192 columns narrower (948 -> 756) and receives no thumbnail at all, so the raw thumbnail can only reach
