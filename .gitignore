@@ -27,16 +27,13 @@ __pycache__/
 *.pyc
 
 # --- regenerable render products ----------------------------------------------------
-# The per-map strips and albedo references are produced by work/render.py; the
-# `*_all.png` contact sheets are kept because they are the qualitative evidence.
-outputs/*_albedo.png
-outputs/*_roughness.png
-outputs/*_AO.png
-outputs/*_metalness.png
-outputs_r7/*_albedo.png
-outputs_r7/*_roughness.png
-outputs_r7/*_AO.png
-outputs_r7/*_metalness.png
+# Contact sheets, comparison strips, difference panes and canary maps are all produced from `inputs/` plus a
+# checkpoint by work/render.py, work/cmp.py, work/diffpane.py, work/canary_maps.py and friends. They were
+# 76 MB of the tree for no benefit: they stay on disk as evidence, and the recipe to regenerate them belongs
+# in REPORT.md, not in git. `look/newtest/` was already ignored above for the stronger reason.
+look/
+outputs/
+outputs_r7/
 
 # --- scratch ------------------------------------------------------------------------
 work/corner_albedo.png
