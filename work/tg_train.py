@@ -382,27 +382,23 @@ class GPUData:
                 rng.random(n)                      # keep the draw count identical
                 rng.random(n)
         hmask = (rng.random(n) < hint_p).astype(np.float32)
-        amix = colour_matrix(tint, gain, hue, hused, sat, sused)
+        amix = colour_matrix(hue, hused, sat, sused)
         return k, tint, gain, gmask, gam, hmask, amix
 
 
-def colour_matrix(tint, gain, hue, hused, sat, sused):
-    """Per-sample 3x3 linear colour map, saturation @ hue @ diag(tint*gain), flattened to (n, 9).
+def colour_matrix(hue, hused, sat, sused):
+    """Per-sample 3x3 hue-and-saturation map, saturation @ hue, flattened to (n, 9).
 
-    Every op here is linear in RGB, so it commutes with the box pyramid: the whole-image summary of the
-    augmented image has mean A m and covariance A C A^T. Storing only per-channel standard deviations means
-    the cross terms of C are unknown, so the summary follows the diagonals - sqrt(sum_j A_ij^2 var_j) - and
-    the off-diagonal part is an unmeasured residual (a full 3x3 covariance per octave would fix it: 81
-    numbers per set-scale instead of 54).
+    Tint and gain are NOT part of this matrix: they are applied to the pixels and to the thumbnail
+    separately, as scalar multiplies, exactly as before the thumbnail existed. Folding them in here as well
+    applied each of them twice (tint up to 1.44, gain up to 2.25 of the intended range), which
+    `work/check_thumb_aug.py` caught as rows whose thumbnail moved although no op had been drawn.
 
     Hue: rotation about the grey axis, H = c I + (1-c) J + s K with J = 1/3 and K = (1/sqrt3) [[0,1,-1],
     [-1,0,1], [1,-1,0]], which preserves luma. Saturation: mix toward luma grey, S = s I + (1-s) 1 w^T.
     """
-    n = tint.shape[0]
+    n = hue.shape[0]
     eye = np.eye(3, dtype=np.float32)
-    D = np.zeros((n, 3, 3), np.float32)
-    di = np.arange(3)
-    D[:, di, di] = tint * gain[:, None]
     c, s = np.cos(hue), np.sin(hue)
     J = np.full((3, 3), 1.0 / 3.0, np.float32)
     K = np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]], np.float32) / np.sqrt(3.0)
@@ -411,7 +407,7 @@ def colour_matrix(tint, gain, hue, hused, sat, sused):
     S = sat[:, None, None] * eye[None] + (1.0 - sat)[:, None, None] * w[None, None, :]
     H = np.where(hused[:, None, None] > 0, H, eye[None])
     S = np.where(sused[:, None, None] > 0, S, eye[None])
-    return (S @ H @ D).reshape(n, 9).astype(np.float32)
+    return (S @ H).reshape(n, 9).astype(np.float32)
 
 
 def mat3(a9, x, B, square=False):

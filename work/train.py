@@ -79,20 +79,17 @@ def gauss_kernel(sigma=1.3, r=2):
 BLUR = gauss_kernel()
 
 
-def colour_matrix(tint, gain, hue, hused, sat, sused):
-    """Per-sample 3x3 linear colour map, saturation @ hue @ diag(tint*gain), flattened to (n, 9).
+def colour_matrix(hue, hused, sat, sused):
+    """Per-sample 3x3 hue-and-saturation map, saturation @ hue, flattened to (n, 9).
 
     Mirror of `work/tg_train.py:colour_matrix` - identical arithmetic, kept in both trainers because the
-    device one must not import torch and this one must not import tinygrad. Linear colour maps commute with
-    a box pyramid, so the whole-image summary follows them in its means (A m) and, as far as the covariance
-    diagonal goes, in its variances (sum_j A_ij^2 var_j). Hue rotates about the grey axis and preserves
-    luma; saturation mixes toward luma grey.
+    device one must not import torch and this one must not import tinygrad. Tint and gain are NOT folded in
+    here: they are applied separately as scalar multiplies, as they were before. Folding them in as well
+    applied each of them twice, which `work/check_thumb_aug.py` caught as rows that moved when no op had
+    been drawn. Hue rotates about the grey axis and preserves luma; saturation mixes toward luma grey.
     """
-    n = tint.shape[0]
+    n = hue.shape[0]
     eye = np.eye(3, dtype=np.float32)
-    D = np.zeros((n, 3, 3), np.float32)
-    di = np.arange(3)
-    D[:, di, di] = tint * gain[:, None]
     c, s = np.cos(hue), np.sin(hue)
     J = np.full((3, 3), 1.0 / 3.0, np.float32)
     K = np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]], np.float32) / np.sqrt(3.0)
@@ -101,7 +98,7 @@ def colour_matrix(tint, gain, hue, hused, sat, sused):
     S = sat[:, None, None] * eye[None] + (1.0 - sat)[:, None, None] * w[None, None, :]
     H = np.where(hused[:, None, None] > 0, H, eye[None])
     S = np.where(sused[:, None, None] > 0, S, eye[None])
-    return (S @ H @ D).reshape(n, 9).astype(np.float32)
+    return (S @ H).reshape(n, 9).astype(np.float32)
 
 
 class PoolBatcher:
@@ -297,7 +294,7 @@ class PoolBatcher:
             else:
                 self.rng.random(n)
                 self.rng.random(n)
-            amix = colour_matrix(tint_v, gain_v, hue_v, hused, sat_v, sused)
+            amix = colour_matrix(hue_v, hused, sat_v, sused)
             if (hused > 0).any() or (sused > 0).any():
                 A = amix.reshape(n, 3, 3)
                 rgb = np.clip(np.einsum("bij,bnj->bni", A, rgb), 0.0, 1.0)
@@ -334,11 +331,13 @@ class PoolBatcher:
                 var = np.einsum("bij,bnj->bni", A * A, s[:, :, 1, :] ** 2)
                 g = np.stack([mean, np.sqrt(np.maximum(var, 1e-8))], 2).reshape(n, 54)
 
-        x = np.empty((n, 672 + 27 + 54), dtype=np.float32)
+        # 699 columns without a per-set summary (hint + rgb + chroma); the summary block is gone with the
+        # 54-number statistics (REPORT 8.28), so this path is only ever asked for that width now
+        assert not self.stats, "sample_fast does not build a summary block any more"
+        x = np.empty((n, 672 + 27), dtype=np.float32)
         x[:, :3] = hint
         x[:, 3:672] = rgb.reshape(n, 669)
         x[:, 672:699] = chroma
-        x[:, 699:753] = g
         ms = torch.from_numpy(self.msmooth[sel].astype(np.float32)) if self.msmooth is not None else None
         if getattr(self, "has_metal", None) is not None:
             self.last_gate = torch.from_numpy(self.has_metal[si]).view(-1, 1)
@@ -419,7 +418,7 @@ class PoolBatcher:
             else:
                 self.rng.random(n)
                 self.rng.random(n)
-            amix = colour_matrix(tint_v, gain_v, hue_v, hused, sat_v, sused)
+            amix = colour_matrix(hue_v, hused, sat_v, sused)
             if (hused > 0).any() or (sused > 0).any():
                 A = amix.reshape(n, 3, 3)
                 rgb = np.clip(np.einsum("bij,bnj->bni", A, rgb), 0.0, 1.0)
