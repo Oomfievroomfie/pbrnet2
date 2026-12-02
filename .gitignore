@@ -19,7 +19,7 @@ ignore/*
 !ignore/.gitkeep
 # `30` was a shell-redirect accident: a JSON dump of one sample's internals (statistics,
 # s9, gate value, descriptor, chroma, local features, logits) that landed in the repo root
-# and was committed in 090d06d. Removed. Redirect scripts must write under runs/ or look/.
+# and was committed in 45086dc. Removed. Redirect scripts must write under runs/ or look/.
 /30
 /aaa.png
 /pbr_infer.html
