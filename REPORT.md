@@ -2876,13 +2876,17 @@ columns where the out-of-fold head puts exactly 0.000, and its roughness columns
 trunk therefore reads a level signature it was never shown during training and applies it to all three
 outputs, roughness included.
 
-**Cross-fitting raised the price; it did not close the door, and that is what it claims.** At equal
-budget the cross-fitted arm is far quieter than the arm with the ordinary frozen prior - 0.0066 / 0.0094
-against 0.1366 / 0.3144 at 33 M px - and by 960 M px it has climbed back to 0.1388 / 0.0445, roughly the
-magnitude the ordinary-prior arm reached at 33 M px, for 29 times the training. A regulariser of this
-kind does not forbid the crossing; it makes the crossing cost the model an amount of training that can be
-watched being spent. Reading the reappearance as a refutation of cross-fitting is an error, and reading
-it as evidence the leak is permanently shut would be the opposite error.
+**Two objects, two different claims.** For the frozen prior network the effect is not a price, it is
+impossibility: the head that supplies a material's nine numbers is fitted on folds that exclude that
+material's family, so the answer it would have to memorise is not in its training data. The held-out
+head gives the canary pair a metalness gap of exactly 0.000 where the deployed head gives
+-0.052 / -0.055 / -0.045 - it cannot do otherwise, and no amount of fitting that head changes it. For the
+rest of the network the effect is a price. The trunk is never shown a nine-number column carrying its own
+example's identity, so there is nothing for it to learn an identity dependence on - 0.0066 / 0.0094 at
+33 M px against 0.1366 / 0.3144 for the arm with the ordinary frozen prior - and at deployment it is
+handed a column that does carry it, so by 960 M px, 29 times that budget, it has learned to read it
+(0.1388 / 0.0445). Memorisation by the head is forbidden; memorisation by the trunk is only made
+expensive, and the two numbers above are what that expense looks like.
 
 **Where the held-out regression lives.** Prediction minus target, per material, on the 56 test
 materials:
@@ -2915,8 +2919,8 @@ and 0.226) and the worst roughness and AO.
 
 **What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
 it loses on held-out families to every baseline available, and the loss is a level error carried by the
-same prior column whose crossing cross-fitting makes expensive rather than impossible. What it is
-better at is metalness, which is the channel this study exists for. The next experiment that follows from these measurements is a change to the level
+same prior column whose crossing cross-fitting forbids to the head and only makes expensive for the
+trunk. What it is better at is metalness, which is the channel this study exists for. The next experiment that follows from these measurements is a change to the level
 channel - not more training, and not a longer control: the level is what is wrong, it is measurable per
 material, and it is the one thing the nine numbers are for.
 
