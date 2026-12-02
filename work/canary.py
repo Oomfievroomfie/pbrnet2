@@ -1,5 +1,10 @@
 """Read the memorisation canary: AM_BP1 and AM_BP3, both channels, own and swapped fingerprint.
 
+The primary reading is `work/canary_background.py`: the predicted background level of each image
+against its own target, in the black-void region where the albedo is identical black in both and only
+identity can supply the level. The swaps here decompose where a difference comes from once one exists;
+a large swap response on its own is not evidence of memorisation (REPORT.md 8.33, 8.27).
+
 The pair is built as a canary. The albedos are the same breastplate at two contrasts with black void
 backgrounds in all four corners, i.e. almost no pixel evidence to tell them apart. The targets cross:
 

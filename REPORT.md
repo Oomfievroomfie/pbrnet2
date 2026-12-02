@@ -176,6 +176,13 @@ that choice. Exchanging summaries with the same pixel descriptors tests how much
 through the summary. The pair's pooled error rewards fitting both choices. Grouped holdout errors
 address a different question by excluding entire families from training and checkpoint selection.
 
+**What the test is.** The pair's black-void background is the same black albedo in both images, so no
+local evidence can say what the level there should be; the targets cross anyway (BP1 0.600 roughness /
+0.727 AO, BP3 0.990 / 0.311). A model that reproduces those two levels in that region has read per-image
+identity, because nothing else could have told it. So the measurement is the predicted background level
+of each image against its own target (`work/canary_background.py`), and the answer is a pair of numbers
+per image per channel, not one number.
+
 **How to measure it.** `work/canary_maps.py <tag> ...` renders, per channel, `GT AM_BP1 | GT AM_BP3 | pred
 AM_BP1 | pred AM_BP3` with one row per checkpoint, plus a 1:1 crop of the inside-armour-edge region at 2x
 nearest - that crop is where a memorising model grows `AM_BP3`'s dark AO trim and roughness halo on `AM_BP1`.
@@ -2541,7 +2548,11 @@ the same frozen head, identical shared initial weights, the same optimiser and p
 same budget. The latter keeps the raw thumbnail in the metalness gate and passes only the nine predicted
 output statistics to the trunk. A subsequent cross-fitting arm can replace the trunk's and gate's
 training-time prior with the prediction from a head fitted without that material's family. Inference
-uses the same training-only full prior. Swaps hold the local input at identical pixel coordinates
+uses the same training-only full prior. The primary canary reading is the predicted background level of
+each image against its target, in the region where the albedo is black in both (section 8.27). The swaps
+below decompose *where* a difference comes from once one exists; on their own they do not say whether a
+model has memorised, because a large swap response can point away from the target. Swaps hold the local
+input at identical pixel coordinates
 and can hold the nine predicted statistics constant as a second intervention.
 
 **Diagnosis from the matched runs.** The tracked browser page contains the shipped 8x8 weights even
@@ -2892,6 +2903,13 @@ a memoriser at 960 M px, and was not one at 33 M px. What grew with the budget i
 influence on the level of the map, which is the level channel in use and wrong rather than identity read
 back: the column moves the level, it does not move it to the target.
 
+**This is the success of the whole arm, and it is the first one in the study.** The shipped model
+memorises the pair outright: it puts each image's arbitrary background level where only identity could
+know it. The compact arm with a cross-fitted prior does not, at 33 M px or at 29x that budget, and it does
+not get there by refusing the summary - the column moves its levels by 0.14, so the summary is very much
+in use. What it cannot do is use it to reproduce the pair. That is the property the canary exists to
+detect, and this is the first arm that has it while keeping the gate, the frozen prior and the hint.
+
 The maps say the same thing (`work/canary_maps.py c404_fam960@best c404_fam960@last th8_ship@best`,
 written to `look/`): the compact predictions are a grey mottled AO and a dark noisy roughness unlike
 either target, while `th8_ship` paints the smooth plate with its rivets and gives BP3 the dark rim and
@@ -2998,6 +3016,21 @@ material, and it is the one thing the nine numbers are for.
 
 | **judging a model against its own earlier checkpoint** (8.33) | I called the 960 M px arm's held-out regression a failure because its monitor curve and its 33 M px self were better | a trajectory is an exploration tool, not a validity test. Validity is only ever between different models under one harness and one test set; the within-arm curve says where a run went, never whether it should ship. Both are now kept apart in 8.33 |
 | **inventing a shippable-length control** (8.33) | I launched a 960 M px run of the losing architecture and called it a control, and wrote in the report that it was 'the next run' before it existed | attribution runs are 33 M px here; shippable length is for a candidate that already won a short comparison. The run collapsed at 153 M px and would have finished as a corpse, and I ran a CPU probe alongside it. Nothing in the report names a run as 'next' until it is done or costed in minutes |
+
+| **measuring memorisation by how much the summary moves the map** (8.33) | I read the 960 M px arm's
+summary-swap response (0.0066 -> 0.1388) as the canary reopening and wrote that the crossing had
+returned, even calling 0.138 "36 % of the target" when the target is -0.390 and the sign was opposite |
+the swap says how much the summary is used, not whether the use reproduces the pair. The test is the
+predicted background level against the target per image, in the black-albedo region where only identity
+can supply it: this arm puts BP1/BP3 at 0.682/0.543 against targets 0.600/0.990, wrong direction, so it
+does not memorise - and `th8_ship` at 0.607/0.987 does. A quantity that can grow while the answer gets
+worse is not a test. `work/canary_background.py`, section 8.27 |
+| **arguing "the two outputs look the same, so it is not memorised"** (8.33) | the maps showed both
+images getting a mottled AO and a dark roughness, and I concluded no memorisation from their similarity |
+the two albedos differ, so their outputs are supposed to differ; similarity is neither necessary nor
+sufficient. What matters is whether the difference correlates with the arbitrary target difference, in
+the region where the input is identical. Same test, and a picture only answers it when the region is
+marked and both the target and the prediction are in the crop |
 
 ## 10. Reproduction
 
