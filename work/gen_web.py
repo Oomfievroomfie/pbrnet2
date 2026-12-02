@@ -50,6 +50,7 @@ def bn(layer):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="runs/r33_stat9hint2")
+    ap.add_argument("--which", choices=("best", "last"), default="best")
     ap.add_argument("--out", default="web/pbr_infer_stat9hint2.html")
     ap.add_argument("--wasm", default="web/pbr_kernels.wasm")
     ap.add_argument("--template", default="web/template.html")
@@ -57,7 +58,7 @@ def main():
     a = ap.parse_args()
 
     tag = Path(a.run).name
-    model, cfg = RUN.load_run(tag)
+    model, cfg = RUN.load_run(tag, a.which)
     model.eval()
     sd = model.state_dict()
 

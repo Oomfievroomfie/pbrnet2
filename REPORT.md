@@ -170,14 +170,11 @@ lift (luma ratio 0.35 in the darkest decile, 0.98 near 0.25, **1.40** at 0.44, 1
 | roughness, mask | 0.600 | 0.928 | -0.328 |
 | roughness, corners | 0.600 | 1.000 | -0.400 |
 
-**Why that makes it a canary.** The inputs are almost the same and the targets are not. A model that
-generalises has to give both images one answer and is wrong on at least one of them, in both channels. A
-model that memorises can be right on both. So **the canary tripping means the model is reading per-image
-identity, and a model that trips it scores better on any pooled MSE/MAE than one that does not.** The
-consequence, which is a rule in `AGENTS.md` section 2: aggregate performance numbers - holdout MSE,
-per-channel MAE, monitor values - are only comparable across *seeds, training lengths and additions of unique
-inputs*, where the pair contributes the same distortion to both arms. To compare an augmentation strategy or a
-network structure, look at the pair's maps.
+**Why that makes it a canary.** Contrast alone does not determine which background AO and roughness
+values the artist chose. Reproducing the crossings in these training examples indicates sensitivity to
+that choice. Exchanging summaries with the same pixel descriptors tests how much of the change travels
+through the summary. The pair's pooled error rewards fitting both choices. Grouped holdout errors
+address a different question by excluding entire families from training and checkpoint selection.
 
 **How to measure it.** `work/canary_maps.py <tag> ...` renders, per channel, `GT AM_BP1 | GT AM_BP3 | pred
 AM_BP1 | pred AM_BP3` with one row per checkpoint, plus a 1:1 crop of the inside-armour-edge region at 2x
@@ -2348,8 +2345,8 @@ the AO-baked variant: `data/thumb8.npy`, `(404, 3, 2, 8, 8, 3)`, 0.9 MB, from `w
 small *image*, so the one per-pixel function the sampled colours get is applied to it directly and
 identically (tint, gain, the hue/saturation matrix, gamma, clipped at each step - the same chain, the same
 draw, no separate transform). The residual is that a box mean of a clipped power is not the clipped power of
-the box mean; measured once at 0.0179 mean / 0.0630 max in value units. That is input noise, and input noise
-regularises.
+the box mean; measured once at 0.0179 mean / 0.0630 max in value units. The discrepancy can depend on the
+input image. Its consequences for generalisation and identity leakage require a controlled test.
 
 **The nine-number head is kept.** `head9` still maps a per-set summary to the nine per-material output
 statistics and is still frozen inside the model; only its input changed, so it was refitted on the thumbnail
@@ -2447,22 +2444,17 @@ removed from the trunk - measured on the maps rather than on these columns.
 ### 8.30 8x8 against 4x4 thumbnails at 30 M px: less memorisation, but confounded with learning
 
 The 4x4 arm exists to ask whether a coarser summary is a weaker identity channel. `descrconvgate_thumb4hint2`
-is the same model with `thumb_dim = 48` instead of 192 (200 072 parameters against 227 720, so it also sits
+is the same model with `thumb_dim = 48` instead of 192 (195 464 parameters against 227 720, so it also sits
 inside the 163 279 +/- 25 % bracket where the 8x8 arm does not), and its head was refitted the same way on the
 4x4 table (`work/train_stathead_thumb.py --thumb data/thumb4.npy`: in-sample 0.527, leave-materials-out
 **0.745**, against the 8x8 head's 0.326 / 0.799). Both arms: fresh init, 30 M px = 916 steps at 32 768 px/step,
 cosine 1.7e-2 -> 1e-4, seed 0, clipped photometric jitter (`runs/th8_s0b`, `runs/th4_s0`).
 
-The 4x4 head's better leave-materials-out number is **not** evidence that the coarser summary carries less
-information, and it is not evidence in the other direction either. That metric asks whether a head can predict
-an *unseen* material's statistics, and it is the difference of two quantities that coarsening moves in opposite
-directions: how much of a new material's nine output statistics the summary predicts (coarser: less, so worse),
-minus how much it identifies *which material this is* (coarser: less, so better, because identity is noise for
-an unseen material). Which term dominates is what this whole question is about, so the number cannot settle it -
-and the two heads are not comparable anyway: 192 -> 32 -> 16 -> 9 has 6 144 first-layer weights, 48 -> 32 -> 16
--> 9 has 1 536, so a 0.054 difference in that ratio is attributable to capacity as much as to content. The
-control that would isolate the summary at the head level - identical head and trunk widths, only the summary
-width varying - has not been run.
+The leave-materials-out numbers estimate prediction error under each fitted head and its split. The
+estimate depends on how the training procedure exploits the available cues, its capacity and the distribution
+of the test examples. The two runs changed the representation and its parameterisation together:
+192 -> 32 -> 16 -> 9 has 6 144 first-layer weights and 48 -> 32 -> 16 -> 9 has 1 536. The error difference
+cannot be decomposed into amounts of target information and identity information.
 
 **The pair's maps** (`work/canary.py`, `work/canary_maps.py`), own-summary background and the same gaps with the
 two summaries exchanged:
@@ -2502,24 +2494,328 @@ Both spaces separate the pair from the rest of the catalogue by the same relativ
 summary is *not* unusually close to other materials - that specific explanation is ruled out. It is **not** a
 demonstration that a 4x4 summary carries as much identity as an 8x8 one: this is a linear, per-block L1 metric
 on un-augmented data. It cannot see what survives the training augmentation, where the difference between the
-two images is a monotone intensity remap: a coarse box mean moves under such a remap only through a
-second-order term (half the curve's curvature times the within-block variance), while an 8x8 thumbnail keeps
-more of the fine structure that carries the curve's shape. Nor can it see what a 192-input head can extract
-that an L1 distance cannot. Equal separability in that metric, unequal recoverable identity, are compatible.
+two images is approximately a monotone intensity remap. The difference between applying a smooth remap
+before and after the box mean depends on within-box variance and curvature. Even a uniform box changes
+under the remap. Raw L1 distance also gives no estimate of what a fitted head can extract. Equal separability in that metric, unequal recoverable identity, are compatible.
 
 **So the mechanism is unresolved, and capacity is the confound that matters.** A coarser summary reduces both
 the generalising and the identifying content, and this pair of arms also reduces the model's parameter count,
 its head's first layer by 4x and its overall fit by a quarter. Attributing the weaker canary to summary
 resolution is not supported.
 
-**What would separate them**, and has not been run: an 8x8 arm whose trunk and head are truncated to the 4x4
-arm's 200 072 parameters and identical widths (only the summary width varying - the clean control), or the
-4x4 arm trained to a budget where its holdout matches the 8x8 arm's (its curve is still descending steeply at
-30 M px: monitor 0.0190 at step 273 -> 0.0124 at 910). Because those arms will still not fit equally well,
-the canary reading should be normalised by each arm's own level accuracy rather than compared as a raw gap.
-Until then the honest statement is: at 30 M px the coarser summary reproduces the pairing less and fits worse,
-both terms moved in the same direction as capacity, and the pair's levels hint that identity is the binding
-term without proving it.
+One controlled follow-up is to represent both inputs at width 192 by expanding each 4x4 cell into four
+identical cells, sharing the same architecture and training recipe. That holds the nominal input width
+and trainable parameter count fixed. It still changes the effective input rank. Section 8.31 instead
+tests the direct thumbnail route with the same 8x8 representation and the same fitted prior.
+
+### 8.31 Material-family holdout and the direct thumbnail route
+
+**Evaluation correction.** The old monitor, dev and "holdout" all sample from the training catalogue.
+Changing the random pixel seed does not hold out a material, and those seeds alone do not guarantee
+disjoint coordinates. The frozen thumbnail head was also fitted on the entire catalogue. A nominally
+held-out material would already have contributed target statistics to that head. Finally, the old
+head cross-validation standardised targets before the split and divided error by overall target
+standard deviation. A ratio of 1 on that scale has no general equivalence to the error of the
+training mean or median.
+
+The new protocol uses named variants and exact decoded-albedo duplicates to form families.
+The fixed split at seed 0 has 291 training materials in 234 families, 57 validation materials in 44
+families and 56 test materials in 50 families. AM_BP variants stay together in training. The head
+and pixel network receive supervision only from training families. Validation selects a checkpoint.
+Test metrics come from independent native-resolution pixel draws with neutral metallicity hint and
+equal weight per family. Authored-map diagnostics show how much of the error is concealed by
+default AO or metalness targets. Similarities not detected by naming or exact hashes can remain.
+
+**Data and inference corrections.** The checked-in catalogue needed 42 filename corrections across
+19 sets. It now rebuilds all 404 sets directly from `inputs/`. The descriptor pool writes the bake bit
+when it generates each row. Baked thumbnails at half and quarter resolution now multiply the
+independently downsampled albedo and AO, matching the pixel pool. The prior uses the same hue/saturation
+matrix and clipping order as the pixel trainer. Per-value nonlinear jitter on precomputed box means is
+still an approximation. The residual is image-dependent, so it cannot be assumed to be independent
+noise or to improve generalisation. In Python, native and reduced-rate models now share the same
+whole-image summary lookup. Frozen head weights load from the checkpoint, and inference only evaluates
+the centre of the second local convolution under frozen BatchNorm.
+
+**Experimental controls.** The direct-route control and the prior-only trunk use the same 8x8 thumbnails,
+the same frozen head, identical shared initial weights, the same optimiser and pixel draws, and the
+same budget. The latter keeps the raw thumbnail in the metalness gate and passes only the nine predicted
+output statistics to the trunk. A subsequent cross-fitting arm can replace the trunk's and gate's
+training-time prior with the prediction from a head fitted without that material's family. Inference
+uses the same training-only full prior. Swaps hold the local input at identical pixel coordinates
+and can hold the nine predicted statistics constant as a second intervention.
+
+**Diagnosis from the matched runs.** The tracked browser page contains the shipped 8x8 weights even
+though its PyTorch run directory was absent. They were reconstructed from the page's exported trunk,
+gate, local filters, BatchNorm and frozen head for the canary. On 8,192 aligned background points the
+target BP1-minus-BP3 gaps are -0.390 roughness and +0.416 AO. The shipped predictions are -0.380 and
++0.429. Exchanging the raw thumbnail while holding the nine output statistics fixed moves the
+predictions by 0.376 roughness and 0.430 AO on average. Holding the BP1 summary fixed across both
+images leaves gaps of -0.0004 and -0.0053. This directly identifies the raw route in that checkpoint.
+
+The following checkpoints all saw 33,325,056 pixels in 1,017 batches of 32,768. The peak learning rate
+was 0.0085, with 5% warmup and cosine decay to 0.0001. The training objective was the previous Huber
+beta 0.1 and gate-loss weight 1. The split and draw seed were 0. Sampling was unweighted across pool
+rows. Both compact arms have 190,856 trainable weights plus 6,857 learned weights in the frozen head.
+The direct 8x8 arm has 227,720 trainable weights plus the same number in the frozen head.
+
+| final checkpoint | signed roughness / AO gap | average absolute full-summary swap, roughness / AO | isolated raw-thumbnail swap, roughness / AO |
+|---|---|---|---|
+| Direct 8x8 control | -0.097 / +0.375 | 0.096 / 0.370 | 0.060 / 0.316 |
+| Compact, ordinary frozen prior | -0.137 / +0.304 | 0.137 / 0.314 | 0.000 / 0.000 |
+| Compact, cross-fitted prior | +0.0003 / +0.0001 | 0.007 / 0.009 | 0.000 / 0.000 |
+
+Removing the direct route is insufficient by itself. With pixel inputs held fixed, the compact control
+can reproduce much of the crossing through the nine frozen outputs. Cross-fitting cuts the measured
+swap response by about 95% in roughness and 97% in AO relative to that matched compact control.
+The 1:1 armour crop is more similar between the pair after cross-fitting, but its AO is also very
+bright and the roughness pattern is weaker than the reference. The reduced crossing alone does not
+establish accurate maps or freedom from other forms of memorisation.
+
+The old prior's in-sample MAE for roughness and AO means was 0.070 and 0.043. In five family-held-out
+folds those errors rose to 0.138 and 0.076, or 1.29 and 1.44 times the fold training-median error.
+Some metal statistics did slightly beat that median. Raising the head's Adam L2 coefficient from
+0.001 to 0.03 improved grouped error for six of the nine statistics, including roughness mean
+(0.108) and AO mean (0.062), while worsening the three metal-statistic errors. The stronger prior is
+therefore evaluated through the full network as a separate arm.
+
+**Unseen material results.** Independently sampled 2,048 native pixels per set, 56 sets in
+50 untouched test families. The table uses validation-selected checkpoints and gives each family
+equal weight. The regularised cross-fitted checkpoint was selected on validation before scoring
+the test partition. Test families never supervised its head or its pixel network.
+
+| checkpoint | step | roughness MSE | AO MSE | metalness MSE | mean MSE |
+|---|---:|---:|---:|---:|---:|
+| Constant training-family mean | - | 0.02989 | 0.01319 | 0.06247 | 0.03519 |
+| Direct 8x8 control | 508 | 0.03451 | 0.01368 | 0.06248 | 0.03689 |
+| Compact, ordinary frozen prior | 127 | 0.03183 | 0.01259 | 0.06515 | 0.03653 |
+| Compact, cross-fitted prior | 127 | 0.03239 | 0.01365 | 0.05941 | 0.03515 |
+| Compact, regularised cross-fitted prior | 254 | 0.03075 | 0.01257 | 0.05304 | 0.03212 |
+
+Compared with the direct control, the selected compact model reduced test MSE by 12.9% overall.
+The paired 95% bootstrap interval over families for the MSE change is [-0.01039, -0.00040]
+(20,000 draws, seed 0). It covers family sampling for this comparison. Training used one split
+and one optimisation seed. Metalness MSE on the 14 authored metalness sets fell from 0.2264
+to 0.1921. Roughness still trailed the simple constant baseline by 0.00085 MSE.
+
+The selected checkpoint's BP1-minus-BP3 background gaps are -0.015 roughness and -0.0004 AO.
+Full-summary swaps change the same pixels by 0.0144 and 0.0017. At its full 33 M pixel endpoint,
+the regularised arm reaches 0.0548 and 0.0056 swap response. Continuing training can restore
+some image sensitivity even with out-of-fold priors. On the held-out test maps the selected
+model's pre-gate mean derivatives are recorded in `data/grouped-test-best.json`.
+
+**Fit on familiar materials.** Using independently drawn native pixels on the 291 training materials,
+the direct and selected compact checkpoints give family MSE 0.02297 and 0.02805, respectively.
+The compact checkpoint is also earlier on its learning curve. The held-out improvement comes with
+weaker fit on familiar targets. The held-out pre-gate mean derivatives of the selected checkpoint
+are 0.286, 0.136 and 0.186 (roughness, AO, metalness). No sampled values fell below the 0.01 threshold.
+
+**Reproduction.** From the repository root, in the uv environment with PyTorch, NumPy and Pillow:
+
+```sh
+python work/build_cache.py --catalogue data_plus/sets.json
+python work/build_pool.py
+python work/build_thumbs.py --size 8
+python work/train_stathead_thumb.py --grouped --folds 0 --out data/stathead_grouped8.npz
+python work/train_thumb.py --head data/stathead_grouped8.npz --device cuda --tag grouped_th8_s0
+python work/train_stathead_thumb.py --grouped --folds 5 --save-folds --weight-decay 0.03 --out data/stathead_grouped8_reg_cv.npz
+python work/train_thumb.py --head data/stathead_grouped8_reg_cv.npz --device cuda --tag grouped_prior8_reg_cv_s0 --model descrconvgate_thumb8prior --crossfit
+python work/eval_thumb.py --partition test --which best --constant-baseline grouped_th8_s0 grouped_prior8_reg_cv_s0
+python work/train_stathead_thumb.py --folds 5 --save-folds --weight-decay 0.03 --out data/stathead_full8_reg_cv.npz
+python work/train_thumb.py --head data/stathead_full8_reg_cv.npz --device cuda --tag pbrnet_compact404 --model descrconvgate_thumb8prior --crossfit --all-materials --stop-after 254
+python work/gen_web.py --run runs/pbrnet_compact404 --which last --out web/pbr_infer_compact404.html
+python work/verify_web.py pbrnet_compact404 AA3_cauldron 96 --which last
+```
+
+Use a fresh run tag when repeating training. Omit `--device cuda` to use PyTorch on CPU.
+To run the ordinary compact control, use the first prior file and the compact model name.
+To run the unregularised cross-fitting arm, drop the `--weight-decay 0.03` override and use a
+separate head file. Per-run JSONL records the curve and the config records each split and the
+head SHA-256. The final refit uses all 404 public-domain sets and stops after 8,323,072 pixels,
+at the chosen validation step of the original 33 M pixel schedule. It has no internal test
+partition. The family-held-out metrics above belong to the development checkpoint.
+
+**All-catalogue models.** Both refits use the same 404-set, regularised five-fold prior and
+the same 33 M pixel learning-rate schedule. The early checkpoint stops at validation-selected
+step 254. The longer checkpoint reaches step 1,017. Measured on independent pixels drawn from
+the 404 familiar materials, family MSE improves from 0.03278 to 0.02626 with the extra training.
+The mean absolute full-summary canary effects are 0.0008 roughness / 0.0011 AO at step 254, and
+0.0162 / 0.0031 at step 1,017. The longer checkpoint improves the aggregate fit and retains small
+canary crossings. Reproduce it with the all-materials command above, dropping `--stop-after 254`
+and changing the tag to `pbrnet_compact404_33m`.
+
+**Inference checks.** Both compact browser builds reproduce PyTorch at rate 1 on a 96x96 real
+crop under both boundary modes and hints 0, 0.5 and 1. Worst max absolute difference is about
+1e-5. Python smoke checks exercise native and reduced-rate inference on odd and degenerate
+sizes, including exact metalness zero at hint 0. On the i7-8700K at six PyTorch threads,
+the longer checkpoint takes a median 2.584 s for all 451x579 BP1 pixels and 0.707 s when
+predicting at stride 2 and interpolating the output (three warm measurements per mode).
+Evaluating only the second convolution's required centre changed its local features by at
+most 2.9e-6 in an 8,192-row probe and reduced the median local operator time from 32.4 to
+26.9 ms at three threads.
+
+**External metalness.** The supplied game textures were used for scoring only. The full-map CPU
+pass was interrupted, so the comparison uses up to 8,192 deterministic native pixels per image
+with the original full-image thumbnail and exact neighbourhood descriptors. The 35 dielectric
+textures are scored against zero metalness. The ten reference maps in the other folder are used only
+as targets. All ten have positive pixels in the evaluation sample. Each image contributes equally.
+The two 404-set refit lengths were fixed before reading these results.
+
+| checkpoint | dielectric area above 0.5 at neutral hint | reference-set MAE at neutral hint | positive-map IoU at neutral hint | positive-map IoU at manual hint 1 |
+|---|---:|---:|---:|---:|
+| Archived 960 M pixel ship | 4.66% | 0.4153 | 0.076 | 0.166 |
+| Compact, all 404 sets, 8.3 M px | 0.031% | 0.4515 | 0.008 | 0.272 |
+| Compact, all 404 sets, 33.3 M px | 4.99% | 0.4311 | 0.078 | 0.403 |
+
+The early refit suppresses false metal on dielectrics and misses most positive pixels at neutral
+hint. The longer refit improves manual-hint overlap and emits more false metal on dielectrics.
+Neither result demonstrates reliable automatic metal segmentation on these textures. The archive
+has no reference roughness or AO maps, so those channels were not scored on it.
+
+**Research fit.** The rendering-aware loss in single-image SVBRDF capture compares rendered appearance
+under several light/view directions. This project receives albedo and lacks normals and lighting data.
+That loss would require a separate experiment with justified geometry assumptions. Recent material
+estimators can condition on geometry, explicit illumination estimates or pretrained diffusion priors.
+Those inputs and model sizes differ from this project's deployment and training-data constraints.
+[Rendering-aware SVBRDF capture](https://arxiv.org/abs/1810.09718),
+[Material Anything](https://openaccess.thecvf.com/content/CVPR2025/html/Huang_Material_Anything_Generating_Materials_for_Any_3D_Object_via_Diffusion_CVPR_2025_paper.html),
+[Chord](https://doi.org/10.1145/3757377.3763848).
+
+### 8.32 The audit, validated: every table reproduces, one headline does not survive
+
+The whole study was sent out for an external audit (GPT Sol). `from_codexgpt/` is that audit's copy of
+this tree, and this section is its independent verification: what was applied, what reproduces on this
+workstation, and the one claim that is arithmetically right and rhetorically wrong.
+
+**What the copy is, and how I know.** `from_codexgpt/` is a copy of this tree taken at commit `4eec145`
+- this repo's HEAD. I established that by hashing every file in the copy as a git blob and comparing it
+with the tree of all 98 commits: all 2 473 tracked paths exist there, exactly 19 differ from `4eec145`,
+20 or more differ from every other commit, and only seven commits contain all 2 473 paths at all. So the
+copy is one-directional - base plus audit - and there was never a second editor to disentangle. (My
+first attempt at this concluded the opposite, from hashing only the 19 files that differ; see the
+failure log.) The applied change is therefore exactly: 19 replaced tracked files (`AGENTS.md`,
+`MACHINE.md`, `REPORT.md`, `data_plus/sets.json`, 11 in `work/`, 4 in `work/pbrnet/`), 6 new modules
+(`work/thumb_augment.py`, `work/train_thumb.py`, `work/eval_thumb.py`, `work/pbrnet/material_split.py`,
+the two `web/pbr_infer_compact404*.html` builds), and the audit's checkpoints, prior heads and score
+dumps under `runs/` and `data/`. `HANDOFF_REPORT.md` is the audit's own summary, kept verbatim.
+
+**Every number in the audit reproduces here.** Rerun on this workstation (CPU torch 2.15, no GPU), from
+the audit's own checkpoints, against its own data build (`PBRNET_DATA=data_plus`), using its harness and
+then independent arithmetic over that harness's JSON output. Nothing was taken on trust:
+
+* Held-out family table (56 materials in 50 untouched families, 2 048 native px each, neutral hint,
+  equal weight per family): constant 0.02989 / 0.01319 / 0.06247, direct 8x8 control 0.03451 / 0.01368 /
+  0.06248, compact with the ordinary prior 0.03183 / 0.01259 / 0.06515, compact cross-fitted 0.03239 /
+  0.01365 / 0.05941, compact regularised cross-fitted 0.03075 / 0.01257 / 0.05304. Every printed digit,
+  roughness / AO / metalness.
+* Reference metalness MAE on the 14 authored-metalness test materials: 0.22642 -> 0.19208 (the audit's
+  0.2264 -> 0.1921).
+* Familiar-material family MSE on the 291 training materials: 0.02297 (direct) and 0.02805 (selected
+  compact) - the audit's honesty check, that its held-out win comes with a worse fit where the control
+  has seen the material.
+* Paired bootstrap over the 50 families, 20 000 draws, seed 0: mean change -0.00478, 95 % interval
+  [-0.01039, -0.00040]. Identical interval.
+* Canary at the 33.3 M px endpoint, own gap and swap response in roughness / AO: direct
+  -0.0971 / +0.3750, swap 0.0959 / 0.3704, raw-thumbnail-only swap 0.0599 / 0.3160; compact with the
+  ordinary frozen prior -0.1367 / +0.3040, swap 0.1366 / 0.3144, raw-only 0.000 / 0.000; compact
+  cross-fitted +0.0003 / +0.0001, swap 0.0066 / 0.0094, raw-only 0.000 / 0.000.
+* The archived `th8_ship`, from its checkpoint: own gap -0.3795 / +0.4292, full-summary swap
+  0.3782 / 0.4313, raw-thumbnail-only swap 0.3764 / 0.4304, gap with the BP1 summary held fixed across
+  both images -0.0004 / -0.0053. The audit reconstructed this model from the weights embedded in the
+  browser page; the numbers it quotes for it (0.376 roughness, 0.430 AO) are the ones its own
+  checkpoint gives.
+* All-catalogue refit canary responses: 0.0008 / 0.0011 at 8.3 M px and 0.0162 / 0.0031 at 33.3 M px;
+  the selected development checkpoint -0.0151 / -0.0004 with swap 0.0144 / 0.0017; the regularised arm
+  at its 33 M endpoint 0.0548 / 0.0056.
+* External metalness, up to 8 192 deterministic native pixels per image, 35 dielectric textures against
+  zero and 10 reference maps as targets: archived ship 4.66 % / 0.4153 / IoU 0.076 / IoU 0.166; compact
+  8.3 M px 0.031 % / 0.4515 / 0.008 / 0.272; compact 33.3 M px 4.99 % / 0.4311 / 0.078 / 0.403.
+* Engineering claims: the 404-set catalogue rebuilds now that the 19 `APHX_` sets' 42 filename strings
+  carry their prefix (`data_plus/sets.json`); my rebuild of `data/thumb4.npy` and `data/thumb8.npy`
+  with the audit's `build_thumbs.py` is **bit-identical** to the audit's tables (SHA-256 `B670CD4F...`
+  and `C185B4CB...`); the 32-row selftest passes with the augmentation-parity assertion at `2e-6` and
+  the split 291 / 57 / 56 materials in 234 / 44 / 50 families; both browser builds match PyTorch over
+  both boundary modes at hints 0, 0.5 and 1 - worst max|diff| 1e-5 for the 33.3 M build and 2e-6 for the
+  8.3 M one, with the gate moving 0.000 -> 0.0012 / 0.0151 -> 1.000.
+
+**The mechanism claim holds, and it is stronger than the audit states it.** The compact model's trunk is
+192 columns narrower (948 -> 756) and receives no thumbnail at all, so the raw thumbnail can only reach
+the map through the gate. At fixed pixels, substituting the whole-image summary moves its roughness / AO
+output by 0.0023 / 0.0003 against 0.0996 / 0.0617 for the direct control, while its response to the
+*pixels* rises (0.0327 / 0.0207 against 0.0165 / 0.0420). Then the ordinary-prior arm rebuilds the leak
+through the nine frozen values - its swap response is larger than the direct arm's in roughness
+(0.1366 against 0.0959) and comparable in AO (0.3144 against 0.3704) - and cross-fitting removes it
+(0.0066 / 0.0094). Removing the direct route is not enough on its own; that is the audit's central
+finding and it is sound, with one qualification: the leak in the ordinary-prior arm is a
+*training-length* effect. At its best checkpoint (step 127) that arm swaps to 0.0064 / 0.0130, and by
+step 1 017 it is 0.1366 / 0.3144. The audit's table is labelled "final checkpoint", which is the right
+label, but the mechanism is that the prior head memorises further as the trunk trains.
+
+**The headline does not survive the word "mean".** The 12.9 % is the mean over 50 test families of the
+mean of three channel MSEs. Per family, the same comparison (selected compact minus direct control,
+negative = the compact model is better):
+
+| channel | mean change | median change | families improved | paired 95 % bootstrap |
+|---|---:|---:|---:|---|
+| roughness | -0.00376 | -0.00483 | 32 / 50 | [-0.00827, +0.00039] |
+| AO | -0.00112 | -0.00003 | 26 / 50 | [-0.00261, +0.00012] |
+| metalness | -0.00944 | 0.00000 | **9 / 50** | [-0.02547, +0.00244] |
+| mean of the three | -0.00478 | **+0.00185** | 30 / 50 | [-0.01039, -0.00040] |
+
+The median family gets *worse*. The metalness channel - the one this study exists for - improves on nine
+of fifty unseen families and degrades on forty-one; the net is carried by one material,
+`ahm_antique_estoc` 0.4430 -> 0.1513, which alone supplies 62 % of the total metalness gain, with
+`ahm_trowel` 0.5558 -> 0.3985 supplying another 26 %. Total improvement across the nine: 0.6062; total
+degradation across the forty-one: 0.1340. On AO the median change is 3e-05, i.e. nothing happened. Only
+roughness moves on a majority of families, and its own interval touches zero.
+
+So the defensible statement is: **on unfamiliar materials the compact architecture is slightly better on
+roughness, unchanged on AO, and worse than the direct control on 41 of 50 families in metalness, with an
+aggregate metalness win that is two materials.** Against the constant training-family baseline the
+selected model is 8.7 % better on the mean of the three (0.03212 against 0.03519) and still worse on
+roughness (0.03075 against 0.02989). The audit's own sentence, "Roughness still trailed the constant
+baseline", is the honest half of this; "12.9 %" is the half that quotes a heavy tail.
+
+**The metalness result that does matter is the manual hint, not the automatic map.** Read against
+section 4a: at the neutral hint the 33.3 M refit is the previous ship (IoU 0.078 against 0.076, false
+metal on dielectrics 4.99 % against 4.66 %); at operator hint 1 it more than doubles both the overlap
+with the reference (0.403 against 0.166) and its recall (0.671 against 0.211). The 8.3 M refit is the
+opposite trade: essentially no false metal (0.031 %) and almost no metal at all (IoU 0.008). Metalness in
+this architecture is not being learned automatically. What improves is obedience to the human override,
+which is the reason the hint exists and the one thing the audit found that the previous ship could not do.
+
+**Two defects in the applied code, and one bug it fixes.**
+
+* `work/build_cache.py` writes `ROOT/data/cache` and `ROOT/data/sets.json` while every other script
+  follows `PBRNET_DATA`. The audit's own reproduction command - `--catalogue data_plus/sets.json` -
+  therefore rebuilds the *shipped* data root from the `data_plus` catalogue, silently, in one step.
+  Mixed roots are the same class of mistake as a stale table: it works while you are watching it.
+* `work/train_thumb.py` records the prior head path ROOT-relative in `config.json` while reading its
+  data from `PBRNET_DATA`, so a checkpoint does not say which root it was trained on. Its trainer does
+  assert that the head's `fit_sets` equal its split's training materials, which caught nothing here but
+  is the check that would.
+* Fixed, and it was a real bug in this repo: the baked variant of the thumbnail was built as
+  `down(albedo * ao)` and is now `down(albedo) * down(ao)`, which is what `work/build_pool.py` does to
+  the pixels. Measured by set name over the whole catalogue - scale 1: identical, 0 of 404 sets differ;
+  scale 2: 296 of 404 sets differ, max 0.0072, mean 0.00024; scale 4: 296 of 404, max 0.0213, mean
+  0.00061. `data/thumb{4,8}.npy` have been rebuilt with the fix. `th8_ship` was trained against the
+  pre-fix tables and this does not affect it in use: inference computes the summary from the image it is
+  given, at scale 1, and `work/smoke_thumb_infer.py` passes on `th8_ship` against the rebuilt table.
+
+**Not verified here.** The prior refit numbers (in-sample 0.070 / 0.043 for roughness and AO means,
+0.138 / 0.076 across held-out families, and the weight-decay-0.03 fit at 0.108 / 0.062) were not
+refitted; the saved heads, their `fit_sets` and the trainer's assertion are consistent with them, but
+the fits themselves are the audit's. Its ROCm wall-clock (2.584 s and 0.707 s on an i7-8700K) is its
+machine, not this one. Everything else in its tables was reproduced from its artifacts.
+
+**What this changes in the recommendation.** `th8_ship` is 227 720 parameters, above the 204 099 ceiling
+of the size bracket; `descrconvgate_thumb8prior` at 190 856 is inside it, keeps the gate, keeps the
+frozen prior, and keeps the human hint - and it is the first arm in this study to do all four. That,
+not the 12.9 %, is why it is worth keeping. Its canary response is small at every length measured
+(0.0008 / 0.0011 at 8.3 M px, 0.0162 / 0.0031 at 33.3 M px) and its automatic metalness is no better
+than the previous ship. Two arms of it are now in the repository as browser builds; neither replaces
+`th8_ship` as the ship, and the next run this recommends is not a longer training run but a third
+thumbnail arm at the clean control the audit itself says is missing: same trunk and head widths as the
+8x8 arm, only the summary width varying.
 
 ## 9. Failure log
 
@@ -2570,6 +2866,11 @@ term without proving it.
 | **reading a leave-materials-out ratio as an information measure** (8.30) | the 4x4 head's LMO is 0.745 against the 8x8 head's 0.799, and I wrote that this is "the opposite of what a coarser summary should do if it carried less usable information" | the sentence conflated two opposed quantities under "usable information": how much of a new material's statistics the summary predicts (coarser = less, so worse), minus how much it identifies *which* material this is (coarser = less, so better, because identity is noise out of sample). That metric is the first minus the second, so a *better* ratio is the expected effect of less identity, not a contradiction - and using "what should happen" derived from the hypothesis under test made the sentence circular. The two heads also differ by 4x in first-layer capacity (6 144 against 1 536 weights), so nothing in that comparison is attributable to the summary. Corrected in place |
 | **resting the canary mechanism on a raw distance between thumbnails** (8.30) | from "the pair sits at 0.95x of the catalogue's median nearest-neighbour distance in *both* spaces" I concluded a 4x4 summary "is just as able to identify these two images", and that the mechanism was capacity rather than resolution | the metric is linear, per-block and computed on un-augmented data. The pair differ by a monotone intensity remap: a coarse box mean absorbs most of that through a second-order term (half the curve's curvature times the within-block variance), while an 8x8 thumbnail keeps more of the fine structure carrying the curve's shape; and no L1 distance says what a 192-input head can extract. Equal separability in that metric and unequal recoverable identity are compatible, so the conclusion outran the measurement |
 
+| **quoting a mean over 50 families as a model ranking** (8.32) | the audit's compact arm is "12.9 % better" on 50 held-out families; per family the median gets *worse* (+0.00185), metalness improves on 9 of 50, and one material supplies 62 % of the net metalness gain | a mean over families with a heavy tail is a statement about the tail. The same table printed as a median and as a sign count says the opposite for two of the three channels. Print the median and the sign count before the mean, and name the families that carry it |
+| **diffing an external copy against the files that differ** (8.32) | I compared the audit's copy with this tree on only the 19 changed files, found no commit match, and concluded the copy came from an uncommitted working tree with edits on both sides | those 19 files *cannot* match a commit - they are the ones that were edited. Hashing all 2 473 tracked paths identified the base commit exactly (`4eec145`) and made the change one-directional. Compare whole trees, and let the base commit come from the files that were *not* touched |
+
+| **hand-computing a parameter count instead of reading it** (8.30) | section 8.30 said the 4x4 arm is 200 072 parameters, 27 648 fewer than the 8x8 arm; `models.py` reports 195 464 | I subtracted the trunk's 144 x 192 and forgot the gate's 144 x 32. The bracket conclusion is unchanged (195 464 < 204 099) but the number was wrong in two files. Read `model.n_params` |
+
 ## 10. Reproduction
 
 ```
@@ -2598,6 +2899,23 @@ work/find_false_metal.py --tag <tag> --top 8    # metal area on zero-GT-metal te
 work/infer_bench.py --runs <tags> --size 2048
 work/report.py <tags>
 ```
+
+```
+# the audit's arms, on its own data build, reproducing REPORT.md 8.32
+$env:PBRNET_DATA='data_plus'
+work/build_thumbs.py --size 8 ; work/build_thumbs.py --size 4      # into the data_plus root
+work/train_thumb.py --tag x --head data/stathead_grouped8.npz --selftest
+work/eval_thumb.py --partition canary --which last grouped_th8_s0 grouped_prior8_s0 \
+                   grouped_prior8_cv_s0 grouped_prior8_reg_cv_s0 pbrnet_compact404 pbrnet_compact404_33m
+work/eval_thumb.py --partition test --which best --constant-baseline \
+                   grouped_th8_s0 grouped_prior8_s0 grouped_prior8_cv_s0 grouped_prior8_reg_cv_s0 \
+                   --output runs/_validate/heldout.json
+work/eval_thumb.py --partition seen --which best grouped_th8_s0 grouped_prior8_reg_cv_s0
+work/newtest_eval.py th8_ship --which best --samples 8192
+work/newtest_eval.py pbrnet_compact404_33m --which last --samples 8192
+work/verify_web.py pbrnet_compact404 AA3_cauldron 96 --which last
+```
+
 
 Raw logs: `runs/<tag>/{config,log,curve,summary}.json`, `runs/final_results.json`,
 `runs/boundary_r7_*.json`, `runs/inference_cost.json`, `runs/reference_points.json`,

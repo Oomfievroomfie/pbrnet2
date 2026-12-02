@@ -65,7 +65,7 @@ def predict_with_thumb(model, img, thumb_src, hint=0.5, mode="circular", rows=12
 
     model.eval()
     h, w = img.shape[-2:]
-    th = INF._thumb(thumb_src)
+    th = INF.image_summary(model, thumb_src, mode)
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
     out = torch.zeros(3, h, w)
     for y0 in range(0, h, rows):

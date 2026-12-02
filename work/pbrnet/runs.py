@@ -9,17 +9,21 @@ from . import models as M
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
-def build(cfg):
+def build(cfg, state=None):
     kw = {}
     if cfg.get("gdim") is not None:
         kw["gdim"] = cfg["gdim"]
+    cls = M.REGISTRY[cfg["model"]]
+    if state is not None and issubclass(cls, (M.DescrConvGateThumb8Hint2, M.DescrConvGateStat9)):
+        kw["head_state"] = state
     return M.build(cfg["model"], **kw)
 
 
 def load_run(tag, which="best"):
     run = ROOT / "runs" / tag
     cfg = json.loads((run / "config.json").read_text())
-    model = build(cfg)
-    model.load_state_dict(torch.load(run / f"{which}.pt"))
+    state = torch.load(run / f"{which}.pt", map_location="cpu", weights_only=True)
+    model = build(cfg, state)
+    model.load_state_dict(state)
     model.eval()
     return model, cfg

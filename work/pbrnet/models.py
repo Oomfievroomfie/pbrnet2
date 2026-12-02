@@ -420,9 +420,14 @@ class DescrConvNet(DescrNet):
     def _local(self, desc):
         g = desc[:, 3 : 3 + 243].reshape(-1, 81, 3).permute(0, 2, 1).reshape(-1, 3, 9, 9)
         h1 = F.relu(self.b1(self.c1(g)), inplace=True)          # 9x9 -> 7x7
-        h2 = F.relu(self.b2(self.c2(h1)), inplace=True)         # 7x7 -> 5x5
         c1 = h1[:, :, 3, 3]
-        c2 = h2[:, :, 2, 2]
+        if self.b2.training:
+            # Training BatchNorm uses all 25 spatial positions.
+            c2 = F.relu(self.b2(self.c2(h1)), inplace=True)[:, :, 2, 2]
+        else:
+            center = h1[:, :, 2:5, 2:5].reshape(len(h1), -1)
+            c2 = F.linear(center, self.c2.weight.flatten(1))
+            c2 = F.relu(self.b2(c2[:, :, None, None]), inplace=True)[:, :, 0, 0]
         tex = (h1 - c1[:, :, None, None]).abs().mean((2, 3))
         gavg = h1.mean((2, 3))
         return torch.cat([c1, c2, tex, gavg], 1)
@@ -535,6 +540,27 @@ class DescrConvGateStatClass(DescrConvGateNet):
         return torch.cat([base[:, :2], base[:, 2:3] * self.gate(x)], 1)
 
 
+STAT_BUFFER_NAMES = ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")
+
+
+def _load_stat_buffers(model, filename, head_state):
+    if head_state is None:
+        path = Path(__file__).resolve().parents[2] / "data" / filename
+        with np.load(path) as saved:
+            head_state = {f"sh_{key}": torch.from_numpy(saved[key]) for key in STAT_BUFFER_NAMES}
+    for key in STAT_BUFFER_NAMES:
+        name = f"sh_{key}"
+        model.register_buffer(name, head_state[name].detach().float().clone())
+
+
+def thumbnail_prior(g, mu, sd, zmu, w0, b0, w1, b1, w2, b2):
+    z = (g - mu) / sd
+    z = torch.tanh(z @ w0.T + b0)
+    z = torch.tanh(z @ w1.T + b1)
+    z = z @ w2.T + b2 + zmu
+    return torch.cat([torch.sigmoid(z[:, :3]), torch.exp(z[:, 3:]).clamp(1e-4, 0.5)], 1)
+
+
 class DescrConvGateStat9(DescrConvGateNet):
     """Nine output statistics computed from the image statistics by a small smooth head.
 
@@ -554,11 +580,9 @@ class DescrConvGateStat9(DescrConvGateNet):
     stat_dim = 9
     pre_end = 753
 
-    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12, head_state=None):
         super().__init__(hidden, hid)
-        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / "stathead9.npz")
-        for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
-            self.register_buffer(f"sh_{key}", torch.from_numpy(ck[key]))
+        _load_stat_buffers(self, "stathead9.npz", head_state)
         first = self.trunk[0]
         self.trunk[0] = nn.Linear(first.in_features + self.stat_dim, first.out_features)
         self.in_dim = self.in_dim + self.stat_dim
@@ -613,8 +637,8 @@ class DescrConvGateStat9Hint(DescrConvGateStat9):
 
     use_hint = True
 
-    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
-        super().__init__(hidden, hid)
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12, head_state=None):
+        super().__init__(hidden, hid, head_state=head_state)
         self.g1 = nn.Linear(self.gate_dim + 1 + self.stat_dim, 32)
         nn.init.kaiming_uniform_(self.g1.weight, a=5 ** 0.5)
         nn.init.zeros_(self.g2.weight)
@@ -657,8 +681,8 @@ class DescrConvGateStat9HintStats(DescrConvGateStat9Hint):
 
     stats_trunk = True
 
-    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
-        super().__init__(hidden, hid)
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12, head_state=None):
+        super().__init__(hidden, hid, head_state=head_state)
         first = self.trunk[0]
         self.trunk[0] = nn.Linear(first.in_features + self.gate_dim, first.out_features)
         self.in_dim = self.in_dim + self.gate_dim
@@ -759,26 +783,19 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
     stat_dim = 9
     thumb_dim = 192                # 8x8x3; the 4x4 variant overrides this to 48
     thumb_npz = "stathead_thumb8.npz"
-    head_dim = 192                 # head9's input width, always == thumb_dim
+    trunk_reads_thumbnail = True
 
     @property
     def pre_end(self):
         return 699 + self.thumb_dim
 
-    def __init__(self, hidden=(192, 128, 64, 64), hid=12):
+    def __init__(self, hidden=(192, 128, 64, 64), hid=12, head_state=None):
         DescrConvGateNet.__init__(self, hidden, hid)
-        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / self.thumb_npz)
-        for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
-            self.register_buffer(f"sh_{key}", torch.from_numpy(np.asarray(ck[key], np.float32)))
+        _load_stat_buffers(self, self.thumb_npz, head_state)
         first = self.trunk[0]
-        # Exactly the previously working architecture with one substitution: every part that took the
-        # 54-number statistics takes the thumbnail values instead - the trunk, the gate, and `head9`.
-        # Nothing else changes: same hidden widths, same local operator, same output head, same gate
-        # widths, same recipe. The summary is a small image rather than moments, so the one per-pixel
-        # augmentation function the sampled colours get applies to it directly.
-        self.trunk[0] = nn.Linear(first.in_features + self.thumb_dim + self.stat_dim,
-                                  first.out_features)
-        self.in_dim = self.in_dim + self.thumb_dim + self.stat_dim
+        extra = self.stat_dim + self.thumb_dim * self.trunk_reads_thumbnail
+        self.trunk[0] = nn.Linear(first.in_features + extra, first.out_features)
+        self.in_dim += extra
         self.g1 = nn.Linear(self.thumb_dim + 1 + self.stat_dim, 32)
         self.g2 = nn.Linear(32, 1)
         nn.init.zeros_(self.g2.weight)
@@ -787,46 +804,42 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
 
     def head9(self, g):
         """Thumbnail values -> nine per-material output statistics in raw units."""
-        z = (g - self.sh_mu) / self.sh_sd
-        z = torch.tanh(z @ self.sh_w0.T + self.sh_b0)
-        z = torch.tanh(z @ self.sh_w1.T + self.sh_b1)
-        z = z @ self.sh_w2.T + self.sh_b2 + self.sh_zmu
-        # clamped to representable ranges: a mean is in [0, 1] and the std/MAD of a [0, 1] signal cannot
-        # exceed 0.5, so an input outside the head's training distribution cannot hand the trunk a value
-        # outside the range the trunk was built for. Without this a thumbnail far from the fitted
-        # distribution makes exp() explode through the first trunk layer.
-        return torch.cat([torch.sigmoid(z[:, 0:3]),
-                          torch.exp(z[:, 3:9]).clamp(1e-4, 0.5)], 1)
+        return thumbnail_prior(g, self.sh_mu, self.sh_sd, self.sh_zmu, self.sh_w0,
+                               self.sh_b0, self.sh_w1, self.sh_b1, self.sh_w2, self.sh_b2)
 
     def gate(self, x):
         th = x[:, 699 : self.pre_end]
-        s9 = self.head9(th)
-        hint = x[:, 0:1]
+        return self._gate(th, x[:, 0:1], self.head9(th))
+
+    def _gate(self, th, hint, s9):
         learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([th, hint, s9], 1))))
                                 + self.gate_shift)
         t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
         return (1.0 - t) * learned + t * hint
 
-    def forward(self, x, thumb=None):
+    def forward(self, x, thumb=None, *, prior=None):
         if x.shape[1] < self.pre_end:
             raise RuntimeError(f"{type(self).__name__} needs the full {self.pre_end}-column layout "
                                f"(hint+rgb+chroma+{self.thumb_dim}-value thumbnail)")
         hint = x[:, 0:1]
         th = x[:, 699 : self.pre_end]
-        s9 = self.head9(th)
+        s9 = self.head9(th) if prior is None else prior
         desc, chroma = x[:, :672].clone(), x[:, 672:699]
         desc[:, :3] = hint
-        z = torch.cat([desc, chroma, self._local(desc), s9, th], 1)
+        features = [desc, chroma, self._local(desc), s9]
+        if self.trunk_reads_thumbnail:
+            features.append(th)
+        z = torch.cat(features, 1)
         base = self.head(self.out(self.trunk(z)))
         self.last_base = base
-        self.last_gate = self.gate(x)
+        self.last_gate = self._gate(th, hint, s9)
         return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
 
 
 class DescrConvGateThumb4Hint2(DescrConvGateThumb8Hint2):
     """The same design with a 4x4x3 = 48-value thumbnail instead of 8x8x3 = 192.
 
-    Fewer summary values, 27 648 fewer parameters (200 072 in total, inside the 163 279 +/- 25 % bracket,
+    Fewer summary values, 32 256 fewer parameters (195 464 in total, inside the 163 279 +/- 25 % bracket,
     where the 8x8 version sits at 227 720 and above it). The point of the pair is the canary: if a summary is
     an identity channel then a coarser one should still identify the two images of the pair, and this is the
     arm that measures whether it does.
@@ -834,6 +847,12 @@ class DescrConvGateThumb4Hint2(DescrConvGateThumb8Hint2):
 
     thumb_dim = 48
     thumb_npz = "stathead_thumb4.npz"
+
+
+class DescrConvGateThumb8Prior(DescrConvGateThumb8Hint2):
+    """Condition the pixel trunk through the frozen nine-value prior."""
+
+    trunk_reads_thumbnail = False
 
 
 class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
@@ -1193,6 +1212,7 @@ REGISTRY = {
     "descrconvgate": DescrConvGateNet,
     "descrconvgate_thumb8hint2": DescrConvGateThumb8Hint2,
     "descrconvgate_thumb4hint2": DescrConvGateThumb4Hint2,
+    "descrconvgate_thumb8prior": DescrConvGateThumb8Prior,
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,

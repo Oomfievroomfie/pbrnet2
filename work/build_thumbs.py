@@ -5,9 +5,8 @@ augmentation function - there is no rule that turns a mean of x into the mean of
 clipping f. A thumbnail is a small *image*, so the one per-pixel augmentation function the samples already
 get applies to it directly and identically, with no algebra anywhere in the pipeline.
 
-The residual is that a box mean of a clipped power is not the clipped power of the box mean. That is a
-Jensen gap, i.e. noise on the input, and noise regularises - it is not a route to memorisation and does not
-need to be modelled. It is measured once by `--gap` for the record and then ignored.
+Clipping and gamma do not commute with pooling. Applying them to box means is an approximation that
+can vary with the within-box pixel distribution. Use `--gap` to measure this discrepancy.
 
 Layout: (nsets, nscale, nbake, S, S, 3) float16, one file per S. 404 sets x 3 scales x 2 bakes x 8x8x3
 = 1.9 MB at S=8.
@@ -24,6 +23,7 @@ import torch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "work"))
 from pbrnet import data as DT  # noqa: E402
+from build_pool import COUNT  # noqa: E402
 
 
 def box_thumb(a, size):
@@ -55,26 +55,26 @@ def main():
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     S = a.size
-    out = Path(a.out) if a.out else ROOT / "data" / f"thumb{S}.npy"
+    if S <= 0:
+        ap.error("--size must be positive")
+    out = Path(a.out) if a.out else DT.DATA / f"thumb{S}.npy"
     sets = DT.load_sets()
     thumbs = np.zeros((len(sets), 3, 2, S, S, 3), np.float32)
     for i, e in enumerate(sets):
         alb, _, ao, _ = DT.load_arrays(e)
         base = alb.astype(np.float32) / 255.0
-        baked = np.clip(base * (ao.astype(np.float32) / 255.0)[..., None], 0, 1)
-        for si, s in enumerate((1, 2, 4)):
-            thumbs[i, si, 0] = box_thumb(down(base, s), S)
-            thumbs[i, si, 1] = box_thumb(down(baked, s), S)
+        ao = ao.astype(np.float32)[..., None] / 255.0
+        for si, s in enumerate(COUNT):
+            scaled = down(base, s)
+            thumbs[i, si, 0] = box_thumb(scaled, S)
+            thumbs[i, si, 1] = box_thumb(scaled * down(ao, s), S)
         if i % 100 == 0:
             print(f"  {i}/{len(sets)}", flush=True)
     np.save(out, thumbs.astype(np.float16))
     print(f"wrote {out}  {thumbs.shape}  {out.stat().st_size / 1e6:.1f} MB  ({S}x{S} thumbnails)")
 
     if a.gap:
-        # the one number worth having: how far is "augment the thumbnail" from "thumbnail of the
-        # augmented image"? It is noise by construction, so it only needs to be small relative to the
-        # spread between materials.
-        rng = np.random.default_rng(0)
+        # Compare the training approximation with the thumbnail of the transformed image.
         gaps = []
         for e in sets[:24]:
             alb, *_ = DT.load_arrays(e)

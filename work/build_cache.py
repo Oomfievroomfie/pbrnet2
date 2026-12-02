@@ -3,6 +3,7 @@
 All maps of a set are resampled to the albedo's resolution.  Missing AO -> 255,
 missing metalness -> 0, which is the baseline's documented handling of absent maps.
 """
+import argparse
 import json
 from pathlib import Path
 
@@ -30,12 +31,19 @@ def resize_to(arr, hw, is_color):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalogue", type=Path, default=ROOT / "data" / "inventory.json")
+    args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
-    rows = json.load(open(ROOT / "data" / "inventory.json"))
+    rows = json.loads(args.catalogue.read_text(encoding="utf-8"))
     kept = []
     for r in rows:
         if not (r["albedo"] and r["roughness"]):
             continue
+        missing = [r[key][0] for key in ("albedo", "roughness", "ao", "metalness")
+                   if r[key] and not (INPUTS / r[key][0]).is_file()]
+        if missing:
+            raise FileNotFoundError(f"{r['set']}: missing selected source maps {missing}")
         alb = load_rgb(r["albedo"][0])
         h, w = alb.shape[:2]
         rough = load_gray(r["roughness"][0])
@@ -78,6 +86,8 @@ def main():
             thumb_baked=baked[0].permute(1, 2, 0).numpy().astype(np.float16),
         )
         kept.append(entry)
+        if len(kept) % 50 == 0:
+            print(f"cached {len(kept)}/{len(rows)} catalogue entries", flush=True)
 
     (ROOT / "data" / "sets.json").write_text(json.dumps(kept, indent=1))
     print(f"cached {len(kept)} sets")

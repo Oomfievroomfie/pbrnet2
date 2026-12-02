@@ -41,6 +41,17 @@ look/newtest/
 # work/build_stats.py. About 7 GB.
 data/
 
+# The external audit's delivered copy of this tree (REPORT.md 8.31, 8.32). A whole second tree,
+# including its own data caches; it is provenance, not source.
+from_codexgpt/
+
+# `data_plus/` is a second data root (sets.json + set_weight.json are versioned; the pool, the
+# caches and the thumbnail tables under it are derived the same way `data/` is).
+data_plus/baseline_pool/
+data_plus/cache/
+data_plus/gstats*.npy
+data_plus/thumb*.npy
+
 # --- environments -------------------------------------------------------------------
 .uvcache/
 work/.venv/

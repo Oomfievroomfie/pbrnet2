@@ -3,6 +3,7 @@
 A crop keeps it fast; both boundary modes and three hints are still compared, because the boundary rule
 and the hint override are the parts most likely to be wrong.
 """
+import argparse
 import base64
 import json
 import subprocess
@@ -18,16 +19,22 @@ from pbrnet import data as DT  # noqa: E402
 from pbrnet import infer as INF  # noqa: E402
 from pbrnet import runs as RUN  # noqa: E402
 
-TAG = sys.argv[1] if len(sys.argv) > 1 else "r33_stat9hint2"
-TEX = sys.argv[2] if len(sys.argv) > 2 else "AA3_cauldron"
-SIZE = int(sys.argv[3]) if len(sys.argv) > 3 else 96
-OUT = ROOT / "web" / "_test"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("tag", nargs="?", default="r33_stat9hint2")
+parser.add_argument("texture", nargs="?", default="AA3_cauldron")
+parser.add_argument("size", nargs="?", type=int, default=96)
+parser.add_argument("--which", choices=("best", "last"), default="best")
+args = parser.parse_args()
+TAG, TEX, SIZE = args.tag, args.texture, args.size
+OUT = ROOT / "data" / "web_check" / f"{TAG}_{args.which}"
 OUT.mkdir(parents=True, exist_ok=True)
+page = OUT / f"pbr_infer_{TAG}.html"
 
 subprocess.run([sys.executable, str(ROOT / "work" / "gen_web.py"), "--run", f"runs/{TAG}",
-                "--out", f"web/pbr_infer_{TAG}.html",
-                "--emit-core", f"web/_test/core_{TAG}.js"], check=True)
-html = (ROOT / "web" / f"pbr_infer_{TAG}.html").read_text(encoding="utf-8")
+                "--which", args.which,
+                "--out", str(page),
+                "--emit-core", str(OUT / f"core_{TAG}.js")], check=True)
+html = page.read_text(encoding="utf-8")
 start = html.index("const WEIGHTS = ") + len("const WEIGHTS = ")
 weights = html[start:html.index(";\n", start)]
 (OUT / f"weights_{TAG}.json").write_text(weights, encoding="utf-8")
@@ -42,7 +49,7 @@ crop = alb[y0:y0 + SIZE, x0:x0 + SIZE]
 rgba = np.concatenate([crop, np.full((SIZE, SIZE, 1), 255, np.uint8)], 2)
 (OUT / f"crop_{TEX}.rgba").write_bytes(rgba.tobytes())
 
-model, _ = RUN.load_run(TAG)
+model, _ = RUN.load_run(TAG, args.which)
 model.eval()
 img = torch.from_numpy(crop.astype(np.float32) / 255.0).permute(2, 0, 1)
 expected = {}

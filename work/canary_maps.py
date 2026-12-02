@@ -14,6 +14,7 @@ For each checkpoint this writes, per channel (roughness, AO, metalness):
 
 Usage: python work/canary_maps.py <tag> [<tag> ...]
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -70,14 +71,20 @@ def vstack(bands, sep=6, dark=40):
 
 
 def main():
-    tags = sys.argv[1:] or ["r52_cat"]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tags", nargs="*", default=["r52_cat"], help="run tags, with optional @checkpoint")
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    tags = args.tags
+    args.out.mkdir(parents=True, exist_ok=True)
     albs, tgts = {}, {}
     for n in PAIR:
         albs[n], tgts[n] = load(n)
     y0, x0, s = CROP
     preds = {}
-    for tag in tags:
-        model, cfg = RUN.load_run(tag)
+    for label in tags:
+        tag, _, which = label.partition("@")
+        model, cfg = RUN.load_run(tag, which or "best")
         use_thumb = bool(getattr(model, "thumb_dim", 0))
         for n in PAIR:
             img = MD.as_img(albs[n])
@@ -89,8 +96,8 @@ def main():
                 st = MD.fp(img)
                 y = SP.predict_with_stats(model, img, MD.st_t(st), hint=0.5, mode="circular",
                                           rows=128)
-            preds[(tag, n)] = y.detach().numpy() if hasattr(y, "detach") else y
-        print(f"{tag}: predicted both images (model {cfg.get('model')}, "
+            preds[(label, n)] = y.detach().numpy() if hasattr(y, "detach") else y
+        print(f"{label}: predicted both images (model {cfg.get('model')}, "
               f"summary={'thumbnail' if use_thumb else 'statistics'}, "
               f"exact_photo={int(bool(cfg.get('exact_photo')))}, seed={cfg.get('seed')})")
 
@@ -104,7 +111,7 @@ def main():
                 imgs.append(to_u8(preds[(tag, n)][ci]))
             rows.append(band(imgs, []))
         sheet = vstack(rows)
-        p = OUT / f"canary_{cname}_tags.png"
+        p = args.out / f"canary_{cname}_tags.png"
         Image.fromarray(sheet).save(p)
         print(f"wrote {p}   columns: GT {PAIR[0]} | GT {PAIR[1]} | pred {PAIR[0]} | pred {PAIR[1]}   "
               f"rows: {', '.join(tags)}")
@@ -117,7 +124,7 @@ def main():
             z = np.repeat(np.repeat(z, 2, 0), 2, 1)
             zrows.append(z)
         zsheet = vstack(zrows)
-        pz = OUT / f"canary_{cname}_zoom.png"
+        pz = args.out / f"canary_{cname}_zoom.png"
         Image.fromarray(zsheet).save(pz)
         print(f"wrote {pz}   1:1 crop at ({y0},{x0}) {s}x{s}, 2x nearest")
     return 0

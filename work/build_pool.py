@@ -36,6 +36,7 @@ def main():
     desc = np.lib.format.open_memmap(OUT / "desc.npy", mode="w+", dtype=np.float16, shape=(total, D.DIM))
     tgt = np.lib.format.open_memmap(OUT / "tgt.npy", mode="w+", dtype=np.float16, shape=(total, 3))
     sid = np.lib.format.open_memmap(OUT / "set.npy", mode="w+", dtype=np.int32, shape=(total,))
+    baked_rows = np.lib.format.open_memmap(OUT / "baked.npy", mode="w+", dtype=np.uint8, shape=(total,))
     ms = np.lib.format.open_memmap(OUT / "metal_smooth.npy", mode="w+", dtype=np.float16, shape=(total, 2))
     meta = []
     rng = np.random.default_rng(7)
@@ -46,6 +47,7 @@ def main():
         hint = D.metal_hint(metal_u8)
         maps = np.stack([rough_u8, ao_u8, metal_u8], -1).astype(np.float32) / 255.0
         rows = []
+        bake_flags = []
         for s in (1, 2, 4):
             alb = down(alb_u8.astype(np.float32) / 255.0, s)
             mp = down(maps, s)
@@ -59,6 +61,7 @@ def main():
             ys = torch.from_numpy(rng.integers(0, H, size=n)).long()
             xs = torch.from_numpy(rng.integers(0, W, size=n)).long()
             use_baked = rng.random(n) < 0.5
+            bake_flags.append(use_baked)
             h = torch.full((n,), hint if hint is not None else 0.5)
             d_a = D.sample_exact(pyr_a, ys, xs, H, W, "circular", h)
             d_b = D.sample_exact(pyr_b, ys, xs, H, W, "circular", h)
@@ -82,6 +85,7 @@ def main():
         desc[pos : pos + k] = d
         tgt[pos : pos + k] = t
         sid[pos : pos + k] = si
+        baked_rows[pos : pos + k] = np.concatenate(bake_flags)
         ms[pos : pos + k] = sm
         pos += k
         meta.append({"set": e["set"], "start": pos - k, "count": k, "hint": hint})
@@ -90,6 +94,7 @@ def main():
     desc.flush()
     tgt.flush()
     sid.flush()
+    baked_rows.flush()
     ms.flush()
     (OUT / "meta.json").write_text(json.dumps(meta))
     print("done", total, f"{time.perf_counter()-t0:.0f}s")

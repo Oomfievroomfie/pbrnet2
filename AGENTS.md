@@ -54,12 +54,9 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   pyramid's means and, given a covariance table, with its standard deviations; a *saturation at 1* (a clip)
   does not, and a power never does. If the summary cannot follow the op, either recompute it from the
   augmented sample or measure and report the mismatch - do not assume it away. 8.27.
-* **A per-image summary fed to a network with capacity is an identity channel.** A whole-image statistic
-  vector distinguishes two images that differ by nothing but a contrast curve, in every form tested
-  (absolute, ratio-normalised, recomputed exactly from the augmented image). Feeding it into a trunk with
-  10 k first-layer weights therefore hands the network a material ID, whatever the column is called -
-  "gate", "prior" or "context". Capacity for memorisation is a separate question from input consistency,
-  and it is the one that decides whether a canary trips.
+* **A per-image summary can act as an identity channel.** Exchange summaries with pixel descriptors
+  fixed to measure its influence. Measure generalisation on whole held-out families. Input consistency,
+  representation capacity and the model's actual use of a summary are separate questions.
 * **A global input must be values, never moments.** The per-set summary is an 8x8x3 box thumbnail
   (`data/thumb8.npy`): a small image, so the one per-pixel augmentation function the sampled colours get is
   applied to it directly. The 54-number statistics block (9 octave levels x per-channel mean and RMS) is
@@ -71,15 +68,23 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it whenever the input
   changes, because a head frozen against a different input is an untrained component and any comparison
   that leaves it frozen measures the mismatch, not the representation.
-* **The dataset contains ill-posed items on purpose, and they contaminate aggregate performance numbers.**
-  The AM_BP1/AM_BP3 canary pair is built so that no non-memorising model can reproduce both targets: the
-  albedos differ only by a contrast curve and the targets cross. A model that memorises the pair therefore
-  scores *better* on any pooled MSE/MAE, and a model that generalises scores *worse* on it. Aggregate
-  performance numbers - holdout MSE, per-channel MAE, monitor values - are only comparable across **seeds,
-  training lengths and additions of unique inputs**, where the canary's contribution is the same in both
-  arms. To compare **augmentation strategies or network structures**, use the pair's maps: per image, per
-  channel, full resolution, side by side, plus per-pixel behaviour. Quoting "A beats B on holdout MSE"
-  between two recipes is quoting the canary's intended distortion. 8.27.
+* **The AM_BP1/AM_BP3 pair is a memorisation canary.** The contrast variants have deliberately crossing
+  targets. Read own and swapped maps per channel. Historical pixel-only holdout numbers measure fit on
+  familiar materials. For generalisation, keep each family in one partition at every supervised stage,
+  including the frozen statistics head. Read grouped errors per channel. Sections 8.27 and 8.31.
+* **Aggregate numbers compare seeds, training lengths and additions of unique inputs - never
+  augmentation strategies or architectures.** The canary is built so that a memorising model scores
+  *better* on any pooled MSE/MAE, so a recipe comparison quoted on pooled error is quoting the canary's
+  intended distortion. 8.27, 8.32.
+* **A family-average is not a result until the median and the sign count are printed.** The audit's
+  compact arm was "12.9 % better" on 50 held-out families in the mean, and worse than its control on the
+  median family, with metalness improving on 9 of 50 and one material carrying 62 % of the metalness
+  gain. Mean, median and "how many families improved" answer three different questions; print all three
+  before quoting any of them, and name the items that carry a mean over a heavy tail. 8.32.
+* **The checkpoint carries its frozen head.** A model that reads its frozen prior from `data/*.npz` at
+  load time silently reinterprets every older checkpoint when that file is refitted. Store the head in
+  the state dict and load it from there (`models.py:_load_stat_buffers`, `runs.py:build(cfg, state)`).
+  8.31.
 * **No hypothesis is at 0 % or 100 %.** Every one of them remains updatable: a clean 0.00e+00 on one check
   is a reason to look elsewhere next, not a proof, and "I verified this five times" is not a confidence
   level. Keep the list of live suspects and re-test the cheap ones when a new symptom appears. 8.27.
@@ -127,6 +132,10 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **Never pipe a live training command into a consumer that closes early** (`Select-Object -First N` and
   friends): it kills the run. Redirect to a log and read the log.
 * **Never `Start-Sleep`.** Use the background-job mechanism with `wait: true`.
+* **When comparing an external contribution, diff the whole tree against every commit.** Hashing
+  only the files that differ cannot find the base commit - they are the ones that were edited. Hash all
+  tracked paths as blobs and compare against each commit's tree; the base is the commit the untouched
+  files match, and the change is then one-directional instead of a merge. 8.32.
 * **One fresh process per memory measurement**: peak working set is monotonic within a process, and
   `tracemalloc` reports nothing useful for torch tensors.
 * **Name the checkpoint, and know if a number is a best or a final.** Best-of-monitor is optimistically

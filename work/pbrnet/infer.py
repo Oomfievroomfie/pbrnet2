@@ -118,6 +118,15 @@ def _thumb(img, size=8):
     return out.reshape(1, -1)
 
 
+def image_summary(model, img, mode):
+    thumb_dim = getattr(model, "thumb_dim", 0)
+    if thumb_dim:
+        return _thumb(img, round((thumb_dim / 3) ** 0.5))
+    if getattr(model, "needs_stats", False):
+        return _stats(img, mode)[None]
+    return None
+
+
 @torch.no_grad()
 def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     """The baseline's exact-domain path.
@@ -130,14 +139,7 @@ def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     model.eval()
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
-    if getattr(model, "thumb_dim", 0):
-        # the summary is an image: an SxSx3 box thumbnail of this image, values rather than moments,
-        # with S taken from the model (4 for the 4x4 arm, 8 for the 8x8 one)
-        st = _thumb(img, int(round((int(model.thumb_dim) / 3) ** 0.5)))
-    elif getattr(model, "needs_stats", False):
-        st = _stats(img, mode)[None]
-    else:
-        st = None
+    st = image_summary(model, img, mode)
     colour = bool(getattr(model, "needs_colour", False))
     out = torch.zeros(3, H, W)
     for y0 in range(0, H, rows):
@@ -173,7 +175,7 @@ def blended_input_map(model, img, mode="circular", stride=2, rows=16, coarse_out
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
     field, (ny, nx) = D.sampled_field(pyr, H, W, mode, stride)
-    st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    st = image_summary(model, img, mode)
     colour = bool(getattr(model, "needs_colour", False))
 
     def finish(d):
@@ -213,7 +215,7 @@ def coarse_map(model, img, mode="circular", stride=2, block=32, rows=16, hint=0.
     model.eval()
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
-    st = _stats(img, mode)[None] if getattr(model, "needs_stats", False) else None
+    st = image_summary(model, img, mode)
     colour = bool(getattr(model, "needs_colour", False))
     ny = (H + stride - 1) // stride + 1
     nx = (W + stride - 1) // stride + 1

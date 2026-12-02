@@ -5,7 +5,26 @@ so that the rules there stay portable and this file can be rewritten when the ha
 changes. Numbers measured on this machine belong in `REPORT.md`; this file only says what the machine is and
 which paths/quirk/backends apply.
 
-## Python environment
+## The audit workstation (not this one)
+
+Everything in this section belongs to the external audit that produced REPORT.md sections 8.31 and the
+`descrconvgate_thumb8prior` arms; the numbers in 8.31 were measured there, and 8.32 reproduced them here
+on CPU. The material-family experiments used an i7-8700K and a Radeon RX 7900 XT
+(`gfx1100`) on Arch Linux. The CPU environment used Python 3.13 and PyTorch 2.15 CPU. The GPU
+environment used Python 3.13 and PyTorch 2.13 with ROCm 7.1. `work/train_thumb.py --device cuda`
+uses PyTorch's GPU API on this backend. Its default device is CPU.
+
+The GPU is exposed on the host through `/dev/kfd` and `/dev/dri/renderD128`. They were absent in
+the sandbox. A host HIP allocation and the PyTorch batch self-test passed. Tinygrad's direct AMD
+backend returned an error when allocating host-visible VRAM on the same hardware. The host's
+firmware configuration was not changed.
+
+Keep PyTorch's Linux GPU caches under the checkout by setting `XDG_CACHE_HOME`,
+`MIOPEN_USER_DB_PATH` and `MIOPEN_CUSTOM_CACHE_DIR` to directories under `ignore/`.
+
+## Original Windows workstation
+
+### Python environment
 
 * The working environment is `work/.venv`. Always call it explicitly:
   `work\.venv\Scripts\python.exe work\script.py`.
@@ -19,7 +38,7 @@ which paths/quirk/backends apply.
 * PyTorch in `work/.venv` is **CPU only** (torch 2.15). There are no Windows ROCm wheels. GPU training goes
   through tinygrad (`work/tg_train.py`) on its OpenCL backend.
 
-## GPU and backend
+### GPU and backend
 
 * Windows AMD desktop with an **RX 6800**.
 * The AMD HIP SDK is installed (`C:\Program Files\AMD\ROCm\6.1`, `6.2`) and Vulkan is present, but **no
@@ -37,7 +56,7 @@ which paths/quirk/backends apply.
   33 M px / 1017 steps ~ **2.5 min**; 240 M px / 7324 steps ~ **16 min**; 960 M px / 29 297 steps
   ~ **50 min**. Roughly 120-140 ms/step once the jit has traced.
 
-## Shell
+### Shell
 
 * Use `C:\Program Files\Git\cmd\git.exe`. msys git fails here with
   `CreateFileMapping ... Win32 error 5`.

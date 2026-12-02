@@ -23,6 +23,7 @@ import torch
 from tinygrad import Device, Tensor, TinyJit
 from tinygrad.helpers import Context
 from tinygrad.nn.optim import Adam
+from thumb_augment import colour_matrix, picks
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "work"))
@@ -45,6 +46,7 @@ class GPUModel:
         # end of the per-image summary block: 699 + thumb_dim. Set from the built torch model, because the
         # 8x8 (192-value) and 4x4 (48-value) thumbnail arms differ here and nowhere else.
         self.pre_end = int(pre_end)
+        self.trunk_reads_thumbnail = sd["trunk.0.weight"].shape[1] == 756 + self.pre_end - 699
         self.sh = {k: Tensor(sd[f"sh_{k}"].copy()) for k in
                    ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")}
         self.bns = [[Tensor(sd[f"{k}.{f}"].reshape(-1)) for f in
@@ -169,7 +171,9 @@ class GPUModel:
         self._stats = []
         desc, chroma, th = x[:, :672], x[:, 672:699], x[:, 699:self.pre_end]
         s9 = self.head9(th)
-        h = desc.cat(chroma, self.local(desc, train=train), s9, th, dim=1)
+        h = desc.cat(chroma, self.local(desc, train=train), s9, dim=1)
+        if self.trunk_reads_thumbnail:
+            h = h.cat(th, dim=1)
         for w, b in self.trunk:
             h = (h @ w + b).leaky_relu(0.1)
         base = (h @ self.out[0] + self.out[1]).sigmoid() * 1.2 - 0.1
@@ -280,11 +284,9 @@ class GPUData:
         # flags, so every row of the 20 added sets got baked=0, i.e. the plain fingerprint for an
         # AO-baked sample. Assert the length here, where it is a one-line check rather than a
         # 50-minute run to discover.
-        if baked_np is not None:
-            assert len(baked_np) == len(self.setidx), (
-                f"{baked_p} has {len(baked_np)} flags but the pool has {len(self.setidx)} rows - "
-                f"rerun work/pool_baked_flag.py after any pool rebuild")
-        self.baked_d = Tensor(baked_np).realize() if baked_np is not None else None
+        if baked_np is None or baked_np.shape != self.setidx.shape:
+            raise ValueError(f"{baked_p} must have one flag per pool row; rebuild with work/build_pool.py")
+        self.baked_d = Tensor(baked_np).realize()
 
         self.stats_scales = None
         self.thumbs = None
@@ -292,9 +294,11 @@ class GPUData:
         th_p = DATA / f"thumb{thumb_size}.npy"
         if th_p.exists():
             # (nsets, 3 scales, 2 bakes, S, S, 3) - the per-set summary as values, not statistics
-            self.thumbs = Tensor(np.load(th_p)).realize()
-            assert self.thumbs.shape[3] * self.thumbs.shape[4] == self.thumb_npx, \
-                f"{th_p} is {self.thumbs.shape[3]}x{self.thumbs.shape[4]}, not {thumb_size}x{thumb_size}"
+            thumbs = np.load(th_p)
+            expected = (len(self.sets), len(COUNT_BY_SCALE), 2, thumb_size, thumb_size, 3)
+            if thumbs.shape != expected:
+                raise ValueError(f"{th_p}: expected {expected}, got {thumbs.shape}")
+            self.thumbs = Tensor(thumbs).realize()
         else:
             raise SystemExit(f"no thumbnail table at {th_p}: run work/build_thumbs.py --size {thumb_size}")
         self.gstats = None
@@ -331,91 +335,7 @@ class GPUData:
             return np.sort(self.idx[np.searchsorted(self.cumw, u)])
         return np.sort(self.idx[rng.integers(0, len(self.idx), n)])
 
-    @staticmethod
-    def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False, colour_aug=True):
-        """Draw the per-sample augmentation.
-
-        Photometric family: per-channel tint, then a global gain, then an angular hue rotation about the
-        grey axis, then a saturation scale, then a gamma - all clipped to [0, 1] at each step, because the
-        input at inference is an 8-bit image. Tint, gain, hue and saturation are *linear* colour maps, so
-        they compose into one 3x3 matrix `amix` (applied to the sampled colours and, by the same matrix, to
-        the whole-image summary's means and variances); gamma is a power and only applies to the pixels.
-
-        Ranges: tint U(0.8, 1.2), gain U(0.55, 1.5), gamma U(0.4, 2.5) (log-symmetric about 1; the old
-        0.7-1.45 could not darken or lift enough to be an illumination augmentation), hue U(-25, 25)
-        degrees, saturation U(0.4, 1.6). Gain followed by a clip plus a gamma is how a contrast curve is
-        produced from these primitives, which is what the AM_BP canary pair needs.
-
-        `exact_photo` restricts the jitter to ops the 54-number summary can follow exactly (tint and gain
-        at most 1, no gamma, no hue, no saturation change). Its measured 0.00 z mismatch is what makes it
-        useful as a *consistency control*, not as a recipe: it costs the augmentation.
-        """
-        k = int(rng.integers(0, len(perms)))
-        m = rng.random(n) < tint_p
-        tint = np.ones((n, 3), np.float32)
-        if m.any():
-            hi = 1.0 if exact_photo else 1.2
-            tint[m] = rng.uniform(0.8, hi, size=(int(m.sum()), 3)).astype(np.float32)
-        rng.random(n)                                        # blur mask, drawn but unused
-        gain = np.ones(n, np.float32)
-        gmask = np.zeros(n, np.float32)
-        gam = np.ones(n, np.float32)
-        hue = np.zeros(n, np.float32)
-        sat = np.ones(n, np.float32)
-        hused = np.zeros(n, np.float32)
-        sused = np.zeros(n, np.float32)
-        if expo:
-            gm = rng.random(n) < 0.5
-            if gm.any():
-                hi = 1.0 if exact_photo else 1.5
-                gain[gm] = rng.uniform(0.55, hi, size=(int(gm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
-            mm = rng.random(n) < 0.5
-            if mm.any():
-                gam[mm] = rng.uniform(0.4, 2.5, size=(int(mm.sum()), 1, 1)).astype(np.float32)[:, 0, 0]
-                if exact_photo:
-                    gam[:] = 1.0                   # drawn to keep the RNG in step; not applied
-                    gmask[:] = 0.0
-                else:
-                    gmask[mm] = 1.0
-            if colour_aug and not exact_photo:
-                hm = rng.random(n) < 0.5
-                if hm.any():
-                    hue[hm] = np.deg2rad(rng.uniform(-25.0, 25.0, size=int(hm.sum()))).astype(np.float32)
-                    hused[hm] = 1.0
-                sm = rng.random(n) < 0.5
-                if sm.any():
-                    sat[sm] = rng.uniform(0.4, 1.6, size=int(sm.sum())).astype(np.float32)
-                    sused[sm] = 1.0
-            else:
-                rng.random(n)                      # keep the draw count identical
-                rng.random(n)
-        hmask = (rng.random(n) < hint_p).astype(np.float32)
-        amix = colour_matrix(hue, hused, sat, sused)
-        return k, tint, gain, gmask, gam, hmask, amix
-
-
-def colour_matrix(hue, hused, sat, sused):
-    """Per-sample 3x3 hue-and-saturation map, saturation @ hue, flattened to (n, 9).
-
-    Tint and gain are NOT part of this matrix: they are applied to the pixels and to the thumbnail
-    separately, as scalar multiplies, exactly as before the thumbnail existed. Folding them in here as well
-    applied each of them twice (tint up to 1.44, gain up to 2.25 of the intended range), which
-    `work/check_thumb_aug.py` caught as rows whose thumbnail moved although no op had been drawn.
-
-    Hue: rotation about the grey axis, H = c I + (1-c) J + s K with J = 1/3 and K = (1/sqrt3) [[0,1,-1],
-    [-1,0,1], [1,-1,0]], which preserves luma. Saturation: mix toward luma grey, S = s I + (1-s) 1 w^T.
-    """
-    n = hue.shape[0]
-    eye = np.eye(3, dtype=np.float32)
-    c, s = np.cos(hue), np.sin(hue)
-    J = np.full((3, 3), 1.0 / 3.0, np.float32)
-    K = np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]], np.float32) / np.sqrt(3.0)
-    H = c[:, None, None] * eye[None] + (1.0 - c)[:, None, None] * J[None] + s[:, None, None] * K[None]
-    w = np.array([0.299, 0.587, 0.114], np.float32)
-    S = sat[:, None, None] * eye[None] + (1.0 - sat)[:, None, None] * w[None, None, :]
-    H = np.where(hused[:, None, None] > 0, H, eye[None])
-    S = np.where(sused[:, None, None] > 0, S, eye[None])
-    return (S @ H).reshape(n, 9).astype(np.float32)
+    picks = staticmethod(picks)
 
 
 def mat3(a9, x, B, square=False):
@@ -775,7 +695,7 @@ def main():
     splits = DT.make_splits()
     curve, best = [], (1e9, None, 0)
     log = (run / "log.jsonl").open("w", encoding="utf-8")
-    warm = max(1, int(0.05 * steps))
+    warm = max(1, int(a.warmup * steps))
 
     def lr_at(s):
         if s < warm:

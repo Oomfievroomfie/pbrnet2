@@ -21,13 +21,13 @@ def load_sets():
 
 
 def load_arrays(entry):
-    z = np.load(DATA / entry["cache"])
-    return z["albedo"], z["roughness"], z["ao"], z["metalness"]
+    with np.load(DATA / entry["cache"]) as z:
+        return z["albedo"], z["roughness"], z["ao"], z["metalness"]
 
 
 def load_thumbs(entry):
-    z = np.load(DATA / entry["cache"])
-    return z["thumb"].astype(np.float32), z["thumb_baked"].astype(np.float32)
+    with np.load(DATA / entry["cache"]) as z:
+        return z["thumb"].astype(np.float32), z["thumb_baked"].astype(np.float32)
 
 
 # ------------------------------------------------------------------ flat memmap fast path

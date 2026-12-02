@@ -7724,13 +7724,13 @@
  {
   "set": "clothedstatue",
   "albedo": [
-   "clothedstatue_Color.png"
+   "APHX_clothedstatue_Color.png"
   ],
   "roughness": [
-   "clothedstatue_Roughness.png"
+   "APHX_clothedstatue_Roughness.png"
   ],
   "ao": [
-   "clothedstatue_AmbientOcclusion.png"
+   "APHX_clothedstatue_AmbientOcclusion.png"
   ],
   "metalness": [],
   "aug_albedo": [],
@@ -7744,10 +7744,10 @@
  {
   "set": "corset",
   "albedo": [
-   "corset_Color.png"
+   "APHX_corset_Color.png"
   ],
   "roughness": [
-   "corset_Roughness.png"
+   "APHX_corset_Roughness.png"
   ],
   "ao": [],
   "metalness": [],
@@ -7762,10 +7762,10 @@
  {
   "set": "head",
   "albedo": [
-   "head_Color.png"
+   "APHX_head_Color.png"
   ],
   "roughness": [
-   "head_Roughness.png"
+   "APHX_head_Roughness.png"
   ],
   "ao": [],
   "metalness": [],
@@ -7780,10 +7780,10 @@
  {
   "set": "painting-01",
   "albedo": [
-   "painting-01_Color.jpg"
+   "APHX_painting-01_Color.jpg"
   ],
   "roughness": [
-   "painting-01_Roughness.jpg"
+   "APHX_painting-01_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7798,10 +7798,10 @@
  {
   "set": "painting-12",
   "albedo": [
-   "painting-12_Color.jpg"
+   "APHX_painting-12_Color.jpg"
   ],
   "roughness": [
-   "painting-12_Roughness.jpg"
+   "APHX_painting-12_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7816,10 +7816,10 @@
  {
   "set": "painting-14",
   "albedo": [
-   "painting-14_Color.jpg"
+   "APHX_painting-14_Color.jpg"
   ],
   "roughness": [
-   "painting-14_Roughness.jpg"
+   "APHX_painting-14_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7834,10 +7834,10 @@
  {
   "set": "painting-20",
   "albedo": [
-   "painting-20_Color.jpg"
+   "APHX_painting-20_Color.jpg"
   ],
   "roughness": [
-   "painting-20_Roughness.jpg"
+   "APHX_painting-20_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7852,10 +7852,10 @@
  {
   "set": "painting-21",
   "albedo": [
-   "painting-21_Color.jpg"
+   "APHX_painting-21_Color.jpg"
   ],
   "roughness": [
-   "painting-21_Roughness.jpg"
+   "APHX_painting-21_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7870,10 +7870,10 @@
  {
   "set": "painting-22",
   "albedo": [
-   "painting-22_Color.jpg"
+   "APHX_painting-22_Color.jpg"
   ],
   "roughness": [
-   "painting-22_Roughness.jpg"
+   "APHX_painting-22_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7888,10 +7888,10 @@
  {
   "set": "painting-24",
   "albedo": [
-   "painting-24_Color.jpg"
+   "APHX_painting-24_Color.jpg"
   ],
   "roughness": [
-   "painting-24_Roughness.jpg"
+   "APHX_painting-24_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7906,10 +7906,10 @@
  {
   "set": "painting-25",
   "albedo": [
-   "painting-25_Color.jpg"
+   "APHX_painting-25_Color.jpg"
   ],
   "roughness": [
-   "painting-25_Roughness.jpg"
+   "APHX_painting-25_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7924,10 +7924,10 @@
  {
   "set": "painting-33",
   "albedo": [
-   "painting-33_Color.jpg"
+   "APHX_painting-33_Color.jpg"
   ],
   "roughness": [
-   "painting-33_Roughness.jpg"
+   "APHX_painting-33_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7942,10 +7942,10 @@
  {
   "set": "painting-36",
   "albedo": [
-   "painting-36_Color.jpg"
+   "APHX_painting-36_Color.jpg"
   ],
   "roughness": [
-   "painting-36_Roughness.jpg"
+   "APHX_painting-36_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7960,10 +7960,10 @@
  {
   "set": "painting-38",
   "albedo": [
-   "painting-38_Color.jpg"
+   "APHX_painting-38_Color.jpg"
   ],
   "roughness": [
-   "painting-38_Roughness.jpg"
+   "APHX_painting-38_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7978,10 +7978,10 @@
  {
   "set": "painting-39",
   "albedo": [
-   "painting-39_Color.jpg"
+   "APHX_painting-39_Color.jpg"
   ],
   "roughness": [
-   "painting-39_Roughness.jpg"
+   "APHX_painting-39_Roughness.jpg"
   ],
   "ao": [],
   "metalness": [],
@@ -7996,13 +7996,13 @@
  {
   "set": "statue2",
   "albedo": [
-   "statue2_Color.png"
+   "APHX_statue2_Color.png"
   ],
   "roughness": [
-   "statue2_Roughness.png"
+   "APHX_statue2_Roughness.png"
   ],
   "ao": [
-   "statue2_AmbientOcclusion.png"
+   "APHX_statue2_AmbientOcclusion.png"
   ],
   "metalness": [],
   "aug_albedo": [],
@@ -8016,10 +8016,10 @@
  {
   "set": "statue3",
   "albedo": [
-   "statue3_Color.png"
+   "APHX_statue3_Color.png"
   ],
   "roughness": [
-   "statue3_Roughness.png"
+   "APHX_statue3_Roughness.png"
   ],
   "ao": [],
   "metalness": [],
@@ -8034,13 +8034,13 @@
  {
   "set": "statuen",
   "albedo": [
-   "statuen_Color.png"
+   "APHX_statuen_Color.png"
   ],
   "roughness": [
-   "statuen_Roughness.png"
+   "APHX_statuen_Roughness.png"
   ],
   "ao": [
-   "statuen_AmbientOcclusion.png"
+   "APHX_statuen_AmbientOcclusion.png"
   ],
   "metalness": [],
   "aug_albedo": [],
@@ -8054,13 +8054,13 @@
  {
   "set": "status1",
   "albedo": [
-   "status1_Color.png"
+   "APHX_status1_Color.png"
   ],
   "roughness": [
-   "status1_Roughness.png"
+   "APHX_status1_Roughness.png"
   ],
   "ao": [
-   "status1_AmbientOcclusion.png"
+   "APHX_status1_AmbientOcclusion.png"
   ],
   "metalness": [],
   "aug_albedo": [],
