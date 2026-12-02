@@ -2449,9 +2449,20 @@ removed from the trunk - measured on the maps rather than on these columns.
 The 4x4 arm exists to ask whether a coarser summary is a weaker identity channel. `descrconvgate_thumb4hint2`
 is the same model with `thumb_dim = 48` instead of 192 (200 072 parameters against 227 720, so it also sits
 inside the 163 279 +/- 25 % bracket where the 8x8 arm does not), and its head was refitted the same way on the
-4x4 table (`work/train_stathead_thumb.py --thumb data/thumb4.npy`, in-sample 0.527, LMO 0.745 - slightly better
-out of sample than the 8x8 head's 0.799). Both arms: fresh init, 30 M px = 916 steps at 32 768 px/step, cosine
-1.7e-2 -> 1e-4, seed 0, clipped photometric jitter (`runs/th8_s0b`, `runs/th4_s0`).
+4x4 table (`work/train_stathead_thumb.py --thumb data/thumb4.npy`: in-sample 0.527, leave-materials-out
+**0.745**, against the 8x8 head's 0.326 / 0.799). Both arms: fresh init, 30 M px = 916 steps at 32 768 px/step,
+cosine 1.7e-2 -> 1e-4, seed 0, clipped photometric jitter (`runs/th8_s0b`, `runs/th4_s0`).
+
+The 4x4 head's better leave-materials-out number is **not** evidence that the coarser summary carries less
+information, and it is not evidence in the other direction either. That metric asks whether a head can predict
+an *unseen* material's statistics, and it is the difference of two quantities that coarsening moves in opposite
+directions: how much of a new material's nine output statistics the summary predicts (coarser: less, so worse),
+minus how much it identifies *which material this is* (coarser: less, so better, because identity is noise for
+an unseen material). Which term dominates is what this whole question is about, so the number cannot settle it -
+and the two heads are not comparable anyway: 192 -> 32 -> 16 -> 9 has 6 144 first-layer weights, 48 -> 32 -> 16
+-> 9 has 1 536, so a 0.054 difference in that ratio is attributable to capacity as much as to content. The
+control that would isolate the summary at the head level - identical head and trunk widths, only the summary
+width varying - has not been run.
 
 **The pair's maps** (`work/canary.py`, `work/canary_maps.py`), own-summary background and the same gaps with the
 two summaries exchanged:
@@ -2473,21 +2484,42 @@ and 8x less in roughness. **That is not yet a result about summary size**, becau
 weaker model: 26 % worse holdout mean MSE and 40 % worse metalness MAE at the same budget and seed. A model
 that has learned the pair's level less well cannot reproduce it either, whether or not it is memorising.
 
-**And it is not because the coarser summary carries less identity** (`work/pair_distance.py`):
+Two readings of the failure are distinguishable in the levels, which is the only part of this that is not a
+gap: at the pair's background the 8x8 arm produces AO 0.705 / 0.275 (BP1 / BP3) - it has the *per-image* level
+- while the 4x4 arm produces 0.581 / 0.467, a middling value for both. The 4x4 arm therefore has *a* level but
+not the per-image one. That favours "less identity" over "less fit", since a merely undertrained model
+regresses toward the mean in the same way, but it does not separate them: the size of the disproportion is
+suggestive, not decisive, and the two arms differ in total capacity as well as in summary width.
+
+**What the raw summary spaces do and do not show** (`work/pair_distance.py`):
 
 | space | pair distance \|BP1 - BP3\| | median nearest-neighbour distance | ratio | BP3's rank among BP1's 403 neighbours |
 |---|---|---|---|---|
 | 4x4 (48 values) | 0.0270 | 0.0284 | **0.95x** | 1 |
 | 8x8 (192 values) | 0.0329 | 0.0345 | **0.95x** | 1 |
 
-The pair stands out from the catalogue by the same relative margin in both representations, so a 4x4 summary
-is just as able to identify these two images as an 8x8 one. The mechanism for the weaker reproduction is
-therefore most likely the capacity/fit difference, not the summary's resolution.
+Both spaces separate the pair from the rest of the catalogue by the same relative margin, so the coarser
+summary is *not* unusually close to other materials - that specific explanation is ruled out. It is **not** a
+demonstration that a 4x4 summary carries as much identity as an 8x8 one: this is a linear, per-block L1 metric
+on un-augmented data. It cannot see what survives the training augmentation, where the difference between the
+two images is a monotone intensity remap: a coarse box mean moves under such a remap only through a
+second-order term (half the curve's curvature times the within-block variance), while an 8x8 thumbnail keeps
+more of the fine structure that carries the curve's shape. Nor can it see what a 192-input head can extract
+that an L1 distance cannot. Equal separability in that metric, unequal recoverable identity, are compatible.
 
-**What would separate them**, and has not been run: the 4x4 arm at a budget where its holdout matches the
-8x8 arm's (its curve is still descending steeply at 30 M px - monitor 0.0190 at step 273 -> 0.0124 at 910), or
-an 8x8 arm whose trunk is truncated to 200 072 parameters. Until one of those exists, the honest statement is
-that at 30 M px the coarser summary memorises less and fits worse, and the two are not separated.
+**So the mechanism is unresolved, and capacity is the confound that matters.** A coarser summary reduces both
+the generalising and the identifying content, and this pair of arms also reduces the model's parameter count,
+its head's first layer by 4x and its overall fit by a quarter. Attributing the weaker canary to summary
+resolution is not supported.
+
+**What would separate them**, and has not been run: an 8x8 arm whose trunk and head are truncated to the 4x4
+arm's 200 072 parameters and identical widths (only the summary width varying - the clean control), or the
+4x4 arm trained to a budget where its holdout matches the 8x8 arm's (its curve is still descending steeply at
+30 M px: monitor 0.0190 at step 273 -> 0.0124 at 910). Because those arms will still not fit equally well,
+the canary reading should be normalised by each arm's own level accuracy rather than compared as a raw gap.
+Until then the honest statement is: at 30 M px the coarser summary reproduces the pairing less and fits worse,
+both terms moved in the same direction as capacity, and the pair's levels hint that identity is the binding
+term without proving it.
 
 ## 9. Failure log
 
@@ -2535,6 +2567,8 @@ that at 30 M px the coarser summary memorises less and fits worse, and the two a
 | **the evaluator and the model disagreeing about input width** (8.28) | the first thumbnail launch died at the first monitor: `evaluate.py` assembled a 753-wide vector for an 891-wide model | every place that builds a model's input has to be told what that model expects. Assert the width against the model before a run, not at the first evaluation |
 | **treating 240 M px as a first pass** (8.28) | two 25-minute runs, two seeds, as the opening test of a new architecture, on a desktop; one diverged and the second was killed | a test pass is 33 M px and 2.5 minutes and would have caught the same bugs. Long runs answer only "can this produce a shippable model". Now a rule in `AGENTS.md` section 4 and the default in `work/runs_thumb.ps1` |
 | **a truncated cache file** (`AHM_treasure_chest.npz`, `BadZipFile: Bad CRC-32`) | the head refit crashed on it, and nothing had ever checked the 404 cache files after the catalogue rebuild | a partially written cache silently poisons whatever reads it. `work/check_cache.py` loads every set and every flat memmap; run it after any rebuild |
+| **reading a leave-materials-out ratio as an information measure** (8.30) | the 4x4 head's LMO is 0.745 against the 8x8 head's 0.799, and I wrote that this is "the opposite of what a coarser summary should do if it carried less usable information" | the sentence conflated two opposed quantities under "usable information": how much of a new material's statistics the summary predicts (coarser = less, so worse), minus how much it identifies *which* material this is (coarser = less, so better, because identity is noise out of sample). That metric is the first minus the second, so a *better* ratio is the expected effect of less identity, not a contradiction - and using "what should happen" derived from the hypothesis under test made the sentence circular. The two heads also differ by 4x in first-layer capacity (6 144 against 1 536 weights), so nothing in that comparison is attributable to the summary. Corrected in place |
+| **resting the canary mechanism on a raw distance between thumbnails** (8.30) | from "the pair sits at 0.95x of the catalogue's median nearest-neighbour distance in *both* spaces" I concluded a 4x4 summary "is just as able to identify these two images", and that the mechanism was capacity rather than resolution | the metric is linear, per-block and computed on un-augmented data. The pair differ by a monotone intensity remap: a coarse box mean absorbs most of that through a second-order term (half the curve's curvature times the within-block variance), while an 8x8 thumbnail keeps more of the fine structure carrying the curve's shape; and no L1 distance says what a 192-input head can extract. Equal separability in that metric and unequal recoverable identity are compatible, so the conclusion outran the measurement |
 
 ## 10. Reproduction
 
