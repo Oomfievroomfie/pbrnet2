@@ -2817,88 +2817,100 @@ than the previous ship. Two arms of it are now in the repository as browser buil
 thumbnail arm at the clean control the audit itself says is missing: same trunk and head widths as the
 8x8 arm, only the summary width varying.
 
-### 8.33 The compact arm at the shippable budget: the audit's held-out win reverses and the canary reopens
+### 8.33 The compact arm at the shippable budget, judged against other models
 
 `runs/c404_fam960`: `descrconvgate_thumb8prior`, cross-fitted regularised prior
 (`data/stathead_grouped8_reg_cv.npz`), the material-family split (291 train / 57 monitor / 56 untouched
 test), 960 M px = 29 297 steps at 32 768 px/step, lr 8.5e-3 cosine to 1e-4, 5 % warmup, `--expo`,
 gate-loss weight 1. Wall 3 538 s = 59.0 min on the RX 6800 through tinygrad/OpenCL, 120.4 ms/step -
-the same length as `th8_ship`, `r52_cat` and `r51_1b`. It is the audit's selected recipe at 29x its
-budget, which the audit never ran.
+the same length as `th8_ship`, `r52_cat` and `r51_1b`. This is the audit's selected recipe at 29x the
+budget the audit used.
 
-**It trains, and it does not stay clean.** The monitor on the held-out families fell from 0.0234 at
-77 M px to a best of 0.01602 at 21 078 steps and ended at 0.01828. Two episodes are visible in the
-curve: the gate closed completely between 77 M and 115 M px (metalness became a constant zero -
-family-mean metalness error 0.0277 -> 0.0617, identical to five decimals at two monitors, and the
-metal-bearing sets carried the whole loss), then reopened by 192 M px. No dead pixels at the end: the
-pre-gate derivatives are 0.28 / 0.13 / 0.18 with zero fraction below 0.01, on both checkpoints.
+**Validity: four different models, one harness, one test set.** Every row below is a separate model,
+scored by the same code on the same 56 materials in 50 families that none of the arms trained on
+(2 048 native pixels each, neutral hint, equal weight per family). This is the only kind of comparison
+that says whether a model is good.
 
-**Held-out families (56 materials, 50 families, 2 048 native px each, neutral hint).**
-
-| arm | budget | roughness MSE | AO MSE | metalness MSE | mean |
+| model | budget | roughness MSE | AO MSE | metalness MSE | mean |
 |---|---|---:|---:|---:|---:|
 | constant training-family mean | - | 0.02989 | 0.01319 | 0.06247 | 0.03519 |
-| direct 8x8 control | 33 M px | 0.03451 | 0.01368 | 0.06248 | 0.03689 |
-| compact + cross-fitted prior (audit) | 33 M px | 0.03075 | 0.01257 | 0.05304 | 0.03212 |
-| **compact + cross-fitted prior** | **960 M px, best** | **0.04084** | **0.01398** | **0.06544** | **0.04009** |
-| compact + cross-fitted prior | 960 M px, last | 0.03767 | 0.01384 | 0.06354 | 0.03835 |
+| direct 8x8 control `grouped_th8_s0` | 33 M px | 0.03451 | 0.01368 | 0.06248 | 0.03689 |
+| compact + cross-fitted `grouped_prior8_reg_cv_s0` | 33 M px | 0.03075 | 0.01257 | 0.05304 | 0.03212 |
+| **compact + cross-fitted `c404_fam960` (best)** | **960 M px** | **0.04084** | **0.01398** | **0.06544** | **0.04009** |
+| compact + cross-fitted `c404_fam960` (final) | 960 M px | 0.03767 | 0.01384 | 0.06354 | 0.03835 |
 
-At 29x the budget the arm is *worse than the constant training-family mean* and worse than its own
-33 M px self on every channel. Against the direct control the per-family mean change is +0.00146
-(last) to +0.00320 (best), with 22 of 50 families improved and a paired 95 % bootstrap over families of
-[-0.00853, +0.01453]. Two things to be careful about in that comparison: the control was trained at
-33 M px and this run at 960 M px, so it is a budget difference as well as an architecture difference;
-and `best.pt` was selected on the 44 monitor families, which is why it is *worse on test* than the
-final checkpoint. Selection over 44 families is noisy enough to pick the wrong one, which is the same
-lesson as section 8.30's "the compact checkpoint is also earlier on its learning curve" - now measured
-in the direction that matters.
+As a candidate, this model loses to a constant, to the direct control and to the earlier compact
+configuration on these materials: per-family change against the control is +0.00146 (final) to +0.00320
+(best), 22 of 50 families improved, paired 95 % bootstrap over families [-0.00853, +0.01453]. The
+previous ships cannot be placed in this table at all - `th8_ship` and `r52_cat` trained on all 404
+materials, so no material is held out from them and a held-out-family number does not exist for them.
+The only comparison available between this arm and those ships is the external set, below.
 
-**The canary reopens, and not through the gate.** Own gap and full-summary swap, roughness / AO:
+**Exploration notes, not a verdict.** These describe how the run got where it got; none of them is a
+reason to accept or reject the model. The held-out-family monitor fell from 0.0234 at 77 M px to a best
+of 0.01602 at 21 078 steps and ended at 0.01828. The gate closed completely between 77 M and 115 M px -
+metalness became a constant zero, family-mean error 0.0277 -> 0.0617, identical to five decimals across
+two monitors - and reopened by 192 M px. A direct-control run on the same split, same recipe, was
+started for comparison at 960 M px and **killed**: it collapsed at 153 M px and then emitted seven
+consecutive monitors identical to five decimals out to 422 M px, so it would have finished as a corpse.
+Both architectures lose the gate at the same step with the same dead-metal value (0.06167); the compact
+arm recovers and the control does not. That is a recipe instability under peak lr, and it is why a
+control at shippable length is not run here (AGENTS.md section 4). No dead pixels in the finished
+model: pre-gate derivatives 0.28 / 0.13 / 0.18, zero fraction below 0.01, on both checkpoints.
 
-| arm | own gap | full-summary swap | raw-thumbnail-only swap |
-|---|---|---|---|
-| direct control, 33 M px | -0.0226 / +0.2030 | 0.0227 / 0.1999 | 0.00531 / 0.17306 |
-| compact + cross-fitted, 33 M px | -0.0151 / -0.0004 | 0.0144 / 0.0017 | 0.00000 / 0.00000 |
-| **compact + cross-fitted, 960 M px, best** | **+0.1387 / +0.0399** | **0.1388 / 0.0445** | **0.00000 / 0.00000** |
-| compact + cross-fitted, 960 M px, last | +0.1147 / +0.0278 | 0.1190 / 0.0338 | 0.00000 / 0.00000 |
-| target gap (BP1 - BP3) | -0.3901 / +0.4164 | | |
+**Where the canary crossing lives.** Four interventions on 4 096 aligned background pixels, BP1 minus
+BP3 (roughness / AO). Target gap -0.3898 / +0.4163.
 
-The crossing is 36 % of the target magnitude in roughness at `best`, up from 4 % at 33 M px, and the
-raw-thumbnail-only swap stays at exactly zero, so the gate is not the route. The route is the
-**nine-number prior as it is deployed**: the training feature comes from the out-of-fold heads, but the
-checkpoint carries the head fitted on all 291 training materials, which saw `AM_BP1` and `AM_BP3` (they
-are one family, `am_bp`, and the family is kept in train). Cross-fitting removes the identity from the
-*training* distribution of that column and leaves the *deployed* column with it; at 33 M px the trunk had
-not yet learned to read it and at 960 M px it has. So the audit's cross-fitting result is
-budget-dependent, in the direction its own caveat predicted: it is a training-time regulariser against a
-deployed-time leak, and enough training finds the leak.
+| intervention | predicted gap |
+|---|---|
+| each image with its own summary | +0.1383 / +0.0392 |
+| summaries exchanged | -0.1354 / -0.0445 |
+| **nine numbers set to zero, pixels untouched** | **+0.0015 / -0.0026** |
+| pixels exchanged, each keeps its own summary | +0.1354 / +0.0445 |
 
-**The priority channel improves, and it is the only thing that does.** External metalness, up to
-8 192 native pixels per game texture, scored only:
+Zeroing the nine frozen numbers removes the crossing; exchanging the pixels does not change it. So the
+pair's identity is carried entirely by the prior column and not by anything in the image, which is the
+same thing the raw-thumbnail-only swap says (0.00000) from the other side. The nine numbers explain the
+rest: the deployment head puts a BP1 - BP3 gap of -0.052 / -0.055 / -0.045 in the three *metalness*
+columns where the out-of-fold head puts exactly 0.000, and its roughness columns are ~0.000 in both. The
+trunk therefore reads a level signature it was never shown during training and applies it to all three
+outputs, roughness included.
 
-| arm | false metal on dielectrics, neutral hint | positive-map IoU, neutral | IoU, manual hint 1 | recall, hint 1 |
+**Where the held-out regression lives.** Prediction minus target, per material, on the 56 test
+materials:
+
+| channel | mean bias | mean abs bias | mean abs change in std | share of squared error from bias |
 |---|---:|---:|---:|---:|
-| archived 960 M px ship (`th8_ship`) | 4.66 % | 0.076 | 0.166 | 0.211 |
-| compact refit, 33 M px | 4.99 % | 0.078 | 0.403 | 0.671 |
-| **this run, 960 M px, best** | **6.81 %** | **0.172** | **0.422** | **0.629** |
-| this run, 960 M px, last | 6.34 % | 0.185 | 0.420 | 0.638 |
+| roughness | -0.0488 | 0.1291 | 0.0440 | **90 %** |
+| AO | +0.0172 | 0.0508 | 0.0505 | 57 % |
+| metalness | +0.0009 | 0.0846 | 0.0596 | 70 % |
 
-Automatic metalness roughly doubles over both previous ships (IoU 0.076 -> 0.172, neutral-hint recall
-0.095 -> 0.286) at the price of more invented metal on dielectric textures (4.66 % -> 6.81 %). On the 14
-held-out materials with authored metalness the metalness MSE is the best of any arm (0.164 against 0.192
-at 33 M px and 0.226 for the control) while roughness and AO are the worst. That is the whole story of
-this run in one line: 29x more training moved capacity into the level/metallicity channel, where it pays
-on the external set, and out of the spatially-varying channels, where the held-out families are what
-suffer.
+The roughness regression is a **level** error: the spatial structure is nearly right (the spread moves
+by 0.044 while the held-out roughness MSE is 0.0408) and 90 % of the squared error is per-material bias,
+which is the same channel the canary crossing comes through. The model has learned to trust the nine
+numbers for the level, and on materials it has not seen that level is wrong by ~0.13 on average.
 
-**What this changes.** The audit's 12.9 % does not survive its own caveat at 29x budget, so the compact
-arm is not a drop-in improvement on `th8_ship` for the maps; it is a better metalness arm with worse
-geometry channels. Before reading it as "the budget is wrong", note what is missing: a direct 8x8
-control at 960 M px on the same split, which is the run that separates "training this long hurts these
-families" from "this architecture degrades". That control is the next run, and the no-gate variant is
-the one after it - not as a fix for the canary (the gate is demonstrably not the route, raw-only swap is
-0.00000) but as a test of whether a per-pixel metalness level, driven by the nine-number head instead of
-a switch, is better than the switch on the priority channel.
+**Metalness, the one channel that wins, measured against other models.** External game textures, up to
+8 192 native pixels per image, scored only:
+
+| model | false metal on dielectrics, neutral hint | positive-map IoU, neutral | IoU, manual hint 1 | recall, hint 1 |
+|---|---:|---:|---:|---:|
+| `th8_ship` (960 M px, previous ship) | 4.66 % | 0.076 | 0.166 | 0.211 |
+| `pbrnet_compact404_33m` (33 M px) | 4.99 % | 0.078 | 0.403 | 0.671 |
+| **`c404_fam960` (960 M px, best)** | **6.81 %** | **0.172** | **0.422** | **0.629** |
+| `c404_fam960` (final) | 6.34 % | 0.185 | 0.420 | 0.638 |
+
+Automatic metalness roughly doubles over both previous ships at the price of more invented metal on
+dielectric textures; the manual-hint path is unchanged from the 33 M px refit. On the 14 held-out
+materials with authored metalness this run has the best metalness MSE of any arm (0.164 against 0.192
+and 0.226) and the worst roughness and AO.
+
+**What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
+it loses on held-out families to every baseline available, and the loss is a level error carried by the
+same prior column that reopens the canary. What it is better at is metalness, which is the channel this
+study exists for. The next experiment that follows from these measurements is a change to the level
+channel - not more training, and not a longer control: the level is what is wrong, it is measurable per
+material, and it is the one thing the nine numbers are for.
 
 ## 9. Failure log
 
@@ -2954,6 +2966,9 @@ a switch, is better than the switch on the priority channel.
 
 | **hand-computing a parameter count instead of reading it** (8.30) | section 8.30 said the 4x4 arm is 200 072 parameters, 27 648 fewer than the 8x8 arm; `models.py` reports 195 464 | I subtracted the trunk's 144 x 192 and forgot the gate's 144 x 32. The bracket conclusion is unchanged (195 464 < 204 099) but the number was wrong in two files. Read `model.n_params` |
 
+| **judging a model against its own earlier checkpoint** (8.33) | I called the 960 M px arm's held-out regression a failure because its monitor curve and its 33 M px self were better | a trajectory is an exploration tool, not a validity test. Validity is only ever between different models under one harness and one test set; the within-arm curve says where a run went, never whether it should ship. Both are now kept apart in 8.33 |
+| **inventing a shippable-length control** (8.33) | I launched a 960 M px run of the losing architecture and called it a control, and wrote in the report that it was 'the next run' before it existed | attribution runs are 33 M px here; shippable length is for a candidate that already won a short comparison. The run collapsed at 153 M px and would have finished as a corpse, and I ran a CPU probe alongside it. Nothing in the report names a run as 'next' until it is done or costed in minutes |
+
 ## 10. Reproduction
 
 ```
@@ -2997,6 +3012,17 @@ work/eval_thumb.py --partition seen --which best grouped_th8_s0 grouped_prior8_r
 work/newtest_eval.py th8_ship --which best --samples 8192
 work/newtest_eval.py pbrnet_compact404_33m --which last --samples 8192
 work/verify_web.py pbrnet_compact404 AA3_cauldron 96 --which last
+```
+
+```
+# the 960 M px compact arm and the three measurements of REPORT.md 8.33
+work/tg_train.py --tag c404_fam960 --model descrconvgate_thumb8prior --init fresh \
+                 --head data/stathead_grouped8_reg_cv.npz --crossfit --split_kind family \
+                 --data data_plus --budget 960e6 --bs_pixels 32768 --lr 8.5e-3 --lr_min 1e-4 \
+                 --warmup 0.05 --expo --gate_lambda 1.0 --n_monitors 25
+work/eval_thumb.py --partition test --which best --constant-baseline c404_fam960
+work/newtest_eval.py c404_fam960 --which best --samples 8192
+work/probe_prior_route.py            # nine numbers zeroed, pixels exchanged, level against shape
 ```
 
 

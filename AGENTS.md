@@ -99,6 +99,13 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 * **One change per run.** Runs here are minutes; batching costs the conclusion. 8.12.
 * **Hold the recipe fixed** when comparing architectures; a loss or lr change is itself a variable.
+* **Intra-run comparisons say what happened in a run; they never say whether its deliverable is good.**
+  Trajectories, a gate excursion, best-versus-final, where the curve peaked: all legitimate, all needed
+  for diagnosis, stability and checkpoint choice, and none of them evidence of validity in either
+  direction. Two checkpoints of one run are one deliverable at two points, not two deliverables.
+  **Deliverable validity is decided only by comparing deliverables** - a constant, the previous ship, a
+  competing configuration - under one harness, on material none of them saw, with the median and the
+  sign count beside the mean. 8.33.
 * **Run the control through the identical harness** and check it reproduces before interpreting
   anything else. 8.11.
 * **Interactions are real**: neutral or negative alone can be positive together. 8.12.

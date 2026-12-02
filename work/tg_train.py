@@ -278,13 +278,13 @@ def flat_to_sd(flat_np, bn=None, sh=None):
 
 
 # --------------------------------------------------------------------------- data on device
-SPLITS = None                      # set by main() when --split family
+SPLITS = None                      # set by main() when --split_kind family
 
 
 class GPUData:
     def __init__(self, split="train", weighted=True, stats_scale=True, stats_aug=True, thumb_size=8):
         self.sets = DT.load_sets()
-        # SPLITS is the run-level partition when one was chosen (--split family); otherwise the
+        # SPLITS is the run-level partition when one was chosen (--split_kind family); otherwise the
         # historical all-sets split, which holds nothing out.
         names = {e["set"] for e in ((SPLITS or DT.make_splits())[split])}
         meta = json.loads((POOL / "meta.json").read_text())

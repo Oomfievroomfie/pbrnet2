@@ -1,0 +1,11 @@
+{
+ "tag": "cf_test33",
+ "model": "descrconvgate_thumb8prior",
+ "steps": 1017,
+ "px_per_step": 32768,
+ "budget": 33325056.0,
+ "wall": 138.25924000004306,
+ "best_macro_mse": 0.017301893579402827,
+ "best_step": 1015,
+ "backend": "tinygrad-CL"
+}
