@@ -80,18 +80,78 @@ def predict(net, Xn, tmu, tsd):
     return decode(z)
 
 
+def augment_thumb(X, rng, tint_p=0.5, p=0.5):
+    """Apply the training photometric chain to a block of thumbnails, row by row.
+
+    The chain is the one `work/tg_train.py:build_batch` applies to the sampled colours and to the thumbnail:
+    per-channel tint, global gain, a hue rotation about the grey axis, a saturation scale, then a gamma,
+    clipped to [0, 1] at each step. Distributions match: tint U(0.8, 1.2), gain U(0.55, 1.5), hue U(-25, 25)
+    degrees, saturation U(0.4, 1.6), gamma U(0.4, 2.5), each at p = 0.5.
+    """
+    n = len(X)
+    out = X.reshape(n, 64, 3).copy()
+    # tint
+    m = rng.random(n) < tint_p
+    if m.any():
+        out[m] *= rng.uniform(0.8, 1.2, size=(int(m.sum()), 3)).astype(np.float32)[:, None, :]
+        out[m] = np.clip(out[m], 0, 1)
+    # gain
+    m = rng.random(n) < p
+    if m.any():
+        out[m] *= rng.uniform(0.55, 1.5, size=(int(m.sum()), 1, 1)).astype(np.float32)
+        out[m] = np.clip(out[m], 0, 1)
+    # hue
+    m = rng.random(n) < p
+    if m.any():
+        deg = rng.uniform(-25.0, 25.0, size=int(m.sum()))
+        c, s = np.cos(np.deg2rad(deg)).astype(np.float32), np.sin(np.deg2rad(deg)).astype(np.float32)
+        J = np.full((3, 3), 1.0 / 3.0, np.float32)
+        K = np.array([[0.0, 1.0, -1.0], [-1.0, 0.0, 1.0], [1.0, -1.0, 0.0]], np.float32) / np.sqrt(3.0)
+        A = c[:, None, None] * np.eye(3, dtype=np.float32) + (1 - c)[:, None, None] * J + s[:, None, None] * K
+        out[m] = np.clip(np.einsum("bij,bnj->bni", A, out[m]), 0, 1)
+    # saturation
+    m = rng.random(n) < p
+    if m.any():
+        sat = rng.uniform(0.4, 1.6, size=int(m.sum())).astype(np.float32)
+        w = np.array([0.299, 0.587, 0.114], np.float32)
+        A = sat[:, None, None] * np.eye(3, dtype=np.float32) + (1 - sat)[:, None, None] * w[None, None, :]
+        out[m] = np.clip(np.einsum("bij,bnj->bni", A, out[m]), 0, 1)
+    # gamma
+    m = rng.random(n) < p
+    if m.any():
+        out[m] = np.clip(out[m] ** rng.uniform(0.4, 2.5, size=(int(m.sum()), 1, 1)).astype(np.float32), 0, 1)
+    return out.reshape(n, -1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--thumb", default="data/thumb8.npy")
     ap.add_argument("--scale", type=int, default=0)
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--aug", type=int, default=8, help="augmentation draws per (set, scale, bake)")
     ap.add_argument("--out", default="data/stathead_thumb8.npz")
     a = ap.parse_args()
 
-    T = np.load(ROOT / a.thumb).astype(np.float32)      # (nsets, 3, 2, S, S, 3)
-    X = T[:, a.scale, 0].reshape(len(T), -1)
+    T = np.load(ROOT / a.thumb).astype(np.float32)      # (nsets, 3 scales, 2 bakes, S, S, 3)
+    # Every (scale, bake) combination the trainer can hand the head, not just scale 1 plain, AND every
+    # photometric augmentation: at training time the head is fed the *augmented* thumbnail, because the
+    # thumbnail input the gate and the head both read has been through the same per-pixel chain as the
+    # sampled colours. Fitting it on clean thumbnails only would leave it extrapolating on tinted, gained
+    # and gamma'd inputs - its exp() output then leaves the range the trunk was built for, which is what
+    # diverged the first two launches.
+    Xc = T.reshape(-1, 192)                                # (set, scale, bake) -> rows, set-major
     Y = targets()
-    print(f"thumbnail {T.shape} -> X {X.shape}; targets {Y.shape}")
+    Y = np.repeat(Y, T.shape[1] * T.shape[2], axis=0)   # the same per-set targets for each variant
+    rng = np.random.default_rng(1234)
+    reps = a.aug
+    Xs, Ys = [], []
+    for r in range(reps):
+        Xs.append(augment_thumb(Xc, rng) if r else Xc)
+        Ys.append(Y)
+    X = np.concatenate(Xs, 0)
+    Y = np.concatenate(Ys, 0)
+    print(f"thumbnail {T.shape} -> X {X.shape} ({T.shape[1]} scales x {T.shape[2]} bakes x "
+          f"{reps} augmentation draws); targets {Y.shape}")
     assert len(X) == len(Y), (len(X), len(Y))
 
     mu, sd = X.mean(0), np.maximum(X.std(0), 1e-6)
@@ -103,14 +163,24 @@ def main():
     net = fit_mlp(Xn, Tn)
     ins = float((np.abs(predict(net, Xn, tmu, tsd) - Y) / sd_y).mean())
 
+    nvar = T.shape[1] * T.shape[2]                 # scales x bakes, the variants of one set
+    nsets = len(T)
+    rows_per_rep = nsets * nvar
     rng = np.random.default_rng(0)
-    idx = rng.permutation(len(X))
+    perm = rng.permutation(nsets)
     cv = []
     for f in range(a.folds):
-        te, tr = idx[f::a.folds], None
-        tr = np.setdiff1d(idx, te)
+        # hold out *sets*: every variant and every augmentation draw of a held-out set is scored, none of
+        # them trained on, so this is a material split rather than a variant or draw split
+        te_sets = perm[f::a.folds]
+        tr_sets = np.setdiff1d(perm, te_sets)
+
+        def rows_for(sets_):
+            base = (sets_[:, None] * nvar + np.arange(nvar)[None, :]).reshape(-1)
+            return np.concatenate([base + r * rows_per_rep for r in range(reps)])
+
+        te, tr = rows_for(te_sets), rows_for(tr_sets)
         mt, st = Xn[tr].mean(0), np.maximum(Xn[tr].std(0), 1e-6)
-        # refit on the fold using the fold's own input normalisation, then score on the held-out sets
         nf = fit_mlp((Xn[tr] - mt) / st, Tn[tr])
         pred = predict(nf, (Xn[te] - mt) / st, tmu, tsd)
         cv.append(np.abs(pred - Y[te]) / sd_y)

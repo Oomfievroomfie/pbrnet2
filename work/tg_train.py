@@ -153,7 +153,8 @@ class GPUModel:
         z = (z @ self.sh["w0"].T + self.sh["b0"]).tanh()
         z = (z @ self.sh["w1"].T + self.sh["b1"]).tanh()
         z = z @ self.sh["w2"].T + self.sh["b2"] + self.sh["zmu"]
-        return z[:, 0:3].sigmoid().cat(z[:, 3:9].exp(), dim=1)
+        # same clamps as the torch model: a mean in [0, 1], a std/MAD in (0, 0.5]
+        return (z[:, 0:3].sigmoid().cat(z[:, 3:9].exp().clip(1e-4, 0.5), dim=1))
 
     def gate(self, g, hint, s9):
         learned = (((g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
@@ -165,7 +166,7 @@ class GPUModel:
         self._stats = []
         desc, chroma, th = x[:, :672], x[:, 672:699], x[:, 699:891]
         s9 = self.head9(th)
-        h = desc.cat(chroma, self.local(desc, train=train), s9, dim=1)
+        h = desc.cat(chroma, self.local(desc, train=train), s9, th, dim=1)
         for w, b in self.trunk:
             h = (h @ w + b).leaky_relu(0.1)
         base = (h @ self.out[0] + self.out[1]).sigmoid() * 1.2 - 0.1

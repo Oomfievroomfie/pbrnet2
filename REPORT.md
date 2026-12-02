@@ -133,7 +133,52 @@ neutral value inference uses unless an operator asserts otherwise. So: `baked` i
 construction detail; the hint is a per-set property where the set has a map, a missing-map convention
 where it does not, with per-sample dropout either way.
 
+### The memorisation canary pair: `AM_BP1` and `AM_BP3`
+
+Two sets in the catalogue are not ordinary training data: they are a canary for per-image memorisation, and
+they are in the catalogue *on purpose*, as training data *and* as a test. Anyone reading a number in this
+report should know what they are first.
+
+**What they are.** The same breastplate rendered twice - identical geometry, identical framing, pixel-aligned
+(best alignment shift (0, 0)), black void background in all four corners. The albedos differ by a monotone
+intensity transfer curve and nothing else: `AM_BP3` is a contrast-stretched `AM_BP1` with a slight midtone
+lift (luma ratio 0.35 in the darkest decile, 0.98 near 0.25, **1.40** at 0.44, 1.02 at white; mean |diff|
+0.046 over the whole image). At 1:1 the two show the same rivets, pits and streaks.
+
+**The targets cross deliberately.** The AO and roughness maps take *opposite* sides:
+
+| target background | `AM_BP1` | `AM_BP3` | gap |
+|---|---|---|---|
+| AO, black-void mask | 0.728 | 0.323 | +0.405 |
+| AO, four 48 px corners | 0.737 | 0.310 | +0.427 |
+| roughness, mask | 0.600 | 0.928 | -0.328 |
+| roughness, corners | 0.600 | 1.000 | -0.400 |
+
+**Why that makes it a canary.** The inputs are almost the same and the targets are not. A model that
+generalises has to give both images one answer and is wrong on at least one of them, in both channels. A
+model that memorises can be right on both. So **the canary tripping means the model is reading per-image
+identity, and a model that trips it scores better on any pooled MSE/MAE than one that does not.** The
+consequence, which is a rule in `AGENTS.md` section 2: aggregate performance numbers - holdout MSE,
+per-channel MAE, monitor values - are only comparable across *seeds, training lengths and additions of unique
+inputs*, where the pair contributes the same distortion to both arms. To compare an augmentation strategy or a
+network structure, look at the pair's maps.
+
+**How to measure it.** `work/canary_maps.py <tag> ...` renders, per channel, `GT AM_BP1 | GT AM_BP3 | pred
+AM_BP1 | pred AM_BP3` with one row per checkpoint, plus a 1:1 crop of the inside-armour-edge region at 2x
+nearest - that crop is where a memorising model grows `AM_BP3`'s dark AO trim and roughness halo on `AM_BP1`.
+`work/dist_overlap.py` is the complementary test: it samples the trainer's augmentation for both images and
+asks a linear classifier to name the image from each input block, so it measures *which* part of the input
+still identifies the pair (chance = distributions overlap; 100 % = that block alone identifies the image).
+`work/swap_shape.py` and `work/ab_probe.py` do the per-image reads: own-summary versus swapped-summary maps.
+
+**The readings so far, for orientation.** `r52_cat` (the last checkpoint trained with the 54-number
+statistics) reproduced both crossings to 0.03 and both reversed when the summaries were exchanged with the
+pixels held fixed - memorisation, confirmed. The pixel-level input of the pair is *not* distinguishable under
+the augmentation (54 % across held-out draws), while the 54-number whole-image summary was (100 %), which is
+what identified the summary as the identity channel and led to replacing it (8.27, 8.28).
+
 ### Splits: all 384 sets are training data, and the reference subsets are of samples
+
 There is **no image-level holdout**. 384 sets is far too few for one: the categories are very
 uneven (tiling scans, procedural materials, atlas sheets of object islands, framed object renders),
 so withholding 20 % of sets removes whole categories and the metric ends up measuring category
@@ -2253,6 +2298,91 @@ learned the pair's difference at all (own-fingerprint AO background 0.916 vs 0.9
 0.4 gap that `r52_cat` reproduces). Answering it needs equal-*converged* budgets, which is a 960 M px run,
 not a probe.
 
+### 8.28 The 54-number summary is removed; the per-set summary is an 8x8 thumbnail of values
+
+The 54-number whole-image "fingerprint" is gone from the model and from both trainers. It is not deprecated,
+not optional and not to be revived. Two independent reasons, both measured.
+
+**It cannot be shown the augmented form of its own sample.** It is built of moments - for 9 octave levels,
+the per-channel mean and RMS. A per-pixel augmentation function acts on values; there is no rule that maps
+the moments of `x` to the moments of `f(x)` when `f` is a power or a clip. So an augmented sample could only
+ever be paired with an un-augmented summary, which is a training pair that cannot occur at inference and a
+per-image identifier no augmentation can destroy. Measured (`work/aug_residual.py`, z units, where 0.17 z
+separates two different materials): the summary handed to the trunk, the frozen head and the gate was
+0.19 z away from its own sample under a tint, 0.46-0.91 z under saturation, 1.06 z under a gain of 1.5 and
+0.67-1.15 z under gamma - and gamma was never applied to it at all, in either trainer.
+
+**It carried almost no information anyway** (`work/summary_anatomy.py`, 404 sets):
+
+| quantity | value |
+|---|---|
+| the nine level-means, per set | agree to 8.7e-04 - box averaging preserves the global mean |
+| redundant columns | 24 of 54 are copies of the 3 mean values |
+| effective rank | **5** components above 1 % of variance |
+| top two components | 46.3 % + 42.4 % = 88.7 % |
+| variance in the 27 duplicated mean columns | 50.0 % |
+
+So the "whole-image statistics" the gate's entire input consisted of were, in practice, brightness and
+contrast - the appearance prior the rest of this report spends its time blaming - and every z-unit number
+quoted in sections 8.18-8.27 is computed in a metric that weights brightness nine times per standard
+deviation.
+
+**What replaced it.** An 8x8x3 box thumbnail of the albedo, per set, per pool scale, for both the plain and
+the AO-baked variant: `data/thumb8.npy`, `(404, 3, 2, 8, 8, 3)`, 0.9 MB, from `work/build_thumbs.py`. It is a
+small *image*, so the one per-pixel function the sampled colours get is applied to it directly and
+identically (tint, gain, the hue/saturation matrix, gamma, clipped at each step - the same chain, the same
+draw, no separate transform). The residual is that a box mean of a clipped power is not the clipped power of
+the box mean; measured once at 0.0179 mean / 0.0630 max in value units. That is input noise, and input noise
+regularises.
+
+**The nine-number head is kept.** `head9` still maps a per-set summary to the nine per-material output
+statistics and is still frozen inside the model; only its input changed, so it was refitted on the thumbnail
+(`work/train_stathead_thumb.py`): in-sample MAE/sd **0.326**, leave-materials-out **1.269**. It fits its 404
+materials and does not generalise - the same 1.27 ratio the 54-number version had (8.10). The memorisation is
+therefore in the *mapping from a per-image summary to that image's own output statistics*, not in the shape
+of the summary input.
+
+**The model.** `descrconvgate_thumb8hint2`, **190 856 parameters** (inside the 163 279 +/- 25 % bracket):
+hint + rgb + chroma + thumbnail = 891 columns; the gate and `head9` read the thumbnail, the trunk reads
+`head9`'s nine outputs, and the trunk's first layer stays at 756 inputs so the parameter count does not
+leave the bracket. Verified: batch builder against its numpy mirror **2.98e-07**, tinygrad forward against
+torch on the same weights **1.19e-07**, train-mode BatchNorm running statistics matching torch's, and the
+inference path's thumbnail against the stored table **1.2e-04**.
+
+**How the canary pair was found, misused, and finally used - a record of the struggle.** The pair was pointed
+out, not discovered: the observation was that `AM_BP1` and `AM_BP3` are near-identical and that a model
+learning both of their background levels is memorising. What followed was mostly wrong, in this order:
+
+1. **I measured the AO background and treated the difference as a finding**, without noticing the pair's AO
+   and *roughness* backgrounds cross - so the read-out was half a canary. Reading both channels
+   (`work/canary.py`) and comparing within-channel gaps against the targets is what made the crossing visible.
+2. **I compared two augmentation strategies on aggregate holdout MSE** (`--exact_photo` against the shipped
+   jitter, 20 M px, two seeds). That is precisely the comparison the pair exists to invalidate: memorising the
+   pair *improves* those columns. The table survives only as evidence that the exact path trains.
+3. **I claimed the photometric family could not express the `AM_BP1` -> `AM_BP3` difference**, from a fit of a
+   global `(gain, gamma)` to per-decile mean luma. Wrong: gain followed by a clip plus a gamma *is* a
+   contrast-curve generator, the fit was neither per channel nor on the model's output, and the operator's
+   manual test - high gain, high gamma on `AM_BP1` - produced BP3-like structure in both channels. Retracted in
+   place in 8.27.
+4. **I then spent hours on the augmentation-consistency defects instead** - real, and documented in 8.27, but
+   not the canary question. What eventually answered it was `work/dist_overlap.py`: the pixel block is at
+   chance (54 % over held-out draws) and the 54-number summary is at 100 %, in every form.
+5. **Then I rebuilt the summary several wrong ways** before landing on the minimal substitution: the frozen
+   head was refitted on clean scale-1 plain thumbnails only and diverged once handed augmented inputs at other
+   scales; the trunk was first withheld the thumbnail to satisfy the parameter bracket, then the trunk was
+   shrunk to pay for re-adding it. Both are recorded in the failure log.
+6. **Process, repeatedly: I launched 240 M px two-seed pairs as first passes.** A test pass on this machine is
+   33 M px and 2.5 minutes. That is now a rule in `AGENTS.md` section 4, and `work/runs_thumb.ps1` defaults to
+   it.
+
+**Budgets: a test pass is tens of megapixels, a long run is for shippability.** The first pass on any new
+configuration is 33 M px (1017 steps at 32 768 px/step, ~2.5 minutes here): it answers whether the thing
+trains, whether it stays stable, and what the canary maps look like. 240 M px and 960 M px are for testing
+whether a configuration can produce a shippable model - 960 M px is what `r52_cat` was trained with - and are
+launched deliberately, one at a time, never as a first pass and never as a pair on spec. The earlier
+20 M px probes in 8.25 were test passes and are quoted as such; nothing in this section treats a 240 M px run
+as a probe.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |
@@ -2291,6 +2421,13 @@ not a probe.
 | launching five-minute measurement passes before checking the setup | four long passes were spent on a script whose channel index, statistics input or hint alignment was wrong, and each was only discovered after it finished | verify the harness on ~3 materials at 64 px with printed assertions (`work/metal_diag.py --selftest`), then run the full pass with every line tee'd to a log file and read it afterwards |
 | the statistics fingerprint under the photometric jitter (8.27) | the fingerprint handed to the trunk, `head9` and the gate was up to **1.06 z** away from the fingerprint the augmented sample actually has (0.45 z for gamma, which was never modelled at all, 0.19 z for tint above 1), against 0.17 z separating two different materials - for roughly half of all training samples | `--stats_aug` applied tint and gain to the table analytically, which is exact only while nothing saturates. The `[0, 1]` clip added in 8.20 made the sample saturate and left the table linear, so the fix for the samples introduced the mismatch for the statistics; gamma could never be applied. Any augmentation counts as applied only if *every* input of the sample carries it: restrict the augmentation set to the ops that commute (`--exact_photo`), or recompute the aux input from the augmented sample |
 | the pool's AO-baked flag after the catalogue merge (8.27) | `baked.npy` had 672 000 flags for a 707 000-row pool; a device gather past the end of a tensor returns **0** rather than raising, so `r52_cat` trained with `baked = 0` on all 33 250 rows of the 19 added sets for 50 minutes without a single error | the CPU trainer asserts the array's length and the device trainer did not, and the device backend silently reads out of bounds. Assert every table's length against the pool at load, in every trainer, and do not rely on a gather to fail: on the device it will not |
+| **comparing two augmentation arms on aggregate holdout MSE** (8.27) | `--exact_photo` looked 2.2 % better on holdout mean MSE and 5.9 % better on metalness MSE than the shipped jitter, 20 M px, two seeds | the canary pair is in that holdout and it is built to invalidate exactly this comparison: memorising the pair *improves* those columns. The numbers are real and inadmissible as a ranking; comparing augmentations has to use the pair's maps |
+| **calling the `AM_BP1` -> `AM_BP3` gap outside the photometric family** (8.27) | I fitted a global `(gain, gamma)` to per-decile mean luma, got a structured residual, and wrote that no member of the family reaches BP3 | gain followed by a clip compresses highlights and gamma compresses or lifts shadows, so the family *is* a contrast-curve generator; the fit was neither per channel nor on the model's output, and the operator's manual test produced BP3-like structure in AO and roughness. Retracted in place |
+| **the thumbnail head fitted on clean, scale-1, plain thumbnails** (8.28) | the new architecture trained fine for ~900 steps and then diverged: loss 0.148 -> 0.369, monitor frozen at 0.188 for thirteen evaluations | the trainer hands that head six variants (3 scales x 2 bakes) *and* augmented values. Its last layer is `exp()`, so out-of-distribution input put values into the trunk it was never built for. Refitted on all variants with the same augmentation chain (LMO 1.185 -> 0.799) and clamped to representable ranges |
+| **withholding the thumbnail from the trunk to satisfy the parameter bracket** (8.28) | 190 856 parameters, inside 163 279 +/- 25 %, and the trunk read only the nine head outputs | that is a fingerprint-bearing part silently losing its global input, which is the opposite of the substitution being made. The honest options are a 192-wide summary at 227 720 parameters (outside the bracket) or a 4x4 summary at ~190 k (inside) - not mutilating the trunk |
+| **the evaluator and the model disagreeing about input width** (8.28) | the first thumbnail launch died at the first monitor: `evaluate.py` assembled a 753-wide vector for an 891-wide model | every place that builds a model's input has to be told what that model expects. Assert the width against the model before a run, not at the first evaluation |
+| **treating 240 M px as a first pass** (8.28) | two 25-minute runs, two seeds, as the opening test of a new architecture, on a desktop; one diverged and the second was killed | a test pass is 33 M px and 2.5 minutes and would have caught the same bugs. Long runs answer only "can this produce a shippable model". Now a rule in `AGENTS.md` section 4 and the default in `work/runs_thumb.ps1` |
+| **a truncated cache file** (`AHM_treasure_chest.npz`, `BadZipFile: Bad CRC-32`) | the head refit crashed on it, and nothing had ever checked the 404 cache files after the catalogue rebuild | a partially written cache silently poisons whatever reads it. `work/check_cache.py` loads every set and every flat memmap; run it after any rebuild |
 
 ## 10. Reproduction
 

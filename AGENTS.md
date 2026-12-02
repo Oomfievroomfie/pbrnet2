@@ -60,6 +60,17 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   10 k first-layer weights therefore hands the network a material ID, whatever the column is called -
   "gate", "prior" or "context". Capacity for memorisation is a separate question from input consistency,
   and it is the one that decides whether a canary trips.
+* **A global input must be values, never moments.** The per-set summary is an 8x8x3 box thumbnail
+  (`data/thumb8.npy`): a small image, so the one per-pixel augmentation function the sampled colours get is
+  applied to it directly. The 54-number statistics block (9 octave levels x per-channel mean and RMS) is
+  **removed permanently** - it could not be augmented, it was rank 5 with 24 of its 54 columns duplicating
+  the three means, and it is not to be revived in any form. Adding high-frequency summary data later is
+  allowed and has cheap routes (e.g. a second thumbnail drawn by random single-point choice inside each box
+  at batch-fill time); do that only if a measurement asks for it. 8.28.
+* **The nine-number head stays.** `head9` maps the summary to the nine per-material output statistics and
+  is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it whenever the input
+  changes, because a head frozen against a different input is an untrained component and any comparison
+  that leaves it frozen measures the mismatch, not the representation.
 * **The dataset contains ill-posed items on purpose, and they contaminate aggregate performance numbers.**
   The AM_BP1/AM_BP3 canary pair is built so that no non-memorising model can reproduce both targets: the
   albedos differ only by a contrast curve and the targets cross. A model that memorises the pair therefore
@@ -105,6 +116,13 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   stream-read a live pass and do not re-run it to see a line you missed. Section 8.18.
 * **Never run two jobs at once.** Timings inflate and comparisons break; start one, wait, then the
   next.
+* **A test pass is tens of megapixels; a long run is for shippability.** This is a desktop, not a farm.
+  A first pass on any new configuration - new architecture, new input, new augmentation - is 33 M px
+  (~2.5 min here, 1017 steps): does it train, is it stable, what do the maps look like. A long run
+  (240 M px, or the shipped 960 M px) answers only "can this produce a shippable model" and is launched
+  deliberately, one seed at a time, after the test pass is green - never as a first pass, never as a pair
+  on spec. If a test pass diverges, the next step is a smaller test pass or a diagnosis, not a longer run.
+  8.28.
 * **Never pipe a live training command into a truncating consumer** (`Select-Object -First N` closes
   the pipe and kills the run). Redirect to a log and read the log.
 * **Never `Start-Sleep`.** Use the background-job mechanism with `wait: true`.

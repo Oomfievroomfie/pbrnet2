@@ -767,12 +767,14 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
             self.register_buffer(f"sh_{key}", torch.from_numpy(np.asarray(ck[key], np.float32)))
         first = self.trunk[0]
-        # The trunk gets the nine oracle outputs, not the 192 thumbnail values: `head9` already
-        # summarises the thumbnail, and taking all 192 columns into a 192-wide first layer costs 37 k
-        # parameters, which puts the model outside the 163 279 +/- 25 % bracket. The gate reads the
-        # thumbnail itself, which is where the image-level decision belongs.
-        self.trunk[0] = nn.Linear(first.in_features + self.stat_dim, first.out_features)
-        self.in_dim = self.in_dim + self.stat_dim
+        # Exactly the previously working architecture with one substitution: every part that took the
+        # 54-number statistics takes the 192 thumbnail values instead - the trunk, the gate, and `head9`.
+        # Nothing else changes: same hidden widths (192, 128, 64, 64), same local operator, same output
+        # head, same gate widths, same recipe. The summary is a small image rather than moments, so the
+        # one per-pixel augmentation function the sampled colours get applies to it directly.
+        self.trunk[0] = nn.Linear(first.in_features + self.thumb_dim + self.stat_dim,
+                                  first.out_features)
+        self.in_dim = self.in_dim + self.thumb_dim + self.stat_dim
         self.g1 = nn.Linear(self.thumb_dim + 1 + self.stat_dim, 32)
         self.g2 = nn.Linear(32, 1)
         nn.init.zeros_(self.g2.weight)
@@ -785,7 +787,12 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         z = torch.tanh(z @ self.sh_w0.T + self.sh_b0)
         z = torch.tanh(z @ self.sh_w1.T + self.sh_b1)
         z = z @ self.sh_w2.T + self.sh_b2 + self.sh_zmu
-        return torch.cat([torch.sigmoid(z[:, 0:3]), torch.exp(z[:, 3:9])], 1)
+        # clamped to representable ranges: a mean is in [0, 1] and the std/MAD of a [0, 1] signal cannot
+        # exceed 0.5, so an input outside the head's training distribution cannot hand the trunk a value
+        # outside the range the trunk was built for. Without this a thumbnail far from the fitted
+        # distribution makes exp() explode through the first trunk layer.
+        return torch.cat([torch.sigmoid(z[:, 0:3]),
+                          torch.exp(z[:, 3:9]).clamp(1e-4, 0.5)], 1)
 
     def gate(self, x):
         th = x[:, 699 : self.pre_end]
@@ -805,7 +812,7 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         s9 = self.head9(th)
         desc, chroma = x[:, :672].clone(), x[:, 672:699]
         desc[:, :3] = hint
-        z = torch.cat([desc, chroma, self._local(desc), s9], 1)
+        z = torch.cat([desc, chroma, self._local(desc), s9, th], 1)
         base = self.head(self.out(self.trunk(z)))
         self.last_base = base
         self.last_gate = self.gate(x)
