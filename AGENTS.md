@@ -64,12 +64,12 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   the three means, and it is not to be revived in any form. Adding high-frequency summary data later is
   allowed and has cheap routes (e.g. a second thumbnail drawn by random single-point choice inside each box
   at batch-fill time); do that only if a measurement asks for it. 8.28.
-* **You cannot memorise labels you never saw.** Cross-fitting fits the head that produces a feature
-  without the example's own family, so the feature carries no answer for that example - the held-out
-  head gives the canary pair a gap of exactly 0.000 where the deployed head gives -0.05. The network
-  downstream then cannot learn to read the answer off that feature, which makes memorising harder but
-  not impossible: at deployment the feature does carry it, and 29x the budget is enough to use it
-  (0.0066 / 0.0094 at equal budget, 0.1388 / 0.0445 at 29x). 8.33.
+* **Removing a helper's memorisation does not remove the helper's information.** A feature fitted
+  without the example's family cannot hand over a copy of the label, but its output is still a
+  generalising function of the example, so it still differs per example and the network downstream can
+  memorise through those values. Test which route is in use by zeroing the feature: if the crossing
+  disappears with the pixels untouched, the route is the feature's values and not a copied label.
+  Cross-fitting deletes a shortcut, not the channel. 8.33.
 * **The nine-number head stays.** `head9` maps the summary to the nine per-material output statistics and
   is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it whenever the input
   changes, because a head frozen against a different input is an untrained component and any comparison

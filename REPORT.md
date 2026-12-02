@@ -2876,13 +2876,17 @@ columns where the out-of-fold head puts exactly 0.000, and its roughness columns
 trunk therefore reads a level signature it was never shown during training and applies it to all three
 outputs, roughness included.
 
-**What cross-fitting does.** The head that supplies a material's nine numbers is fitted without that
-material's family, and a model cannot reproduce statistics it never saw: the held-out head gives the
-canary pair a metalness gap of exactly 0.000 where the deployed head gives -0.052 / -0.055 / -0.045.
-The trunk therefore never trains on a column that contains its own example's answer - 0.0066 / 0.0094
-against 0.1366 / 0.3144 at equal budget - which makes memorising through that column harder. It stays
-possible because at deployment the column does contain the answer, and the pixels always did: 29x the
-budget is enough to use it (0.1388 / 0.0445).
+**What cross-fitting removes, and what it leaves.** The head that supplies a material's nine numbers
+is fitted without that material's family, so it cannot hand over a copy of the label: the held-out head
+gives the canary pair a metalness gap of exactly 0.000 where the deployed head gives
+-0.052 / -0.055 / -0.045. That removes the head's memorisation. It does not remove the head's
+information. Its output is still a generalising function of the example, so it still takes a different
+value for BP1 than for BP3, and the trunk can memorise through those values - the generalised ones
+included. The probe shows that this is the route in use: setting the nine numbers to zero removes the
+crossing with the images untouched (+0.1383 / +0.0392 -> +0.0015 / -0.0026), while exchanging the
+images does not change it (+0.1354 / +0.0445). Cross-fitting deletes a shortcut, not the channel,
+which is why the crossing comes back at 29x the budget (0.1388 / 0.0445 against 0.0066 / 0.0094 at
+equal budget) rather than being impossible.
 
 **Where the held-out regression lives.** Prediction minus target, per material, on the 56 test
 materials:
@@ -2915,8 +2919,8 @@ and 0.226) and the worst roughness and AO.
 
 **What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
 it loses on held-out families to every baseline available, and the loss is a level error carried by the
-same prior column that cross-fitting makes hard to use. What it is better at is metalness, which is
-the channel this study exists for. The next experiment that follows from these measurements is a change to the level
+same prior column whose values the trunk reads for its levels - the shortcut to the label was removed,
+the information was not. What it is better at is metalness, which is the channel this study exists for. The next experiment that follows from these measurements is a change to the level
 channel - not more training, and not a longer control: the level is what is wrong, it is measurable per
 material, and it is the one thing the nine numbers are for.
 
