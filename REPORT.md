@@ -2817,6 +2817,89 @@ than the previous ship. Two arms of it are now in the repository as browser buil
 thumbnail arm at the clean control the audit itself says is missing: same trunk and head widths as the
 8x8 arm, only the summary width varying.
 
+### 8.33 The compact arm at the shippable budget: the audit's held-out win reverses and the canary reopens
+
+`runs/c404_fam960`: `descrconvgate_thumb8prior`, cross-fitted regularised prior
+(`data/stathead_grouped8_reg_cv.npz`), the material-family split (291 train / 57 monitor / 56 untouched
+test), 960 M px = 29 297 steps at 32 768 px/step, lr 8.5e-3 cosine to 1e-4, 5 % warmup, `--expo`,
+gate-loss weight 1. Wall 3 538 s = 59.0 min on the RX 6800 through tinygrad/OpenCL, 120.4 ms/step -
+the same length as `th8_ship`, `r52_cat` and `r51_1b`. It is the audit's selected recipe at 29x its
+budget, which the audit never ran.
+
+**It trains, and it does not stay clean.** The monitor on the held-out families fell from 0.0234 at
+77 M px to a best of 0.01602 at 21 078 steps and ended at 0.01828. Two episodes are visible in the
+curve: the gate closed completely between 77 M and 115 M px (metalness became a constant zero -
+family-mean metalness error 0.0277 -> 0.0617, identical to five decimals at two monitors, and the
+metal-bearing sets carried the whole loss), then reopened by 192 M px. No dead pixels at the end: the
+pre-gate derivatives are 0.28 / 0.13 / 0.18 with zero fraction below 0.01, on both checkpoints.
+
+**Held-out families (56 materials, 50 families, 2 048 native px each, neutral hint).**
+
+| arm | budget | roughness MSE | AO MSE | metalness MSE | mean |
+|---|---|---:|---:|---:|---:|
+| constant training-family mean | - | 0.02989 | 0.01319 | 0.06247 | 0.03519 |
+| direct 8x8 control | 33 M px | 0.03451 | 0.01368 | 0.06248 | 0.03689 |
+| compact + cross-fitted prior (audit) | 33 M px | 0.03075 | 0.01257 | 0.05304 | 0.03212 |
+| **compact + cross-fitted prior** | **960 M px, best** | **0.04084** | **0.01398** | **0.06544** | **0.04009** |
+| compact + cross-fitted prior | 960 M px, last | 0.03767 | 0.01384 | 0.06354 | 0.03835 |
+
+At 29x the budget the arm is *worse than the constant training-family mean* and worse than its own
+33 M px self on every channel. Against the direct control the per-family mean change is +0.00146
+(last) to +0.00320 (best), with 22 of 50 families improved and a paired 95 % bootstrap over families of
+[-0.00853, +0.01453]. Two things to be careful about in that comparison: the control was trained at
+33 M px and this run at 960 M px, so it is a budget difference as well as an architecture difference;
+and `best.pt` was selected on the 44 monitor families, which is why it is *worse on test* than the
+final checkpoint. Selection over 44 families is noisy enough to pick the wrong one, which is the same
+lesson as section 8.30's "the compact checkpoint is also earlier on its learning curve" - now measured
+in the direction that matters.
+
+**The canary reopens, and not through the gate.** Own gap and full-summary swap, roughness / AO:
+
+| arm | own gap | full-summary swap | raw-thumbnail-only swap |
+|---|---|---|---|
+| direct control, 33 M px | -0.0226 / +0.2030 | 0.0227 / 0.1999 | 0.00531 / 0.17306 |
+| compact + cross-fitted, 33 M px | -0.0151 / -0.0004 | 0.0144 / 0.0017 | 0.00000 / 0.00000 |
+| **compact + cross-fitted, 960 M px, best** | **+0.1387 / +0.0399** | **0.1388 / 0.0445** | **0.00000 / 0.00000** |
+| compact + cross-fitted, 960 M px, last | +0.1147 / +0.0278 | 0.1190 / 0.0338 | 0.00000 / 0.00000 |
+| target gap (BP1 - BP3) | -0.3901 / +0.4164 | | |
+
+The crossing is 36 % of the target magnitude in roughness at `best`, up from 4 % at 33 M px, and the
+raw-thumbnail-only swap stays at exactly zero, so the gate is not the route. The route is the
+**nine-number prior as it is deployed**: the training feature comes from the out-of-fold heads, but the
+checkpoint carries the head fitted on all 291 training materials, which saw `AM_BP1` and `AM_BP3` (they
+are one family, `am_bp`, and the family is kept in train). Cross-fitting removes the identity from the
+*training* distribution of that column and leaves the *deployed* column with it; at 33 M px the trunk had
+not yet learned to read it and at 960 M px it has. So the audit's cross-fitting result is
+budget-dependent, in the direction its own caveat predicted: it is a training-time regulariser against a
+deployed-time leak, and enough training finds the leak.
+
+**The priority channel improves, and it is the only thing that does.** External metalness, up to
+8 192 native pixels per game texture, scored only:
+
+| arm | false metal on dielectrics, neutral hint | positive-map IoU, neutral | IoU, manual hint 1 | recall, hint 1 |
+|---|---:|---:|---:|---:|
+| archived 960 M px ship (`th8_ship`) | 4.66 % | 0.076 | 0.166 | 0.211 |
+| compact refit, 33 M px | 4.99 % | 0.078 | 0.403 | 0.671 |
+| **this run, 960 M px, best** | **6.81 %** | **0.172** | **0.422** | **0.629** |
+| this run, 960 M px, last | 6.34 % | 0.185 | 0.420 | 0.638 |
+
+Automatic metalness roughly doubles over both previous ships (IoU 0.076 -> 0.172, neutral-hint recall
+0.095 -> 0.286) at the price of more invented metal on dielectric textures (4.66 % -> 6.81 %). On the 14
+held-out materials with authored metalness the metalness MSE is the best of any arm (0.164 against 0.192
+at 33 M px and 0.226 for the control) while roughness and AO are the worst. That is the whole story of
+this run in one line: 29x more training moved capacity into the level/metallicity channel, where it pays
+on the external set, and out of the spatially-varying channels, where the held-out families are what
+suffer.
+
+**What this changes.** The audit's 12.9 % does not survive its own caveat at 29x budget, so the compact
+arm is not a drop-in improvement on `th8_ship` for the maps; it is a better metalness arm with worse
+geometry channels. Before reading it as "the budget is wrong", note what is missing: a direct 8x8
+control at 960 M px on the same split, which is the run that separates "training this long hurts these
+families" from "this architecture degrades". That control is the next run, and the no-gate variant is
+the one after it - not as a fix for the canary (the gate is demonstrably not the route, raw-only swap is
+0.00000) but as a test of whether a per-pixel metalness level, driven by the nine-number head instead of
+a switch, is better than the switch on the priority channel.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |

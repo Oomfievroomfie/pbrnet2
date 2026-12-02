@@ -42,13 +42,17 @@ CHT = np.arange(192) % 3                   # thumbnail column j's channel
 
 # --------------------------------------------------------------------------- model
 class GPUModel:
-    def __init__(self, sd, pre_end=891):
+    """The device forward.  `cf` is the list of out-of-fold prior heads used during training;
+    without it (or without a fold one-hot) the model uses its own frozen head, which is what
+    inference does."""
+    def __init__(self, sd, pre_end=891, cf=None):
         # end of the per-image summary block: 699 + thumb_dim. Set from the built torch model, because the
         # 8x8 (192-value) and 4x4 (48-value) thumbnail arms differ here and nowhere else.
         self.pre_end = int(pre_end)
         self.trunk_reads_thumbnail = sd["trunk.0.weight"].shape[1] == 756 + self.pre_end - 699
         self.sh = {k: Tensor(sd[f"sh_{k}"].copy()) for k in
                    ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")}
+        self.cf = None if cf is None else [tuple(Tensor(v).realize() for v in head) for head in cf]
         self.bns = [[Tensor(sd[f"{k}.{f}"].reshape(-1)) for f in
                      ("weight", "bias", "running_mean", "running_var")] for k in ("b1", "b2")]
         # these four are placeholders until set_params() points the model at the step's weights
@@ -153,13 +157,30 @@ class GPUModel:
         tex = (h1 - c1.reshape(-1, c1.shape[1], 1, 1)).abs().mean(axis=(2, 3))
         return c1.cat(c2, tex, h1.mean(axis=(2, 3)), dim=1)
 
-    def head9(self, g):
-        z = (g - self.sh["mu"]) / self.sh["sd"]
-        z = (z @ self.sh["w0"].T + self.sh["b0"]).tanh()
-        z = (z @ self.sh["w1"].T + self.sh["b1"]).tanh()
-        z = z @ self.sh["w2"].T + self.sh["b2"] + self.sh["zmu"]
+    def _prior(self, g, p):
+        mu, sd_, zmu, w0, b0, w1, b1, w2, b2 = p
+        z = (g - mu) / sd_
+        z = (z @ w0.T + b0).tanh()
+        z = (z @ w1.T + b1).tanh()
+        z = z @ w2.T + b2 + zmu
         # same clamps as the torch model: a mean in [0, 1], a std/MAD in (0, 0.5]
         return (z[:, 0:3].sigmoid().cat(z[:, 3:9].exp().clip(1e-4, 0.5), dim=1))
+
+    def head9(self, g):
+        return self._prior(g, (self.sh["mu"], self.sh["sd"], self.sh["zmu"], self.sh["w0"],
+                               self.sh["b0"], self.sh["w1"], self.sh["b1"], self.sh["w2"],
+                               self.sh["b2"]))
+
+    def prior9(self, g, fold=None):
+        """The nine numbers the trunk and gate read.  With a fold one-hot (training under
+        --crossfit) each row gets the out-of-fold head that never saw its family; otherwise the
+        model's own frozen head, which is the inference path."""
+        if self.cf is None or fold is None:
+            return self.head9(g)
+        acc = self._prior(g, self.cf[0]) * fold[:, 0:1]
+        for i in range(1, len(self.cf)):
+            acc = acc + self._prior(g, self.cf[i]) * fold[:, i:i + 1]
+        return acc
 
     def gate(self, g, hint, s9):
         learned = (((g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
@@ -167,10 +188,10 @@ class GPUModel:
         t = (hint * 2 - 1).abs().clip(0, 1)
         return learned * (1 - t) + hint * t
 
-    def forward(self, x, train=False):
+    def forward(self, x, train=False, fold=None):
         self._stats = []
         desc, chroma, th = x[:, :672], x[:, 672:699], x[:, 699:self.pre_end]
-        s9 = self.head9(th)
+        s9 = self.prior9(th, fold)
         h = desc.cat(chroma, self.local(desc, train=train), s9, dim=1)
         if self.trunk_reads_thumbnail:
             h = h.cat(th, dim=1)
@@ -257,10 +278,15 @@ def flat_to_sd(flat_np, bn=None, sh=None):
 
 
 # --------------------------------------------------------------------------- data on device
+SPLITS = None                      # set by main() when --split family
+
+
 class GPUData:
     def __init__(self, split="train", weighted=True, stats_scale=True, stats_aug=True, thumb_size=8):
         self.sets = DT.load_sets()
-        names = {e["set"] for e in DT.make_splits()[split]}
+        # SPLITS is the run-level partition when one was chosen (--split family); otherwise the
+        # historical all-sets split, which holds nothing out.
+        names = {e["set"] for e in ((SPLITS or DT.make_splits())[split])}
         meta = json.loads((POOL / "meta.json").read_text())
         self.idx = np.concatenate([np.arange(m["start"], m["start"] + m["count"])
                                    for m in meta if m["set"] in names]).astype(np.int64)
@@ -445,7 +471,8 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
 
 
 # --------------------------------------------------------------------------- selftest
-def selftest(a, data, sd, perms, zero_idx, rng):
+def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
+    cf_heads, row_fold = cf
     B = 64
     sel = data.draw(B, rng)
     k, tint, gain, gmask, gam, hmask, amix = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
@@ -461,7 +488,7 @@ def selftest(a, data, sd, perms, zero_idx, rng):
     for lo, hi, name in [(0, 3, "hint"), (3, 672, "samples"), (672, 699, "chroma"), (699, 753, "stats")]:
         print(f"  {name:8s} max|diff| {np.abs(x_dev[:, lo:hi] - x_ref[:, lo:hi]).max():.2e}")
 
-    model = GPUModel(sd, pre_end=699 + a.thumb_dim)
+    model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads)
     tm = M.build(a.model)
     # compare tinygrad's forward against torch's on the *same* weights, which is the check that matters.
     # (Loading runs/<init>/best.pt here only worked while every model had the same shapes; a new
@@ -472,6 +499,24 @@ def selftest(a, data, sd, perms, zero_idx, rng):
         ref = tm.predict(torch.from_numpy(x_ref)).numpy()
     got = model.forward(Tensor(x_ref))[0].numpy()
     print(f"forward: tinygrad vs torch        max|diff| {np.abs(got - ref).max():.2e}")
+
+    if cf_heads is not None:
+        # the cross-fitting path: five heads, blended by each row's fold, against torch given the
+        # same blended prior.  A wrong gather or a wrong fold map shows up here, not in 50 minutes.
+        fo = np.eye(len(cf_heads), dtype=np.float32)[row_fold[sel]]
+        th = torch.from_numpy(x_ref[:, 699:])
+        prior_np = np.zeros((len(sel), 9), np.float32)
+        for i, head in enumerate(cf_heads):
+            prior_np = prior_np + fo[:, i:i + 1] * M.thumbnail_prior(
+                th, *[torch.from_numpy(v) for v in head]).numpy()
+        with torch.no_grad():
+            ref_cf = tm(torch.from_numpy(x_ref), prior=torch.from_numpy(prior_np)).numpy()
+        got_cf = model.forward(Tensor(x_ref), fold=Tensor(fo))[0].numpy()
+        print(f"forward: cross-fit prior vs torch max|diff| {np.abs(got_cf - ref_cf).max():.2e}")
+        assert np.abs(got_cf - ref_cf).max() < 2e-4, np.abs(got_cf - ref_cf).max()
+        assert np.abs(got_cf - got).max() > 1e-5, "the fold heads changed nothing - wrong file?"
+        print(f"  cross-fit prior moved the map by {np.abs(got_cf - got).mean(axis=0).mean():.5f} mean")
+
 
     # is the step size read live inside the jitted graph? The step scalars are a graph input, so a zero and
     # a non-zero step through the *same* jit must behave differently.
@@ -638,6 +683,13 @@ def main():
     ap.add_argument("--hint_p", type=float, default=0.5)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--data", default="data", help="derived-data root, e.g. data_plus")
+    ap.add_argument("--head", default=None,
+                    help="prior npz to freeze into the model (default: the architecture's own file)")
+    ap.add_argument("--crossfit", action="store_true",
+                    help="train with the out-of-fold prior heads stored in --head; inference keeps the full head")
+    ap.add_argument("--split_kind", choices=("default", "family"), default="default",
+                    help="family: train on the material-family split and monitor on its held-out families")
+    ap.add_argument("--split_seed", type=int, default=0)
     ap.add_argument("--n_monitors", type=int, default=25)
     ap.add_argument("--lr_buckets", type=int, default=24)
     ap.add_argument("--selftest", action="store_true")
@@ -649,6 +701,16 @@ def main():
     # pbrnet.data resolved its root at import time; keep split membership and cache paths on the
     # same root as the pool, or the new sets are silently filtered out of the sampler.
     DT.DATA = DATA
+    global SPLITS
+    if a.split_kind == "family":
+        from pbrnet.material_split import families, split_materials
+        sets_all = DT.load_sets()
+        fam = split_materials(sets_all, families(sets_all), a.split_seed)
+        # every key evaluate() can ask for; the monitor reads the held-out families
+        SPLITS = {"train": fam["train"], "dev": fam["val"], "holdout": fam["val"],
+                  "qual": fam["val"], "all": sets_all}
+        print(f"  family split: {len(fam['train'])} train / {len(fam['val'])} monitor / "
+              f"{len(fam['test'])} untouched test materials")
     rng = np.random.default_rng(a.seed)
     perms = [(p[:, None] * 3 + np.arange(3)[None, :]).reshape(-1).astype(np.int32)
              for _, p in D.permutations()]
@@ -661,9 +723,33 @@ def main():
         np.random.seed(a.seed)
         sd_t = M.build(a.model).state_dict()
         print(f"  fresh initialisation from torch.manual_seed({a.seed})")
+        if a.model.endswith("prior"):
+            # the compact arm starts from the control's initialisation with the thumbnail columns
+            # dropped, which is what work/train_thumb.py does: the only difference between the two
+            # arms is then the 192 columns, not two independent random draws
+            torch.manual_seed(a.seed)
+            ctrl = M.build("descrconvgate_thumb8hint2").state_dict()
+            for k, v in sd_t.items():
+                if k not in ctrl:
+                    continue
+                sd_t[k] = (ctrl[k][:, : v.shape[1]].clone() if k == "trunk.0.weight"
+                           else ctrl[k].clone())
+            print(f"  init: control shape minus the thumbnail columns, threads from \"descrconvgate_thumb8hint2\"")
     else:
         print(f"  warm start from runs/{a.init}/best.pt")
     sd = {k: v.detach().numpy().astype(np.float32) for k, v in sd_t.items()}
+    # the frozen head is an input, not a property of the class: fold a chosen prior file into the model
+    # so the checkpoint carries it (REPORT.md 8.31/8.32)
+    head_npz = None
+    if a.head:
+        hp = Path(a.head)
+        head_npz = np.load(hp if hp.is_absolute() else ROOT / hp)
+        for key in M.STAT_BUFFER_NAMES:
+            v = np.asarray(head_npz[key], np.float32)
+            if v.shape != sd[f"sh_{key}"].shape:
+                raise SystemExit(f"{hp}:{key} is {v.shape}, the model wants {sd[f'sh_{key}'].shape}")
+            sd[f"sh_{key}"] = v
+        print(f"  frozen prior: {hp} (this is the inference head)")
     # the summary width is a property of the architecture, so read it from the model rather than assuming
     # 192: the 8x8 and 4x4 thumbnail arms differ here and nowhere else
     ref_model = M.build(a.model)
@@ -675,10 +761,35 @@ def main():
     print(f"  device layout: {len(PARAM_SPECS)} tensors, {n_opt} optimised parameters")
     data = GPUData("train", a.weighted, a.stats_scale, a.stats_aug, thumb_size=a.thumb_size)
 
-    if a.selftest:
-        return selftest(a, data, sd, perms, zero_idx, rng)
+    cf_heads, row_fold = None, None
+    if a.crossfit:
+        if head_npz is None or "fold_ids" not in head_npz:
+            raise SystemExit("--crossfit needs --head pointing at a prior written with --save-folds")
+        fold_ids = np.asarray(head_npz["fold_ids"])
+        fit_sets = [str(s) for s in head_npz["fit_sets"]]
+        if fold_ids.shape != (len(fit_sets),) or (fold_ids < 0).any():
+            raise SystemExit("that prior has invalid fold_ids")
+        fold_of = {n: int(f) for n, f in zip(fit_sets, fold_ids)}
+        nfold = int(fold_ids.max()) + 1
+        cf_heads = [tuple(np.asarray(head_npz[f"fold{i}_{k}"], np.float32)
+                          for k in M.STAT_BUFFER_NAMES) for i in range(nfold)]
+        fold_per_set = np.array([fold_of.get(e["set"], -1) for e in data.sets], np.int32)
+        # only the sets this split actually trains on need a fold; the prior covers the training
+        # partition by construction, and the untouched families are not in the pool selection
+        present = np.unique(data.setidx[data.idx])
+        missing = [data.sets[i]["set"] for i in present if fold_per_set[i] < 0]
+        if missing:
+            raise SystemExit(f"{len(missing)} trained sets have no out-of-fold prior, "
+                             f"e.g. {missing[:3]}")
+        row_fold = np.where(fold_per_set[data.setidx] < 0, 0, fold_per_set[data.setidx])
+        fold_eye = np.eye(nfold, dtype=np.float32)
+        print(f"  cross-fitting: {nfold} folds over {len(fit_sets)} fitted sets, "
+              f"{len(np.unique(row_fold))} folds present in this split")
 
-    model = GPUModel(sd, pre_end=699 + a.thumb_dim)
+    if a.selftest:
+        return selftest(a, data, sd, perms, zero_idx, rng, cf=(cf_heads, row_fold))
+
+    model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads)
     opt = ManualAdam(model.params)
     perms_t = [Tensor(p).realize() for p in perms]      # device copies of the 8 permutations
     B = a.bs_pixels
@@ -692,7 +803,7 @@ def main():
     print(f"{a.tag}: {a.model} on tinygrad/{Device.DEFAULT}, {steps} steps x {B} px, "
           f"mon every {mon_every}, lr {a.lr} -> {a.lr_min}")
 
-    splits = DT.make_splits()
+    splits = SPLITS or DT.make_splits()
     curve, best = [], (1e9, None, 0)
     log = (run / "log.jsonl").open("w", encoding="utf-8")
     warm = max(1, int(a.warmup * steps))
@@ -704,12 +815,14 @@ def main():
         return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + np.cos(np.pi * t))
 
     @TinyJit
-    def train_step(sel, tint, gain, gmask, gam, hmask, amix, flatperm, step, wf, mf, vf, *bn_in):
+    def train_step(sel, tint, gain, gmask, gam, hmask, amix, flatperm, step, wf, mf, vf, foldoh, *bn_in):
         W = flat_unpack(wf)
         model.set_params(W)
         x, y, gt = build_batch(data, sel, 0, tint, gain, gmask, gam, hmask,
                                [flatperm], data.zero_idx, B, amix)
-        out, level = model.forward(x, train=True)
+        # the out-of-fold prior is selected per row by the row's set's fold; the one-hot is built on
+        # the host because the fold is a property of the sample, not of the graph
+        out, level = model.forward(x, train=True, fold=foldoh)
         d = (out - y).abs()
         near = (d < 0.1).float()
         far = (d >= 0.1).float()
@@ -742,9 +855,11 @@ def main():
             # small host arrays in, one graph out, no host wait: the weights, moments and BN running
             # statistics stay on the device (enqueue-and-continue), so the CPU builds the next batch
             # while the GPU works
+            foldoh = Tensor(fold_eye[row_fold[sel]]) if row_fold is not None else Tensor(np.zeros((B, 1)))
             res = train_step(Tensor(sel.astype(np.int32)), Tensor(tint), Tensor(gain),
                              Tensor(gmask), Tensor(gam), Tensor(hmask), amix_t,
-                             perms_t[k], Tensor(opt.step_size(lr_at(s))), wf, mf, vf, *bn_dev)
+                             perms_t[k], Tensor(opt.step_size(lr_at(s))), wf, mf, vf,
+                             foldoh, *bn_dev)
             # ONE schedule and ONE wait per step. Realizing the five outputs separately costs four
             # extra device round trips and drops the batch-32768 step from 307 to 190 px/ms
             # (work/tg_bs_probe.py), which is what leaves the GPU idle between kernels.
