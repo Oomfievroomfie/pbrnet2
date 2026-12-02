@@ -2917,6 +2917,12 @@ dielectric textures; the manual-hint path is unchanged from the 33 M px refit. O
 materials with authored metalness this run has the best metalness MSE of any arm (0.164 against 0.192
 and 0.226) and the worst roughness and AO.
 
+**Browser build.** `web/pbr_infer_c404_fam960.html` (1 116 KB, `best`): 190 856 parameters, the 192-value
+8x8 thumbnail feeding the gate, the trunk reading 756 columns with no thumbnail among them. Its JS matches
+PyTorch to 2.7e-5 worst over both boundary modes at hints 0, 0.5 and 1, and the page parses under
+`web/check_page.mjs`. On the `AA3_cauldron` crop the gate reads 0.000 at the neutral hint, which is the
+same level behaviour that 90 %-bias measurement above describes.
+
 **What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
 it loses on held-out families to every baseline available, and the loss is a level error carried by the
 same prior column whose values the trunk reads for its levels - the shortcut to the label was removed,
