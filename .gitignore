@@ -1,7 +1,8 @@
 # --- provided input data -------------------------------------------------------------
-# The 384 ambientCG-style texture sets supplied with the task (576 MB of JPEGs). Not
-# produced by this work, so not versioned; work/build_cache.py expects it here.
-inputs/
+# `inputs/` IS versioned, on request: it is the training catalogue itself - 1213 files, 588 MB,
+# the 384 sets the task supplied plus the 20 curated APHX_* sets merged from `inputs2/` in 8.26.
+# work/build_cache.py and work/inventory.py expect it here. Large for git, but it is the one input
+# without which no number in REPORT.md can be reproduced.
 # Operator-supplied painting sources, 46 files. Twenty-two of them were never merged into
 # `inputs/` (only the curated APHX_* sets were), so this is source material, not a staging
 # copy, and it is not this repository's to delete - just not versioned.
