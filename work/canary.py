@@ -52,6 +52,34 @@ def load(name):
     return alb, tgt, MD.bgmask(alb), corner_mask(h, w)
 
 
+@torch.no_grad()
+def predict_with_thumb(model, img, thumb_src, hint=0.5, mode="circular", rows=128):
+    """Full map for a thumbnail model, with the summary taken from `thumb_src` rather than from `img`.
+
+    Same construction as `statpredict.predict_with_stats`, except the per-set block is the 192-value box
+    thumbnail of `thumb_src` - so `thumb_src is img` is ordinary inference and `thumb_src` the other image
+    of the pair is the swap.
+    """
+    from pbrnet import descriptor as D
+    from pbrnet import infer as INF
+
+    model.eval()
+    h, w = img.shape[-2:]
+    th = INF._thumb(thumb_src)
+    pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
+    out = torch.zeros(3, h, w)
+    for y0 in range(0, h, rows):
+        y1 = min(h, y0 + rows)
+        ys = torch.arange(y0, y1).repeat_interleave(w)
+        xs = torch.arange(0, w).repeat(y1 - y0)
+        d = D.sample_exact(pyr, ys, xs, h, w, mode, torch.full((len(ys),), float(hint)))
+        if getattr(model, "needs_colour", False):
+            d = torch.cat([d, D.colour_feats(d)], 1)
+        d = torch.cat([d, th.expand(len(ys), -1)], 1)
+        out[:, y0:y1] = model.predict(d).reshape(y1 - y0, w, 3).permute(2, 0, 1)
+    return out.numpy()
+
+
 def main():
     tags = sys.argv[1:] or ["r52_cat"]
     a, b = MD.PAIR
@@ -69,14 +97,22 @@ def main():
         model, cfg = RUN.load_run(tag)
         imgs = {a: MD.as_img(alb_a), b: MD.as_img(alb_b)}
         fps = {n: MD.fp(imgs[n]) for n in (a, b)}
-        print(f"\n{tag}  exact={int(bool(cfg.get('exact_photo')))} seed={cfg.get('seed')} "
+        use_thumb = bool(getattr(model, "thumb_dim", 0))
+        print(f"\n{tag}  summary={'thumbnail' if use_thumb else 'statistics'} "
+              f"exact={int(bool(cfg.get('exact_photo')))} seed={cfg.get('seed')} "
               f"init={cfg.get('init')}")
         pred = {}
         for pix in (a, b):
             for st in (a, b):
-                y = SP.predict_with_stats(model, imgs[pix], MD.st_t(fps[st]), hint=0.5,
-                                          mode="circular", rows=128)
-                pred[(pix, st)] = y.numpy()
+                if use_thumb:
+                    # the summary is an 8x8 thumbnail of an image: "own" uses this image's, "swapped"
+                    # uses the other's, with the pixels held fixed - the same intervention as the
+                    # statistics swap, in the representation that replaced it
+                    y = predict_with_thumb(model, imgs[pix], imgs[st])
+                else:
+                    y = SP.predict_with_stats(model, imgs[pix], MD.st_t(fps[st]), hint=0.5,
+                                              mode="circular", rows=128).numpy()
+                pred[(pix, st)] = y
         ok_sign = 0
         for ch in CH:
             row = []

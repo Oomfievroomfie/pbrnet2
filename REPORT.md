@@ -2383,8 +2383,52 @@ launched deliberately, one at a time, never as a first pass and never as a pair 
 20 M px probes in 8.25 were test passes and are quoted as such; nothing in this section treats a 240 M px run
 as a probe.
 
-## 9. Failure log
+### 8.29 The thumbnail architecture at the shippable length, against `r52_cat`
 
+**The run.** `descrconvgate_thumb8hint2`, fresh init, 960 M px = 29 297 steps at 32 768 px/step, clipped
+photometric jitter, seed 0 (`runs/th8_ship`). Wall clock **3599 s (60.0 min)** on the RX 6800, against
+`r52_cat`'s 3033 s for the same budget - the 192-column summary costs 19 % more wall clock. Best monitor
+MSE **0.00323 at step 29 280**, i.e. on the last monitor, still descending (monitor 0.0159 at step 1464 ->
+0.00491 at 7320 -> 0.00333 at 20496 -> 0.00323 at 29280; metalness 0.00527 -> 0.00081).
+
+**One recipe difference, forced by divergence.** `r52_cat` trained at peak lr 1.7e-2. This architecture
+cannot: a flat-lr probe at 1.7e-2 dies within 305 steps (monitor 0.188, a saturated head), the same probe
+with the narrow photometric family dies by step ~1500, and at 8.5e-3 it trains cleanly for 3052 steps and
+keeps descending (0.00828). The shippable run therefore used a cosine from **8.5e-3** to 1e-4 instead of
+1.7e-2 to 1e-4. So the table below is architecture *plus* a halved peak lr, not architecture alone.
+
+**In distribution** (holdout restricted to the original 384 sets, 786 432 px, `work/hold_base384.py`):
+
+| run | rough | AO | metal | mean | metal MAE |
+|---|---|---|---|---|---|
+| `r51_1b` | 0.00584 | 0.00646 | 0.00323 | 0.00518 | 0.0130 |
+| `r52_cat` (statistics, 960 M px) | 0.00574 | 0.00658 | 0.00325 | 0.00519 | 0.0124 |
+| **`th8_ship` (thumbnail, 960 M px)** | **0.00471** | **0.00586** | **0.00223** | **0.00427** | **0.0093** |
+
+Better on every channel against both: mean MSE -17.7 % and metalness MSE -31 % against `r52_cat`, metalness
+MAE -25 %. **That table may not be used to rank the two architectures** - the canary pair is inside that
+holdout and memorising it inflates exactly these columns (AGENTS.md section 2). The maps decide, and they say
+the memorisation is unchanged:
+
+| | AO own gap (target +0.405) | roughness own gap (target -0.328) | AO corners (GT 0.737 / 0.310) | summary swap reverses |
+|---|---|---|---|---|
+| `r52_cat` (54 statistics) | +0.380 | -0.321 | 0.730 / 0.312 | both channels |
+| `th8_ship` (8x8 thumbnail) | **+0.420** | **-0.318** | **0.737 / 0.308** | both channels |
+
+So the thumbnail substitution **fixed the augmentability defect and did not stop the memorisation**: the
+canary still reproduces both crossings, now slightly more precisely than before, and exchanging the two
+thumbnails with the pixels held fixed still reverses both backgrounds. This is what `work/dist_overlap.py`
+predicted: any whole-image summary identifies this pair at 100 %, so changing the summary's *form* from
+moments to values cannot change what the network can read out of it. What it changes is that the summary can
+now be shown the augmented form of its own sample, which was a real defect (8.27, 8.28) and is now gone.
+
+**What this does not establish.** Whether the 17.7 % holdout gain is a real improvement or partly the pair,
+whether the halved lr accounts for some of it, and whether the wider photometric family (gamma 0.4-2.5, hue
++/-25 degrees, saturation) contributes. Those need the same budget on matched arms, and the memorisation
+question needs the capacity variants named in 8.27 - the summary placed in the gate only, bottlenecked, or
+removed from the trunk - measured on the maps rather than on these columns.
+
+## 9. Failure log
 | what was built | what the numbers said | why |
 |---|---|---|
 | **image-level holdout** (the first version of this whole study) | with 38 dev / 38 holdout / 3 qual sets withheld, the same six models came out nearly tied (holdout mean MSE 0.0484-0.0557); retrained with no image-level holdout the same models separate cleanly (0.0167-0.0340) | 384 sets is too small for a set-level split: the categories are uneven, so withholding 20 % of sets removes categories and the metric measures category coverage. The conv models' apparent parity in the old protocol was an artefact of scoring unseen categories |
@@ -2424,6 +2468,7 @@ as a probe.
 | **comparing two augmentation arms on aggregate holdout MSE** (8.27) | `--exact_photo` looked 2.2 % better on holdout mean MSE and 5.9 % better on metalness MSE than the shipped jitter, 20 M px, two seeds | the canary pair is in that holdout and it is built to invalidate exactly this comparison: memorising the pair *improves* those columns. The numbers are real and inadmissible as a ranking; comparing augmentations has to use the pair's maps |
 | **calling the `AM_BP1` -> `AM_BP3` gap outside the photometric family** (8.27) | I fitted a global `(gain, gamma)` to per-decile mean luma, got a structured residual, and wrote that no member of the family reaches BP3 | gain followed by a clip compresses highlights and gamma compresses or lifts shadows, so the family *is* a contrast-curve generator; the fit was neither per channel nor on the model's output, and the operator's manual test produced BP3-like structure in AO and roughness. Retracted in place |
 | **the thumbnail head fitted on clean, scale-1, plain thumbnails** (8.28) | the new architecture trained fine for ~900 steps and then diverged: loss 0.148 -> 0.369, monitor frozen at 0.188 for thirteen evaluations | the trainer hands that head six variants (3 scales x 2 bakes) *and* augmented values. Its last layer is `exp()`, so out-of-distribution input put values into the trunk it was never built for. Refitted on all variants with the same augmentation chain (LMO 1.185 -> 0.799) and clamped to representable ranges |
+| **inheriting `r52_cat`'s peak learning rate** (8.29) | the 960 M px candidate died at step 2928 (monitor 0.0181 -> 0.0764, loss 0.091 -> 0.297, roughness MAE 0.146 -> 0.332). A flat-lr probe at 1.7e-2 dies inside 305 steps; the same probe at 8.5e-2-1.7e-2 scale - 8.5e-3 - survives 3052 steps and keeps descending | the lr was tuned for the 54-statistics architecture, and a wider trunk input (948 vs 810 columns) does not tolerate the same step size. The divergence was therefore trivial - a recipe inherited from a different model - and cost one killed run plus two 5-minute probes to establish. Note that halving the peak lr is now part of the thumbnail architecture's recipe, so an architecture comparison against `r52_cat` carries that confound |
 | **withholding the thumbnail from the trunk to satisfy the parameter bracket** (8.28) | 190 856 parameters, inside 163 279 +/- 25 %, and the trunk read only the nine head outputs | that is a fingerprint-bearing part silently losing its global input, which is the opposite of the substitution being made. The honest options are a 192-wide summary at 227 720 parameters (outside the bracket) or a 4x4 summary at ~190 k (inside) - not mutilating the trunk |
 | **the evaluator and the model disagreeing about input width** (8.28) | the first thumbnail launch died at the first monitor: `evaluate.py` assembled a 753-wide vector for an 891-wide model | every place that builds a model's input has to be told what that model expects. Assert the width against the model before a run, not at the first evaluation |
 | **treating 240 M px as a first pass** (8.28) | two 25-minute runs, two seeds, as the opening test of a new architecture, on a desktop; one diverged and the second was killed | a test pass is 33 M px and 2.5 minutes and would have caught the same bugs. Long runs answer only "can this produce a shippable model". Now a rule in `AGENTS.md` section 4 and the default in `work/runs_thumb.ps1` |

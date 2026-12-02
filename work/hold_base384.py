@@ -24,13 +24,17 @@ pts = [p for p in pts_all if p["entry"]["set"] in base]
 extra = [p for p in pts_all if p["entry"]["set"] not in base]
 print(f"hold points: {len(pts_all)} total, {len(pts)} on base sets, {len(extra)} on the 20 new ones")
 
-print(f"{'run':10s} {'r':>8s} {'ao':>8s} {'m':>8s} {'mean':>8s} {'metalMAE':>9s} {'n':>7s}")
+print(f"{'run':10s} {'model':28s} {'r':>8s} {'ao':>8s} {'m':>8s} {'mean':>8s} {'metalMAE':>9s} {'n':>7s}")
 for tag in sys.argv[1:] or ["r51_1b", "r52_cat"]:
-    m = M.build("descrconvgate_stat9hint2st2")
+    # build the architecture the checkpoint actually was: reading it from the run's config is the only way
+    # this works for more than one architecture (a hard-coded class silently mis-loads a different one)
+    import json
+    cfg = json.loads((ROOT / "runs" / tag / "config.json").read_text())
+    m = M.build(cfg["model"])
     m.load_state_dict(torch.load(ROOT / "runs" / tag / "best.pt", map_location="cpu",
                                  weights_only=True))
     m.eval()
     res = EV.evaluate(m, "hold", splits, points=pts)
     mse = res["mse"]
-    print(f"{tag:10s} {mse[0]:8.5f} {mse[1]:8.5f} {mse[2]:8.5f} {sum(mse) / 3:8.5f} "
-          f"{res['mae'][2]:9.4f} {res['n']:7d}")
+    print(f"{tag:10s} {cfg['model'][:28]:28s} {mse[0]:8.5f} {mse[1]:8.5f} {mse[2]:8.5f} "
+          f"{sum(mse) / 3:8.5f} {res['mae'][2]:9.4f} {res['n']:7d}")
