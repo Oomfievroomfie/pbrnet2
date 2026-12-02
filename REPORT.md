@@ -3002,6 +3002,66 @@ same prior column whose values move the level of the map without moving it to th
 channel - not more training, and not a longer control: the level is what is wrong, it is measurable per
 material, and it is the one thing the nine numbers are for.
 
+### 8.34 `th8_dc`: the shippable recipe with an additive DC offset in the augmentation
+
+The augmentation chain had one property nobody had stated: every op in it - tint, gain, the hue and
+saturation matrix, gamma - fixes zero, so exact black stayed exactly black and the model was never asked
+to tolerate a near-black pedestal. `AA3_suit2_Color.jpg` is a texture whose background is deliberately
+*not* black (per-channel 0..29, median 8, no pixel at zero in all channels), and `th8_ship` put a broad,
+smooth roughness field across it (mean 0.9295, p05..p95 0.9036..0.9481). So this run adds the missing op:
+a per-channel additive offset, uniform in [0, 15/255], at p = 0.5, applied last and clipped:
+
+    rgb = clip(rgb + dcoff, 0, 1)        dcoff_c ~ U(0, 15/255) per channel, independently
+
+It is a value op, so it commutes with box pooling exactly and goes onto the thumbnail identically - no
+second transform, no mismatch between the pixels and the summary. The frozen nine-number head was refit
+with it (`data/stathead_thumb8_dc.npz`, leave-materials-out ratios 1.03-1.70 against the fold median), because
+a head fitted against a different input is an untrained component.
+
+**The dataset this trained on is 405 materials derived from `inputs/`** (section 9): 1 213 files each
+attached once, 297 with AO, 106 with metalness, 299 without (their metalness target 0.0 and hint 0.0 by
+the reference description's replacement rule). Three materials that had been training as fully dielectric
+now carry their real maps: `AC_Junk` metalness 0.0339 / hint 0.154, `AC_Junk2` 0.0734 / 0.662,
+`AC_Junk3` 0.0280 / 0.115.
+
+**The run.** `descrconvgate_thumb8hint2`, all 405 sets, weighted, `--expo --dc 15 --dc_p 0.5`, lr 8.5e-3
+cosine to 1e-4, 5 % warmup, 960 M px = 29 297 steps at 32 768 px/step, seed 0. Wall **3 597.6 s = 60.0 min**
+at 122.4 ms/step on the RX 6800. Best monitor 0.003215 **at the final step** (0.00322 at step 29 280,
+metalness 0.00074), so unlike `th8_ship` (best 0.00323 at step 29 280) it had not plateaued when the
+budget ran out. A 33 M px test pass preceded it: 145 s, monitor 0.01478 -> 0.00845, metalness
+0.01170 -> 0.00410.
+
+**The canary, measured the corrected way** (section 8.27, `work/canary_background.py`) - background level
+of each image against its own target, in the black-albedo region:
+
+| model | pred BP1 rough / AO | pred BP3 rough / AO | gap, against target -0.390 / +0.416 |
+|---|---|---|---|
+| `th8_ship` | 0.607 / 0.732 | 0.987 / 0.302 | -0.379 / +0.429 |
+| `th8_dc` | 0.598 / 0.723 | 0.990 / 0.311 | -0.391 / +0.411 |
+
+It memorises the pair at least as completely as the ship it replaces. Expected: the augmentation change
+touches nothing about the summary route, so this run should not - and does not - move that property.
+
+**The texture that motivated it.** Dark-background roughness rises from 0.9295 (spread 0.0142) to 0.9398
+(spread 0.0158), i.e. slightly brighter and slightly less uniform, and the metalness gate opens over a
+larger region. In the 1:1 crops I examined (`look/suit_crops.png`, `look/suit_{rough,ao,metal}_th8_dc.png`)
+I could not see the ring banding in either model, so **this run does not demonstrate that the artefact is
+fixed** - it demonstrates that the input distribution now contains near-black pedestals, which is the
+condition that was missing. Whether that was the cause has to be judged on the map, not on this.
+
+**External metalness**, up to 8 192 native pixels per game texture, scored only:
+
+| model | false metal on dielectrics, neutral | IoU, neutral | recall, neutral | IoU, hint 1 | recall, hint 1 |
+|---|---:|---:|---:|---:|---:|
+| `th8_ship` | 4.66 % | 0.076 | 0.095 | 0.166 | 0.211 |
+| **`th8_dc`** | **4.20 %** | **0.128** | **0.214** | 0.136 | 0.222 |
+
+So as a deliverable it is the same model on the internal monitor, slightly better on invented metal and
+on automatic metal structure, and weaker on the manual-hint overlap. Browser builds:
+`web/pbr_infer_th8_dc.html` and `web/pbr_infer_th8_dc_last.html`, both 1 307 KB, JS against PyTorch
+5e-6 worst over both boundary modes at hints 0, 0.5 and 1. `best` and `last` are the same weights here,
+because the best monitor was the final step.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |

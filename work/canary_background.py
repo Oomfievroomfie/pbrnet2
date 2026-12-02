@@ -17,8 +17,8 @@ from pbrnet import descriptor as D, infer as INF, runs as RUN  # noqa: E402
 
 PAIR = ("AM_BP1", "AM_BP3")
 torch.set_num_threads(4)
-MODELS = [("c404_fam960", "best"), ("c404_fam960", "last"),
-          ("grouped_th8_s0", "best"), ("grouped_prior8_reg_cv_s0", "best"), ("th8_ship", "best")]
+MODELS = [tuple(x.split("@") if "@" in x else (x, "best")) for x in sys.argv[1:]] or [
+    ("th8_ship", "best"), ("th8_dc", "best")]
 
 imgs, tgts, masks = {}, {}, {}
 for n in PAIR:
