@@ -189,14 +189,23 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 ## 4b. What is a sample, and what is a set
 
+* **The dataset is the directory.** `inputs/` is one flat directory of files named `<base>_<role>.<ext>`
+  and the base is the set. Never persist a list of sets: a stored catalogue is a second source of truth
+  that can disagree with the files silently, and one did - three materials whose metalness map was
+  spelled with a different capital letter trained for months as fully dielectric while their maps sat
+  unreferenced. `build_cache.py` enumerates the directory, reports every defect (a name that does not
+  fit, a file attached to nothing, a duplicate role, a missing albedo or roughness, a size mismatch, a
+  file that will not decode, two names differing only by case) and refuses to write when one exists.
+  Read a filename for `<base>` and `<role>` and nothing else - not for quality, not for content. 9.
+
 * **Two different kinds of thing live in the pool, and they are not interchangeable.**
   * `baked.npy` is **per-sample bookkeeping**: which of two albedo variants (plain, or albedo x AO) a row was
     built from, chosen by an independent coin flip per sample, used only to attach the matching whole-image
     fingerprint. It is never an input. No set is or is not baked - "the set's baked variant" is a category
     error, and one already produced a wrong analysis in this repository.
   * The metallicity `hint` is **sometimes a property of the set**: `D.metal_hint` derives it from that set's
-    own metalness map (1.0 above 10 % mean metal, 0.0 below 2 %, linear between), so for the 102 sets with
-    a map it is a property of the material. The 282 sets with no metalness map get 0.0 only because the
+    own metalness map (1.0 above 10 % mean metal, 0.0 below 2 %, linear between), so for the 106 sets with
+    a map it is a property of the material. The 299 sets with no metalness map get 0.0 only because the
     map is zeros - a missing-file convention, not a property. Per sample, in both cases, the hint is
     flushed to 0.5 with p = 0.5 like dropout. "The set has no hint" is wrong; "this sample was given
     0.5" is right; "this set's hint is 0.0 because it has no metalness map" is right.

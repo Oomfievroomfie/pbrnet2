@@ -91,6 +91,15 @@ below are retrained without it; see section 1.
 
 ## 1. Data, splits and metrics
 
+**The dataset, as derived from `inputs/` (section 9).** There is no catalogue file: `inputs/` is one
+flat directory of 1213 files named `<base>_<role>.<ext>`, and the set is the base. That gives 405
+materials, all of them usable, 297 with an AO map and 106 with a metalness map; the other 299 get AO
+1.0 and metalness 0.0 by the reference description's replacement rule, and therefore a hint of 0.0 by
+that rule rather than because a map says so. `Chainmail002_1K-JPG_Aug` is a material in its own right
+- the `_Aug` is part of the base name, and its metalness map differs from the plain bake's. Earlier
+sections of this report quote the 404-set build they were measured on; those numbers stand as recorded.
+
+
 ### Data
 The reference model itself is described in `baseline_model_description.md` (its section 5 is the recipe,
 its section 6 the metallicity hint), and that document - not a reconstruction from behaviour - is the
@@ -3064,6 +3073,30 @@ the two albedos differ, so their outputs are supposed to differ; similarity is n
 sufficient. What matters is whether the difference correlates with the arbitrary target difference, in
 the region where the input is identical. Same test, and a picture only answers it when the region is
 marked and both the target and the prediction are in the crop |
+
+| **a case-sensitive name key split three materials in half** (9) | `AC_Junk{,2,3}_Metalness.jpg` use a
+capital J, their albedo, roughness and AO use a lowercase one; the pool trained `AC_junk{,2,3}` with
+metalness 0.0000 on every pixel and hint 0.0, while their real maps sat unreferenced (means 0.028-0.073,
+3.9-9.8 % of pixels above 0.5, peaks at 1.0) | the association was an exact string match and the set list
+was a stored file, so the files could not contradict it. The dataset is now derived from `inputs/` by
+`<base>_<role>`, the two remaining mis-cased names were renamed, and `build_cache.py` stops on any name
+that does not fit. Hints on the three sets went 0.0 -> 0.154 / 0.662 / 0.115 and their targets stopped
+being zero |
+| **building a manual database over a regular dataset** (9) | thousands of files, one naming rule, and I
+wrote `data/inventory.json` plus a grouping tool with spelling ranks, case folding, tag rewriting and an
+accept flag; when the case split surfaced I attached the maps by casefold and rebuilt the catalogue before
+telling the user | a stored set list is a second source of truth over a dataset that has exactly one rule,
+and it is how the three metalness maps went missing. Deleted. `build_cache.py` enumerates `inputs/`,
+groups by the pattern, reports every defect and refuses to write when one exists |
+| **a truncated input stopped the build halfway** (9) | `Ground102_1K-JPG_AmbientOcclusion.jpg` would not
+decode (`broken data stream`); the build died after ~250 sets, leaving a mixed cache and a pool built from
+a stale set list | decode every attached file before writing anything, which the build now does. The file
+was re-copied and decodes (1024x1024, mean 0.939). `work/verify_inputs.py` checks all 1213 files in one
+pass |
+| **treating a texture's subject as a verdict on the data** (9) | I read the `AC_Junk*` names as "junk
+data", wrote them off as dropped by rule, and called it fine | `Junk` is what those textures depict. A
+filename states a subject, never a quality; the only thing a filename can be read for here is `<base>` and
+`<role>` |
 
 ## 10. Reproduction
 

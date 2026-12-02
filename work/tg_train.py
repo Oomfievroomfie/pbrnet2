@@ -380,7 +380,8 @@ def mat3(a9, x, B, square=False):
     return Tensor.stack(outs[0], outs[1], outs[2], dim=2)
 
 
-def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B, amix=None):
+def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B, amix=None,
+                dcoff=None):
     """Everything the model receives, assembled on the device.
 
     Every argument here is a tensor that is already an input of the jitted graph, so there is no
@@ -401,6 +402,9 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B,
     powered = ((rgb ** gam.reshape(B, 1, 1))).clip(0, 1)
     gm = gmask.reshape(B, 1, 1)
     rgb = powered * gm + rgb * (1 - gm)
+    if dcoff is not None:
+        # additive DC pedestal, per channel, last in the chain (REPORT.md section 9)
+        rgb = (rgb + dcoff.reshape(B, 1, 3)).clip(0, 1)
     hm = hmask.reshape(B, 1)
     hint = hint * (1 - hm) + 0.5 * hm
 
@@ -425,6 +429,8 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B,
             th = mat3(amix, th, B).clip(0, 1)
         thp = (th ** gam.reshape(B, 1, 1)).clip(0, 1)
         th = thp * gmask.reshape(B, 1, 1) + th * (1 - gmask.reshape(B, 1, 1))
+        if dcoff is not None:
+            th = (th + dcoff.reshape(B, 1, 3)).clip(0, 1)
         aux = th.reshape(B, data.thumb_npx * 3)
     else:
         aux = None
@@ -436,7 +442,7 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B,
     return x, data.tgt[sel].float(), data.has_metal_d[si].reshape(B, 1)
 
 
-def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
+def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None, dcoff=None):
     """Independent numpy form of the same arithmetic, for the selftest."""
     B = len(sel)
     d = np.load(POOL / "desc.npy")[sel].astype(np.float32)
@@ -449,6 +455,8 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
         rgb = np.clip(np.einsum("bij,bnj->bni", A, rgb), 0, 1)
     powered = np.clip(rgb ** gam[:, None, None], 0, 1)
     rgb = powered * gmask[:, None, None] + rgb * (1 - gmask[:, None, None])
+    if dcoff is not None:
+        rgb = np.clip(rgb + dcoff[:, None, :], 0, 1)
     hint = hint * (1 - hmask[:, None]) + 0.5 * hmask[:, None]
     c = rgb[:, np.asarray(D.ZERO_SLOT), :]
     chroma = np.stack([c.max(2) - c.min(2), c[:, :, 0] - c[:, :, 2],
@@ -465,6 +473,8 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
         A = np.asarray(amix, np.float32).reshape(B, 3, 3)
         th = np.clip(np.einsum("bij,bnj->bni", A, th), 0, 1)
     th = np.clip(th ** gam[:, None, None], 0, 1) * gmask[:, None, None] + th * (1 - gmask[:, None, None])
+    if dcoff is not None:
+        th = np.clip(th + dcoff[:, None, :], 0, 1)
     th = th.reshape(B, data.thumb_npx * 3)
     x = np.concatenate([hint, rgb.reshape(B, 669), chroma, th], 1).astype(np.float32)
     return x
@@ -475,15 +485,15 @@ def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
     cf_heads, row_fold = cf
     B = 64
     sel = data.draw(B, rng)
-    k, tint, gain, gmask, gam, hmask, amix = data.picks(B, rng, perms, a.tint_p, a.hint_p, a.expo,
-                                                       a.exact_photo)
+    k, tint, gain, gmask, gam, hmask, amix, dcoff = data.picks(
+        B, rng, perms, a.tint_p, a.hint_p, a.expo, a.exact_photo, dc=a.dc / 255.0, dc_p=a.dc_p)
     use_amix = a.expo and not a.exact_photo
     amix_t = Tensor(amix) if use_amix else None
     x_dev = build_batch(data, Tensor(sel.astype(np.int32)), 0, Tensor(tint), Tensor(gain),
                         Tensor(gmask), Tensor(gam), Tensor(hmask),
-                        [Tensor(perms[k])], data.zero_idx, B, amix_t)[0].numpy()
+                        [Tensor(perms[k])], data.zero_idx, B, amix_t, Tensor(dcoff))[0].numpy()
     x_ref = numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms,
-                        amix if use_amix else None)
+                        amix if use_amix else None, dcoff)
     print(f"batch builder: device vs numpy   max|diff| {np.abs(x_dev - x_ref).max():.2e}")
     for lo, hi, name in [(0, 3, "hint"), (3, 672, "samples"), (672, 699, "chroma"), (699, 753, "stats")]:
         print(f"  {name:8s} max|diff| {np.abs(x_dev[:, lo:hi] - x_ref[:, lo:hi]).max():.2e}")
@@ -673,6 +683,9 @@ def main():
     ap.add_argument("--weighted", action="store_true")
     ap.add_argument("--gate_lambda", type=float, default=0.0)
     ap.add_argument("--expo", action="store_true")
+    ap.add_argument("--dc", type=float, default=0.0,
+                    help="max per-channel additive DC offset in 1/255 units (0 = off, 15 = up to 15/255)")
+    ap.add_argument("--dc_p", type=float, default=0.5, help="probability a sample gets a DC offset")
     ap.add_argument("--exact_photo", action="store_true",
                     help="photometric jitter restricted to ops the 54-number fingerprint can follow "
                          "exactly (tint <= 1, gain <= 1, no gamma), so every sample's fingerprint is "
@@ -815,11 +828,12 @@ def main():
         return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + np.cos(np.pi * t))
 
     @TinyJit
-    def train_step(sel, tint, gain, gmask, gam, hmask, amix, flatperm, step, wf, mf, vf, foldoh, *bn_in):
+    def train_step(sel, tint, gain, gmask, gam, hmask, amix, dcoff, flatperm, step, wf, mf, vf,
+                   foldoh, *bn_in):
         W = flat_unpack(wf)
         model.set_params(W)
         x, y, gt = build_batch(data, sel, 0, tint, gain, gmask, gam, hmask,
-                               [flatperm], data.zero_idx, B, amix)
+                               [flatperm], data.zero_idx, B, amix, dcoff)
         # the out-of-fold prior is selected per row by the row's set's fold; the one-hot is built on
         # the host because the fold is a property of the sample, not of the graph
         out, level = model.forward(x, train=True, fold=foldoh)
@@ -848,8 +862,9 @@ def main():
         for s in range(steps):
             ts = time.perf_counter()
             sel = data.draw(B, rng)
-            k, tint, gain, gmask, gam, hmask, amix = data.picks(B, rng, perms, a.tint_p, a.hint_p,
-                                                               a.expo, a.exact_photo)
+            k, tint, gain, gmask, gam, hmask, amix, dcoff = data.picks(
+                B, rng, perms, a.tint_p, a.hint_p, a.expo, a.exact_photo,
+                dc=a.dc / 255.0, dc_p=a.dc_p)
             amix_t = Tensor(amix) if (a.expo and not a.exact_photo) else Tensor(
                 np.tile(np.eye(3, dtype=np.float32).reshape(9), (B, 1)))
             # small host arrays in, one graph out, no host wait: the weights, moments and BN running
@@ -858,8 +873,8 @@ def main():
             foldoh = Tensor(fold_eye[row_fold[sel]]) if row_fold is not None else Tensor(np.zeros((B, 1)))
             res = train_step(Tensor(sel.astype(np.int32)), Tensor(tint), Tensor(gain),
                              Tensor(gmask), Tensor(gam), Tensor(hmask), amix_t,
-                             perms_t[k], Tensor(opt.step_size(lr_at(s))), wf, mf, vf,
-                             foldoh, *bn_dev)
+                             Tensor(dcoff), perms_t[k], Tensor(opt.step_size(lr_at(s))),
+                             wf, mf, vf, foldoh, *bn_dev)
             # ONE schedule and ONE wait per step. Realizing the five outputs separately costs four
             # extra device round trips and drops the batch-32768 step from 307 to 190 px/ms
             # (work/tg_bs_probe.py), which is what leaves the GPU idle between kernels.

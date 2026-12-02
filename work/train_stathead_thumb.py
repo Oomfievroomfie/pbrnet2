@@ -87,10 +87,11 @@ def pack_head(net, mu, sd, tmu, tsd):
     return arrays
 
 
-def augment_thumb(X, rng, tint_p=0.5):
+def augment_thumb(X, rng, tint_p=0.5, dc=0.0, dc_p=0.5):
     """Apply the thumbnail trainer's photometric draw."""
-    _, tint, gain, gmask, gam, _, amix = picks(len(X), rng, range(1), tint_p, 0, True)
-    return apply_photo(X.reshape(len(X), -1, 3), tint, gain, gmask, gam, amix).reshape(X.shape)
+    _, tint, gain, gmask, gam, _, amix, dcoff = picks(len(X), rng, range(1), tint_p, 0, True,
+                                                     dc=dc, dc_p=dc_p)
+    return apply_photo(X.reshape(len(X), -1, 3), tint, gain, gmask, gam, amix, dcoff).reshape(X.shape)
 
 
 def main():
@@ -99,6 +100,8 @@ def main():
     ap.add_argument("--folds", type=int, default=5, help="grouped cross-validation folds, or 0 to skip")
     ap.add_argument("--save-folds", action="store_true", help="save out-of-fold priors for pixel training")
     ap.add_argument("--aug", type=int, default=8, help="draws per (set, scale, bake)")
+    ap.add_argument("--dc", type=float, default=0.0, help="max DC offset in 1/255 units")
+    ap.add_argument("--dc_p", type=float, default=0.5)
     ap.add_argument("--out", default="data/stathead_thumb8.npz")
     ap.add_argument("--grouped", action="store_true", help="fit only the training side of the family split")
     ap.add_argument("--split-seed", type=int, default=0)
@@ -124,7 +127,8 @@ def main():
     clean = table.reshape(len(table) * nvar, -1)
     labels = np.repeat(targets(fit_sets), nvar, axis=0)
     rng = np.random.default_rng(1234)
-    X = np.concatenate([clean] + [augment_thumb(clean, rng) for _ in range(a.aug - 1)])
+    X = np.concatenate([clean] + [augment_thumb(clean, rng, dc=a.dc / 255.0, dc_p=a.dc_p)
+                                  for _ in range(a.aug - 1)])
     Y = np.tile(labels, (a.aug, 1))
     row_set = np.tile(np.repeat(np.arange(len(fit_sets)), nvar), a.aug)
     print(f"fitting on {len(fit_sets)}/{len(sets)} sets, {len(X)} thumbnail rows", flush=True)

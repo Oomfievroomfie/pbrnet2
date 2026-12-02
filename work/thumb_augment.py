@@ -27,7 +27,8 @@ def colour_matrix(hue, hused, sat, sused):
     return (S @ H).reshape(n, 9).astype(np.float32)
 
 
-def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False, colour_aug=True):
+def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False, colour_aug=True,
+          dc=0.0, dc_p=0.5):
     """Draw the per-sample augmentation.
 
     Photometric family: per-channel tint, then a global gain, then an angular hue rotation about the
@@ -83,11 +84,19 @@ def picks(n, rng, perms, tint_p, hint_p, expo, exact_photo=False, colour_aug=Tru
             rng.random(n)                      # keep the draw count identical
             rng.random(n)
     hmask = (rng.random(n) < hint_p).astype(np.float32)
+    # DC offset: a per-channel additive pedestal, independently drawn per channel. Every other op in
+    # this chain fixes zero, so exact black stayed black and the model was never asked to tolerate a
+    # near-black floor; textures whose background is deliberately not black exposed that.
+    dcoff = np.zeros((n, 3), np.float32)
+    if dc:
+        m = rng.random(n) < dc_p
+        if m.any():
+            dcoff[m] = rng.uniform(0.0, dc, size=(int(m.sum()), 3)).astype(np.float32)
     amix = colour_matrix(hue, hused, sat, sused)
-    return k, tint, gain, gmask, gam, hmask, amix
+    return k, tint, gain, gmask, gam, hmask, amix, dcoff
 
 
-def apply_photo(rgb, tint, gain, gmask, gam, amix):
+def apply_photo(rgb, tint, gain, gmask, gam, amix, dcoff=None):
     """Apply one draw to (rows, samples, RGB) values."""
     rgb = np.clip(rgb * tint[:, None, :], 0, 1)
     rgb = np.clip(rgb * gain[:, None, None], 0, 1)
@@ -95,5 +104,7 @@ def apply_photo(rgb, tint, gain, gmask, gam, amix):
         rgb = np.clip(np.einsum("bij,bnj->bni", amix.reshape(-1, 3, 3), rgb), 0, 1)
     selected = gmask.astype(bool)
     rgb[selected] **= gam[selected, None, None]
+    if dcoff is not None:
+        rgb = np.clip(rgb + dcoff[:, None, :], 0, 1)   # additive pedestal, applied last
     return rgb
 

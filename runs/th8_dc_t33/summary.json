@@ -1,0 +1,11 @@
+{
+ "tag": "th8_dc_t33",
+ "model": "descrconvgate_thumb8hint2",
+ "steps": 1017,
+ "px_per_step": 32768,
+ "budget": 33325056.0,
+ "wall": 144.979010600131,
+ "best_macro_mse": 0.008447956666740366,
+ "best_step": 1015,
+ "backend": "tinygrad-CL"
+}
