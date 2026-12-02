@@ -2,6 +2,19 @@
 # The 384 ambientCG-style texture sets supplied with the task (576 MB of JPEGs). Not
 # produced by this work, so not versioned; work/build_cache.py expects it here.
 inputs/
+# Operator-supplied painting sources, 46 files. Twenty-two of them were never merged into
+# `inputs/` (only the curated APHX_* sets were), so this is source material, not a staging
+# copy, and it is not this repository's to delete - just not versioned.
+p/
+inputs2/
+
+# --- scratch that must never be committed again ---------------------------------------
+# `30` was a shell-redirect accident: a JSON dump of one sample's internals (statistics,
+# s9, gate value, descriptor, chroma, local features, logits) that landed in the repo root
+# and was committed in 090d06d. Removed. Redirect scripts must write under runs/ or look/.
+/30
+/aaa.png
+/pbr_infer.html
 
 # --- third-party test assets: never trained on, never committed ----------------------
 # Someone else's copyrighted work, and the only untainted test set this study has.
