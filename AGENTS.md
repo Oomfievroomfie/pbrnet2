@@ -64,12 +64,9 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   the three means, and it is not to be revived in any form. Adding high-frequency summary data later is
   allowed and has cheap routes (e.g. a second thumbnail drawn by random single-point choice inside each box
   at batch-fill time); do that only if a measurement asks for it. 8.28.
-* **Removing a helper's memorisation does not remove the helper's information.** A feature fitted
-  without the example's family cannot hand over a copy of the label, but its output is still a
-  generalising function of the example, so it still differs per example and the network downstream can
-  memorise through those values. Test which route is in use by zeroing the feature: if the crossing
-  disappears with the pixels untouched, the route is the feature's values and not a copied label.
-  Cross-fitting deletes a shortcut, not the channel. 8.33.
+* **Stopping a stats block from memorising does not stop the network reading it.** The head can no
+  longer hand over a copy of the label, but what it emits is still reliable data about the example, so
+  the main network can still memorise through it - just worse. 8.33.
 * **The nine-number head stays.** `head9` maps the summary to the nine per-material output statistics and
   is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it whenever the input
   changes, because a head frozen against a different input is an untrained component and any comparison
