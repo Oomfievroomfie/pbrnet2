@@ -23,10 +23,11 @@ ignore/*
 /30
 /aaa.png
 /pbr_infer.html
-# An archive of the test folder would be the same violation as the folder itself
-# (AGENTS.md section 0), and worse in a history, where a deletion does not undo it.
+# An archive of the test folder is the same violation as the folder itself (AGENTS.md
+# section 0) and a deletion from a history does not undo it. Narrow rule on purpose: the
+# zip lives in ignore/ now, and a blanket *.zip rule would also hide archives that have
+# nothing to do with the test set.
 /copyrighted_nocommit.zip
-/*.zip
 
 # --- third-party test assets: never trained on, never committed ----------------------
 # Someone else's copyrighted work, and the only untainted test set this study has.
