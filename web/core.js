@@ -12,8 +12,47 @@
   let W = null, META = null;
 
   // What the WASM kernels emit per pixel, and what the trunk expects. They differ when the trunk also
-  // reads the 54 whole-image statistics (section 8.20), which are folded into the first bias instead.
+  // reads a per-image summary (section 8.20 onward), which is constant per image and is folded into the
+  // first layer's bias instead of being recomputed per pixel.
   function nfeat() { return META.base_feat || META.in_trunk; }
+
+  // The per-set summary took two forms in this study:
+  //   sum_kind "stats" - the 54-number whole-image statistics (9 octave levels x per-channel mean and
+  //                      RMS), computed by the wasm kernel M.image_stats. Moments, so no per-pixel
+  //                      augmentation function could ever be applied to them (REPORT 8.27, 8.28).
+  //   sum_kind "thumb" - an 8x8x3 = 192-value box thumbnail of the image: values, so the training
+  //                      augmentation applies to it directly. Computed in JS here, because it is a few
+  //                      thousand multiply-adds per image, not per pixel.
+  function nsum() { return META.sum_dim || 54; }
+  function sumIsThumb() { return META.sum_kind === "thumb"; }
+
+  // Box thumbnail, block edges exactly as work/build_thumbs.py:box_thumb computes them:
+  //   edges = floor(linspace(0, n, size+1)), with an empty block widened to one column/row.
+  // rgba is the 8-bit image, so the values are in [0, 1] like the tensors the model was trained on.
+  function boxThumb(rgba, w, h, size) {
+    const out = new Float32Array(size * size * 3);
+    const ey = new Int32Array(size + 1), ex = new Int32Array(size + 1);
+    for (let i = 0; i <= size; i++) {
+      ey[i] = Math.floor((i * h) / size);
+      ex[i] = Math.floor((i * w) / size);
+    }
+    for (let i = 0; i < size; i++) {
+      const y0 = ey[i], y1 = Math.max(ey[i + 1], y0 + 1);
+      for (let j = 0; j < size; j++) {
+        const x0 = ex[j], x1 = Math.max(ex[j + 1], x0 + 1);
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let y = y0; y < y1; y++) {
+          let p = (y * w + x0) * 4;
+          for (let x = x0; x < x1; x++, p += 4) {
+            r += rgba[p]; g += rgba[p + 1]; b += rgba[p + 2]; n++;
+          }
+        }
+        const q = (i * size + j) * 3;
+        out[q] = r / (n * 255); out[q + 1] = g / (n * 255); out[q + 2] = b / (n * 255);
+      }
+    }
+    return out;
+  }
 
   function b64f32(b64) {
     const bin = atob(b64);
@@ -99,7 +138,9 @@
     if (META.in_trunk > nfeat()) {
       const rows = L.trunk[0].b.length, cols = L.trunk[0].w.length / rows;
       const ntail = cols - nfeat();
-      if (ntail !== 54) throw new Error("expected 54 statistics columns, got " + ntail);
+      if (ntail !== nsum()) {
+        throw new Error("expected " + nsum() + " summary columns, got " + ntail);
+      }
       tailW = new Float32Array(rows * ntail);
       for (let o = 0; o < rows; o++) {
         for (let j = 0; j < ntail; j++) tailW[o * ntail + j] = L.trunk[0].w[o * cols + nfeat() + j];
@@ -114,62 +155,72 @@
     const maxH = Math.max(...dims);
     P = { tw, pow, pob, dims, tailW, b1: L.trunk[0].b,
           feat: af(nw * dims[0]), a: af(nw * maxH), b: af(nw * maxH),
-          out3: af(nw * 3), g54: af(54), s9: af(9) };
+          out3: af(nw * 3), sum: af(nsum()), s9: af(9) };
     M.set_tables(pOff, pStart, pCount, pZero, w, h, META.ext);
   }
 
-  // stats x W1's tail, added to the first layer's bias: exact for this layout and free per pixel
-  function foldStatsIntoBias() {
+  // summary x W1's tail, added to the first layer's bias: exact for this layout and free per pixel
+  function foldSumIntoBias(sum) {
     if (!P.tailW) return;
-    const rows = P.b1.length, ntail = 54;
-    const g = new Float32Array(MEM.buffer, P.g54, 54);
+    const rows = P.b1.length, ntail = nsum();
     const b = new Float32Array(rows);
     b.set(P.b1);
     for (let o = 0; o < rows; o++) {
       let v = 0;
       const q = o * ntail;
-      for (let j = 0; j < ntail; j++) v += P.tailW[q + j] * g[j];
+      for (let j = 0; j < ntail; j++) v += P.tailW[q + j] * sum[j];
       b[o] += v;
     }
     putF(b, P.tw[0][1]);
   }
 
+  // The nine-number head: summary -> nine per-material output statistics. Widths are read from the
+  // weights, so the same code serves the 54-number statistics and the 192-value thumbnail.
   function statHead(g) {
     const Sc = L.stat;
-    const t = new Float32Array(32), u = new Float32Array(16), s9 = new Float32Array(9);
-    for (let i = 0; i < 32; i++) {
+    const n = Sc.mu.length, h1 = Sc.b0.length, h2 = Sc.b1.length;
+    const t = new Float32Array(h1), u = new Float32Array(h2), s9 = new Float32Array(9);
+    for (let i = 0; i < h1; i++) {
       let v = Sc.b0[i];
-      const q = i * 54;
-      for (let j = 0; j < 54; j++) v += Sc.w0[q + j] * ((g[j] - Sc.mu[j]) / Sc.sd[j]);
+      const q = i * n;
+      for (let j = 0; j < n; j++) v += Sc.w0[q + j] * ((g[j] - Sc.mu[j]) / Sc.sd[j]);
       t[i] = Math.tanh(v);
     }
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < h2; i++) {
       let v = Sc.b1[i];
-      const q = i * 32;
-      for (let j = 0; j < 32; j++) v += Sc.w1[q + j] * t[j];
+      const q = i * h1;
+      for (let j = 0; j < h1; j++) v += Sc.w1[q + j] * t[j];
       u[i] = Math.tanh(v);
     }
     for (let i = 0; i < 9; i++) {
       let v = Sc.b2[i] + Sc.zmu[i];
-      const q = i * 16;
-      for (let j = 0; j < 16; j++) v += Sc.w2[q + j] * u[j];
-      s9[i] = i < 3 ? sigmoid(v) : Math.exp(v);
+      const q = i * h2;
+      for (let j = 0; j < h2; j++) v += Sc.w2[q + j] * u[j];
+      // clamped to representable ranges, matching models.py: a mean in [0, 1], a std/MAD in (0, 0.5]
+      if (i < 3) {
+        s9[i] = sigmoid(v);
+      } else {
+        const e = Math.exp(v);
+        s9[i] = e < 1e-4 ? 1e-4 : (e > 0.5 ? 0.5 : e);
+      }
     }
     return s9;
   }
 
   function gateValue(g, hint, s9) {
-    const inp = new Float32Array(64);
-    inp.set(g, 0); inp[54] = hint; inp.set(s9, 55);
-    const h = new Float32Array(32);
-    for (let i = 0; i < 32; i++) {
+    const n = nsum();
+    const width = L.gate1.w.length / L.gate1.b.length;          // sum + hint + nine, from the weights
+    const inp = new Float32Array(width);
+    inp.set(g, 0); inp[n] = hint; inp.set(s9, n + 1);
+    const h = new Float32Array(L.gate1.b.length);
+    for (let i = 0; i < h.length; i++) {
       let v = L.gate1.b[i];
-      const q = i * 64;
-      for (let j = 0; j < 64; j++) v += L.gate1.w[q + j] * inp[j];
+      const q = i * width;
+      for (let j = 0; j < width; j++) v += L.gate1.w[q + j] * inp[j];
       h[i] = Math.max(0, v);
     }
     let z = L.gate2.b[0];
-    for (let i = 0; i < 32; i++) z += L.gate2.w[i] * h[i];
+    for (let i = 0; i < h.length; i++) z += L.gate2.w[i] * h[i];
     // gate_shift is the threshold fitted on dev (section 8.21); 0 reproduces the pre-8.21 behaviour
     const learned = sigmoid(z + (META.gate_shift || 0));
     const t = Math.min(1, Math.abs(2 * hint - 1));
@@ -212,10 +263,17 @@
     M.set_image(pImg, w, h, mode, META.ext);
     M.build_pyramid();
     uploadKernels(w, h, nw);
-    M.image_stats(P.g54);
-    const g = new Float32Array(54);
-    g.set(new Float32Array(MEM.buffer, P.g54, 54));
-    foldStatsIntoBias();
+    // the per-image summary: either the 54 statistics from the wasm kernel, or the 8x8 box thumbnail in
+    // JS. Both are constant per image, so both are folded into the first layer's bias below.
+    let g;
+    if (sumIsThumb()) {
+      g = boxThumb(rgba, w, h, META.thumb_size || 8);
+    } else {
+      M.image_stats(P.sum);
+      g = new Float32Array(nsum());
+      g.set(new Float32Array(MEM.buffer, P.sum, nsum()));
+    }
+    foldSumIntoBias(g);
     const s9 = statHead(g);
     const gate = gateValue(g, hint, s9);
     putF(s9, P.s9);

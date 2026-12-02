@@ -13,27 +13,43 @@ training compute**. The three from-scratch convolutional candidates train 1.2-1.
 per-texture oracle, so the binding constraint is material identification, not depth or receptive
 field.
 
-**Shippable model.** `descrconvgate_stat9hint2st2` at 960 M px on the merged 404-set catalogue (`r52_cat`,
-196 808 parameters, 50.5 minutes on the RX 6800): the reference model's descriptor plus chroma, a learned
-local operator over the finest 9x9 grid, a per-channel scaled-sigmoid head, the 54 whole-image statistics at
-the sample's own scale and with its own tint/gain/bake, those same statistics in the trunk as well as in the
-gate, the gate as a permission switch with its threshold fitted on dev, the metallicity hint as a
-human-controlled input that overrides the gate at hint 0 or 1, and brightness/gamma jitter during training,
-clipped to [0, 1]. It is identical to `r51_1b` in distribution on the original 384 sets (holdout mean 0.00519
-against 0.00518, metalness 0.00325 against 0.00323, metalness MAE **0.0124 against 0.0130**) and **35 %
-lower on the external no-metal folder** (0.110 against 0.169, better on 23 of 33 images). What it gives back
-is metal *level* on unfamiliar metal textures (0.089 against 0.129): it errs by **under**-calling metal, and
-that is the side to err on. The physics of the channel is one-sided - a metal's basecolor *is* its F0,
-0.5-1.0, so a missed metal leaves a bright dielectric, which is an ordinary material, while a false metal on
-a dull or granular surface is a physically impossible one (8.22, 8.24); 80 % of the catalogue carries no
-metal at all, so over-calling damages the majority; and under-calling on a specific material is exactly what
-the human-controlled hint exists to override (8.17). 8.26 has the tables, including the one number that goes
-the other way. The page is `web/pbr_infer_r52_cat.html`. Two things it does that are worth knowing before
-using it: it carries the photometric augmentation defect of 8.27 in its training (the fingerprint was not
-always the sample's own, since fixed behind `--exact_photo`), and the `AM_BP1`/`AM_BP3` canary shows it reads
-each image's own output *level* out of the 54-number fingerprint (8.27).
+**Shippable model.** `descrconvgate_thumb8hint2` at 960 M px on the 404-set catalogue (`th8_ship`, 227 720
+parameters, 60.0 minutes on the RX 6800): the architecture of 8.20 with **one substitution** - every part that
+took the 54-number whole-image statistics now takes a **192-value 8x8 box thumbnail** of the albedo, and the
+nine-number head is fed by it. Nothing else changed: same descriptor plus chroma, same local operator over
+the finest 9x9 grid, same scaled-sigmoid head, same gate widths, same hint override, same clipped
+brightness/gamma/hue/saturation jitter. The reason for the substitution is that the statistics are **moments**
+and a per-pixel augmentation function cannot act on moments, so an augmented sample could only ever be paired
+with an un-augmented summary - a pairing that cannot occur at inference, and a per-image identity that no
+augmentation can destroy (8.27, 8.28). A thumbnail is values, so the same per-pixel function the sampled
+colours get is applied to it directly. Holdout on the original 384 sets: mean MSE **0.00427**, metalness
+**0.00223**, metalness MAE **0.0093**, against `r52_cat`'s 0.00519 / 0.00325 / 0.0124 and `r51_1b`'s
+0.00518 / 0.00323 / 0.0130. Best monitor MSE **0.00323**, reached on the last monitor of the run and still
+descending. Its recipe differs from `r52_cat`'s in one respect: peak lr **8.5e-3** rather than 1.7e-2, because
+this architecture diverges at the higher value (8.29), so the comparison above is architecture plus that
+recipe change. The `AM_BP1`/`AM_BP3` canary still trips: exchanging the two thumbnails reverses both
+backgrounds, so the model still reads each image's own level out of its summary (8.29, section 1).
 
-**The previous ship, kept for the record.** `r51_1b` is the same recipe at the same 960 M px on the original
+**Its web page: `web/pbr_infer_th8_ship.html`,** and building it required two changes to the page generator
+rather than a new page from scratch. `web/core.js` used to obtain the summary from a wasm kernel that computes
+the 54 statistics (`M.image_stats`) and it hard-coded 54/32/16/64 in the nine-number head and the gate; both
+are now parameterised by `META.sum_dim` and `META.sum_kind`, with a new `boxThumb()` that computes the 8x8x3
+thumbnail in JavaScript, block edges matching `work/build_thumbs.py:box_thumb` exactly, and the head and gate
+reading their widths from the weights instead of constants. `work/gen_web.py` emits the eight head weights at
+whatever width the checkpoint has and records `sum_dim`, `sum_kind` and `thumb_size`. Verified against PyTorch
+at **max |diff| 5.0e-06** over six cases (both boundary modes, hints 0/0.5/1), gate 0.0000 at hint 0 and 1.0000
+at hint 1 - tighter than the statistics pages' 1.2e-4, because the thumbnail path does not go through the wasm
+statistics kernel at all. `work/verify_web.py r52_cat` still passes at 2.4e-4 over the same six cases, so the
+older pages are unaffected by the generator change.
+
+**The previous ship, kept for the record.** `r52_cat` is `descrconvgate_stat9hint2st2` at 960 M px on the
+merged catalogue, 196 808 parameters, 50.5 minutes: it keeps the 54-number statistics that this section's
+replacement removes, which is why it cannot be augmented correctly, and it is retained for its external-folder
+measurements - **35 % lower on the no-metal folder** than `r51_1b` (0.110 against 0.169, better on 23 of 33
+images) with metal *level* given back on unfamiliar metal textures (0.089 against 0.129), the side to err on.
+8.26 has its tables and 8.28 the reason its summary could not be shown the augmented sample.
+
+**The ship before that.** `r51_1b` is the same recipe as `r52_cat` at the same 960 M px on the original
 384-set catalogue, with the unclipped jitter. It is the first run in the study to clear all three
 pre-registered criteria at once - holdout mean MSE **0.00504** (bar 0.0075), metalness MSE **0.00320** (bar
 0.0050), and both flagged external textures under 0.20 (`stronghold_wall01` 0.046, `rock_snow_01a` 0.159) -

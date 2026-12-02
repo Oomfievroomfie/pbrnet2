@@ -63,6 +63,18 @@ def main():
 
     trunk = [lin(m) for m in model.trunk if isinstance(m, torch.nn.Linear)]
     assert len(trunk) == 4, len(trunk)
+    # The per-set summary the model consumes. Two forms exist in this study: the 54-number whole-image
+    # statistics (moments, rc52_cat and everything before it) and the 8x8x3 = 192-value box thumbnail
+    # (values, th8_ship and after). The page computes whichever the checkpoint was trained with.
+    thumb_dim = int(getattr(model, "thumb_dim", 0))
+    sum_dim = thumb_dim if thumb_dim else 54
+    sum_kind = "thumb" if thumb_dim else "stats"
+    if thumb_dim:
+        print(f"  summary: {thumb_dim}-value box thumbnail, "
+              f"{int(round((thumb_dim / 3) ** 0.5))}x{int(round((thumb_dim / 3) ** 0.5))}")
+    else:
+        print("  summary: 54 whole-image statistics")
+
     weights = {
         "trunk": trunk,
         "out": lin(model.out),
@@ -93,9 +105,12 @@ def main():
             "zero_slot": [int(z) for z in D.ZERO_SLOT],
             "in_trunk": int(model.trunk[0].in_features),
             # what the WASM kernels emit per pixel: descriptor + chroma + local + the nine statistics.
-            # The trunk may read more (the 54 whole-image statistics), which the page folds into the
-            # first layer's bias because they are constant per image.
+            # The trunk may read more (the per-image summary), which the page folds into the first
+            # layer's bias because it is constant per image.
             "base_feat": int(D.DIM + 27 + 48 + 9),
+            "sum_dim": sum_dim,
+            "sum_kind": sum_kind,
+            "thumb_size": int(round((thumb_dim / 3) ** 0.5)) if thumb_dim else 0,
             "hidden": [int(l.weight.shape[0]) for l in model.trunk if isinstance(l, torch.nn.Linear)],
             "out_act": model.out_act,
             "gate_shift": float(getattr(model, "gate_shift", 0.0)),

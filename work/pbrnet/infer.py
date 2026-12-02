@@ -130,7 +130,13 @@ def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     model.eval()
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
-    st = _thumb(img) if getattr(model, "thumb_dim", 0) else None
+    if getattr(model, "thumb_dim", 0):
+        # the summary is an image: an 8x8x3 box thumbnail of this image, values rather than moments
+        st = _thumb(img)
+    elif getattr(model, "needs_stats", False):
+        st = _stats(img, mode)[None]
+    else:
+        st = None
     colour = bool(getattr(model, "needs_colour", False))
     out = torch.zeros(3, H, W)
     for y0 in range(0, H, rows):

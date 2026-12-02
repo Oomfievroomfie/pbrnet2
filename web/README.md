@@ -2,16 +2,29 @@
 
 `work/gen_web.py` reads a trained run and writes one self-contained HTML file: weights embedded,
 WASM kernels embedded, no server, no dependencies. It currently generates the shipped model,
-`runs/r52_cat` -> `web/pbr_infer_r52_cat.html` (the 404-set catalogue; it errs by under-calling
-metal, which is the cheap side of that channel - `REPORT.md` 8.26); the previous ship,
-`runs/r51_1b` -> `web/pbr_infer_r51_1b.html`, is kept beside it because it is the better model on the
-`stronghold_wall01` stone wall and on metal level; and the earlier shippable one,
-`runs/r46_expo` -> `web/pbr_infer_r46_expo.html`, is kept because the two differ on the qualitative
+`runs/th8_ship` -> `web/pbr_infer_th8_ship.html` (the 8x8x3 thumbnail summary, `REPORT.md` 8.28/8.29; it
+supersedes the statistics models because moments cannot be augmented and a thumbnail can), then
+`runs/r52_cat` -> `web/pbr_infer_r52_cat.html` (the 54-statistics model, kept for its external no-metal
+measurements), `runs/r51_1b` -> `web/pbr_infer_r51_1b.html` (kept because it is the better model on the
+`stronghold_wall01` stone wall and on metal level), and the earlier shippable one,
+`runs/r46_expo` -> `web/pbr_infer_r46_expo.html`, kept because the two differ on the qualitative
 stone-wall appearance that `REPORT.md` 8.22 and 8.23 discuss.
 
+**The summary is one of two kinds, chosen from the checkpoint.** `sum_kind = "stats"` computes the 54
+whole-image statistics in a wasm kernel (`M.image_stats`); `sum_kind = "thumb"` computes the 192-value 8x8x3
+box thumbnail in JavaScript (`boxThumb`, block edges identical to `work/build_thumbs.py:box_thumb`). Either
+way the summary is constant per image, so it is folded into the trunk's first-layer bias rather than
+recomputed per pixel, and the nine-number head and the gate read their widths from the emitted weights
+instead of from constants.
+
+    python work/gen_web.py --run runs/th8_ship --out web/pbr_infer_th8_ship.html
     python work/gen_web.py --run runs/r51_1b --out web/pbr_infer_r51_1b.html
     python work/gen_web.py --run runs/r52_cat --out web/pbr_infer_r52_cat.html
     python work/gen_web.py --run runs/r46_expo --out web/pbr_infer_r46_expo.html
+
+Verification, which is what makes a page shippable: `python work/verify_web.py th8_ship AA3_cauldron 96`
+compares the page's JavaScript against PyTorch over six cases (both boundary modes, hints 0/0.5/1). It reports
+max |diff| **5.0e-06** for `th8_ship` and 2.4e-4 for the statistics pages.
 
 ## What the page does, in order
 
