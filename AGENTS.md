@@ -83,9 +83,10 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **No hypothesis is at 0 % or 100 %.** Every one of them remains updatable: a clean 0.00e+00 on one check
   is a reason to look elsewhere next, not a proof, and "I verified this five times" is not a confidence
   level. Keep the list of live suspects and re-test the cheap ones when a new symptom appears. 8.27.
-* **A device gather past the end of a tensor returns 0, not an exception.** Reading a stale table on the
-  GPU is silent. Assert every auxiliary array's length against the pool at load, in every trainer: a
-  shape mismatch is an error, a zero-filled read is a wrong number that trains for 50 minutes. 8.27.
+* **A read past the end of a device tensor can return 0 instead of raising.** The GPU library this study
+  trains on does not bounds-check a gather (`MACHINE.md` records the observed behaviour), so reading a
+  stale table is silent. Assert every auxiliary array's length against the pool at load, in every trainer:
+  a shape mismatch is an error, a zero-filled read is a wrong number that trains for 50 minutes. 8.27.
 * **A generalising prior and a memorising one are different claims.** Test with leave-materials-out
   and quote both numbers. 8.10, 8.15.
 
@@ -99,8 +100,8 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 ## 4. Tooling and measurement hygiene
 
-* **Never edit text files with PowerShell** (`Set-Content`, `-replace` pipelines). It mangles Unicode.
-  Use the file edit/write tools. If a script must patch files, make it Python with an explicit
+* **Never edit text files with a shell command** (`Set-Content`, `-replace` pipelines, `sed -i`): it mangles
+  Unicode. Use the file edit/write tools. If a script must patch files, make it Python with an explicit
   `encoding="utf-8"` and keep this repository's text ASCII.
 * **Assert the shape and the layout you think you have.** Both have been wrong: a "2K" benchmark that
   was 1K, a cached statistics table read as (mean, std, MAD) per channel when it is three groups of
@@ -116,15 +117,15 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   stream-read a live pass and do not re-run it to see a line you missed. Section 8.18.
 * **Never run two jobs at once.** Timings inflate and comparisons break; start one, wait, then the
   next.
-* **A test pass is tens of megapixels; a long run is for shippability.** This is a desktop, not a farm.
-  A first pass on any new configuration - new architecture, new input, new augmentation - is 33 M px
-  (~2.5 min here, 1017 steps): does it train, is it stable, what do the maps look like. A long run
+* **A test pass is tens of megapixels; a long run is for shippability.** A first pass on any new
+  configuration - new architecture, new input, new augmentation - is 33 M px (1017 steps at
+  32 768 px/step): does it train, is it stable, what do the maps look like. A long run
   (240 M px, or the shipped 960 M px) answers only "can this produce a shippable model" and is launched
   deliberately, one seed at a time, after the test pass is green - never as a first pass, never as a pair
   on spec. If a test pass diverges, the next step is a smaller test pass or a diagnosis, not a longer run.
-  8.28.
-* **Never pipe a live training command into a truncating consumer** (`Select-Object -First N` closes
-  the pipe and kills the run). Redirect to a log and read the log.
+  Wall-clock for each budget is in `MACHINE.md`. 8.28.
+* **Never pipe a live training command into a consumer that closes early** (`Select-Object -First N` and
+  friends): it kills the run. Redirect to a log and read the log.
 * **Never `Start-Sleep`.** Use the background-job mechanism with `wait: true`.
 * **One fresh process per memory measurement**: peak working set is monotonic within a process, and
   `tracemalloc` reports nothing useful for torch tensors.
@@ -195,27 +196,17 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * Keep the report ASCII-only, and assert the section count after any anchor-based edit - repeated
   string replacement has already concatenated duplicate headings once.
 
-## 7. This machine
+## 7. Tooling
 
-* **Use `uv` for every Python environment and package install - `uv venv`, `uv pip install --python
-  <env>\Scripts\python.exe` - never `python -m venv` and never `pip`.** `venv` dies at `ensurepip` here
-  (the sandbox blocks piped subprocess stdio) and leaves an env with no pip, after which the obvious
-  retry is `pip install`, which is the wrong tool twice over.
-* **Set `UV_CACHE_DIR` to the repo's `.uvcache` first.** uv's default cache at
-  `%LOCALAPPDATA%\uv\cache` is not writable here and every uv command fails with `os error 5` until it
-  is redirected. `.uvcache/` is git-ignored.
-* Windows AMD desktop with an RX 6800. PyTorch is **CPU only** in `work/.venv` (torch 2.15); there are no
-  Windows ROCm wheels. The AMD HIP SDK is installed (`C:\Program Files\AMD\ROCm\6.1, 6.2`) and Vulkan is
-  present, but **no OpenCL ICD is registered** (`HKLM\SOFTWARE\Khronos\OpenCL\Vendors` does not exist),
-  so an OpenCL-based GPU backend needs AMD's OpenCL component installed first. Check the backend before
-  claiming a GPU works.
-* `C:\Program Files\Git\cmd\git.exe`; msys git fails with `CreateFileMapping ... Win32 error 5`.
-* `cmd` on PATH is the msys shim and cannot run in a pipeline; use `C:\Windows\System32\cmd.exe` or set
-  `$env:NAME` directly in PowerShell.
-* PowerShell is for running commands, not for editing files: no `&&`, no heredocs, no multi-line
-  inline Python - write a script file instead.
-* `work/runs.ps1 "<prefix>" "<tag> --flags;tag2 --flags"` trains sequentially and logs to
-  `runs/<prefix>.txt`; let it finish.
+* **Use `uv` for every Python environment and package install** - `uv venv`, and
+  `uv pip install --python <env>\Scripts\python.exe` - **never `python -m venv` and never `pip`.**
+  `MACHINE.md` records why the alternatives fail on this workstation; the preference itself is not
+  machine-specific and does not change between machines.
+* **This workstation's paths, GPU backend, cache location and shell constraints live in `MACHINE.md`**, not
+  here: read it before the first command in a session, and keep it current when the hardware or toolchain
+  changes. Anything that is a property of this machine rather than a rule about the work belongs there.
+* **Numbers measured on this machine belong in `REPORT.md`**, with the run that produced them. Throughput,
+  batch ceilings and memory figures are results, not environment notes.
 
 ## 8. Pre-flight
 
