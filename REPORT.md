@@ -2917,11 +2917,15 @@ dielectric textures; the manual-hint path is unchanged from the 33 M px refit. O
 materials with authored metalness this run has the best metalness MSE of any arm (0.164 against 0.192
 and 0.226) and the worst roughness and AO.
 
-**Browser build.** `web/pbr_infer_c404_fam960.html` (1 116 KB, `best`): 190 856 parameters, the 192-value
-8x8 thumbnail feeding the gate, the trunk reading 756 columns with no thumbnail among them. Its JS matches
-PyTorch to 2.7e-5 worst over both boundary modes at hints 0, 0.5 and 1, and the page parses under
-`web/check_page.mjs`. On the `AA3_cauldron` crop the gate reads 0.000 at the neutral hint, which is the
-same level behaviour that 90 %-bias measurement above describes.
+**Browser builds.** Two of them, same weights shape, different checkpoints:
+`web/pbr_infer_c404_fam960.html` from `best` and `web/pbr_infer_c404_fam960_last.html` from `last` (the
+final version). Both 1 116 KB, 190 856 parameters, the 192-value 8x8 thumbnail feeding the gate, the trunk
+reading 756 columns with no thumbnail among them. JS against PyTorch: 2.7e-5 worst for `best`, 2.5e-5 for
+`last`, over both boundary modes at hints 0, 0.5 and 1, and both parse under `web/check_page.mjs`. On the
+`AA3_cauldron` crop the gate reads 0.000 at the neutral hint in both, the level behaviour the 90 %-bias
+measurement above describes. `last` is the better of the two on the external metalness set and on the
+held-out families, which is why the checkpoint selection on 44 families is called noisy in the exploration
+notes.
 
 **What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
 it loses on held-out families to every baseline available, and the loss is a level error carried by the
