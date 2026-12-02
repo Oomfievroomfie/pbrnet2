@@ -10,12 +10,23 @@ p/
 inputs2/
 
 # --- scratch that must never be committed again ---------------------------------------
+# The place for anything a script or a shell redirect drops that should not be versioned:
+# diagnostic dumps, one-off sample internals, temporary JSON, screenshots of a bug. The
+# folder itself is versioned (via .gitkeep) so it exists after a clone; its contents never
+# are. Prefer writing diagnostics under runs/ or look/ when they belong to a result, and
+# use this when they belong to nothing.
+ignore/*
+!ignore/.gitkeep
 # `30` was a shell-redirect accident: a JSON dump of one sample's internals (statistics,
 # s9, gate value, descriptor, chroma, local features, logits) that landed in the repo root
 # and was committed in 090d06d. Removed. Redirect scripts must write under runs/ or look/.
 /30
 /aaa.png
 /pbr_infer.html
+# An archive of the test folder would be the same violation as the folder itself
+# (AGENTS.md section 0), and worse in a history, where a deletion does not undo it.
+/copyrighted_nocommit.zip
+/*.zip
 
 # --- third-party test assets: never trained on, never committed ----------------------
 # Someone else's copyrighted work, and the only untainted test set this study has.
