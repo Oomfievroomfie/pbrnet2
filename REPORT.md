@@ -2858,8 +2858,8 @@ arm recovers and the control does not. That is a recipe instability under peak l
 control at shippable length is not run here (AGENTS.md section 4). No dead pixels in the finished
 model: pre-gate derivatives 0.28 / 0.13 / 0.18, zero fraction below 0.01, on both checkpoints.
 
-**Where the canary crossing lives.** Four interventions on 4 096 aligned background pixels, BP1 minus
-BP3 (roughness / AO). Target gap -0.3898 / +0.4163.
+**What the background difference is made of.** Four interventions on 4 096 aligned background pixels,
+BP1 minus BP3 (roughness / AO), target gap -0.3898 / +0.4163.
 
 | intervention | predicted gap |
 |---|---|
@@ -2868,25 +2868,34 @@ BP3 (roughness / AO). Target gap -0.3898 / +0.4163.
 | **nine numbers set to zero, pixels untouched** | **+0.0015 / -0.0026** |
 | pixels exchanged, each keeps its own summary | +0.1354 / +0.0445 |
 
-Zeroing the nine frozen numbers removes the crossing; exchanging the pixels does not change it. So the
-pair's identity is carried entirely by the prior column and not by anything in the image, which is the
-same thing the raw-thumbnail-only swap says (0.00000) from the other side. The nine numbers explain the
-rest: the deployment head puts a BP1 - BP3 gap of -0.052 / -0.055 / -0.045 in the three *metalness*
-columns where the out-of-fold head puts exactly 0.000, and its roughness columns are ~0.000 in both. The
-trunk therefore reads a level signature it was never shown during training and applies it to all three
-outputs, roughness included.
+Zeroing the nine frozen numbers removes the difference and exchanging the pixels does not change it, so
+the summary column is what moves the map's level and the pixels contribute nothing to it.
 
-**What cross-fitting removes, and what it leaves.** The head that supplies a material's nine numbers
-is fitted without that material's family, so it cannot hand over a copy of the label: the held-out head
-gives the canary pair a metalness gap of exactly 0.000 where the deployed head gives
--0.052 / -0.055 / -0.045. That removes the head's memorisation. It does not remove the head's
-information. Its output is still a generalising function of the example, so it still takes a different
-value for BP1 than for BP3, and the trunk can memorise through those values - the generalised ones
-included. The probe shows that this is the route in use: setting the nine numbers to zero removes the
-crossing with the images untouched (+0.1383 / +0.0392 -> +0.0015 / -0.0026), while exchanging the
-images does not change it (+0.1354 / +0.0445). Cross-fitting deletes a shortcut, not the channel,
-which is why the crossing comes back at 29x the budget (0.1388 / 0.0445 against 0.0066 / 0.0094 at
-equal budget) rather than being impossible.
+**The canary, measured where only identity can answer.** In the black-void background the albedo is
+identical black in both images, so nothing local can say what the level there should be; the targets are
+arbitrary and they cross (BP1 0.600 roughness / 0.727 AO, BP3 0.990 / 0.311). Reproducing those levels
+there is reading per-image identity. `work/canary_background.py`:
+
+| model | pred BP1 rough / AO | pred BP3 rough / AO | gap, against target -0.390 / +0.416 |
+|---|---|---|---|
+| `th8_ship`, 960 M px | 0.607 / 0.732 | 0.987 / 0.302 | -0.379 / +0.429, same sign |
+| direct 8x8 control, 33 M px | 0.742 / 0.688 | 0.764 / 0.485 | -0.023 / +0.203, 6 % / 49 % |
+| compact cross-fitted, 33 M px | 0.704 / 0.949 | 0.719 / 0.950 | -0.015 / -0.000, neither |
+| compact cross-fitted, 960 M px, best | 0.682 / 0.945 | 0.543 / 0.906 | +0.138 / +0.039, roughness opposite |
+| compact cross-fitted, 960 M px, final | 0.661 / 0.950 | 0.546 / 0.923 | +0.115 / +0.027, roughness opposite |
+
+The two outputs of the compact arm **do** differ, 0.682 against 0.543, and they should: the albedos
+differ. What they do not do is track the canary. Roughness moves the wrong way, and AO sits near 0.9 in
+both images where the targets are 0.727 and 0.311. `th8_ship` is the only model in the study that
+reproduces both levels, and the direct control reproduces half of the AO one. So the compact arm is not
+a memoriser at 960 M px, and was not one at 33 M px. What grew with the budget is the summary column's
+influence on the level of the map, which is the level channel in use and wrong rather than identity read
+back: the column moves the level, it does not move it to the target.
+
+The maps say the same thing (`work/canary_maps.py c404_fam960@best c404_fam960@last th8_ship@best`,
+written to `look/`): the compact predictions are a grey mottled AO and a dark noisy roughness unlike
+either target, while `th8_ship` paints the smooth plate with its rivets and gives BP3 the dark rim and
+background that only BP3's target has.
 
 **Where the held-out regression lives.** Prediction minus target, per material, on the 56 test
 materials:
@@ -2929,8 +2938,7 @@ notes.
 
 **What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
 it loses on held-out families to every baseline available, and the loss is a level error carried by the
-same prior column whose values the trunk reads for its levels - the shortcut to the label was removed,
-the information was not. What it is better at is metalness, which is the channel this study exists for. The next experiment that follows from these measurements is a change to the level
+same prior column whose values move the level of the map without moving it to the target. What it is better at is metalness, which is the channel this study exists for. The next experiment that follows from these measurements is a change to the level
 channel - not more training, and not a longer control: the level is what is wrong, it is measurable per
 material, and it is the one thing the nine numbers are for.
 
@@ -3045,6 +3053,7 @@ work/tg_train.py --tag c404_fam960 --model descrconvgate_thumb8prior --init fres
 work/eval_thumb.py --partition test --which best --constant-baseline c404_fam960
 work/newtest_eval.py c404_fam960 --which best --samples 8192
 work/probe_prior_route.py            # nine numbers zeroed, pixels exchanged, level against shape
+work/canary_background.py            # predicted background level against the canary target, per image
 ```
 
 
