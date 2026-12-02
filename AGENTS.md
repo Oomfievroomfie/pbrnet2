@@ -64,6 +64,12 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   the three means, and it is not to be revived in any form. Adding high-frequency summary data later is
   allowed and has cheap routes (e.g. a second thumbnail drawn by random single-point choice inside each box
   at batch-fill time); do that only if a measurement asks for it. 8.28.
+* **A regulariser claims "harder", never "impossible".** Cross-fitting is expected to be outrun by
+  enough training: it suppresses the crossing at equal budget (0.0066 / 0.0094 against 0.1366 / 0.3144
+  at 33 M px) and the crossing returns at 29x that budget, at the same magnitude, which is the price
+  being paid rather than the method failing. Quote both numbers: the suppression at equal budget and
+  the budget at which it comes back. A method that bought its effect by making the model worse is a
+  different claim and needs its own comparison. 8.33.
 * **The nine-number head stays.** `head9` maps the summary to the nine per-material output statistics and
   is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it whenever the input
   changes, because a head frozen against a different input is an untrained component and any comparison

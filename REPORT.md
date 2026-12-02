@@ -2876,6 +2876,14 @@ columns where the out-of-fold head puts exactly 0.000, and its roughness columns
 trunk therefore reads a level signature it was never shown during training and applies it to all three
 outputs, roughness included.
 
+**Cross-fitting raised the price; it did not close the door, and that is what it claims.** At equal
+budget the cross-fitted arm is far quieter than the arm with the ordinary frozen prior - 0.0066 / 0.0094
+against 0.1366 / 0.3144 at 33 M px - and by 960 M px it has climbed back to 0.1388 / 0.0445, roughly the
+magnitude the ordinary-prior arm reached at 33 M px, for 29 times the training. A regulariser of this
+kind does not forbid the crossing; it makes the crossing cost the model an amount of training that can be
+watched being spent. Reading the reappearance as a refutation of cross-fitting is an error, and reading
+it as evidence the leak is permanently shut would be the opposite error.
+
 **Where the held-out regression lives.** Prediction minus target, per material, on the 56 test
 materials:
 
@@ -2907,8 +2915,8 @@ and 0.226) and the worst roughness and AO.
 
 **What this changes.** As a candidate the compact arm is not a replacement for `th8_ship` on the maps:
 it loses on held-out families to every baseline available, and the loss is a level error carried by the
-same prior column that reopens the canary. What it is better at is metalness, which is the channel this
-study exists for. The next experiment that follows from these measurements is a change to the level
+same prior column whose crossing cross-fitting makes expensive rather than impossible. What it is
+better at is metalness, which is the channel this study exists for. The next experiment that follows from these measurements is a change to the level
 channel - not more training, and not a longer control: the level is what is wrong, it is measurable per
 material, and it is the one thing the nine numbers are for.
 
