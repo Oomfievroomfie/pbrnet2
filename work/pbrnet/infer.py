@@ -131,8 +131,9 @@ def _full_descriptor(model, img, mode, rows=16, hint=0.5):
     H, W = img.shape[-2:]
     pyr = D.build_pyramid(D.extend_img(img[None], mode), mode)
     if getattr(model, "thumb_dim", 0):
-        # the summary is an image: an 8x8x3 box thumbnail of this image, values rather than moments
-        st = _thumb(img)
+        # the summary is an image: an SxSx3 box thumbnail of this image, values rather than moments,
+        # with S taken from the model (4 for the 4x4 arm, 8 for the 8x8 one)
+        st = _thumb(img, int(round((int(model.thumb_dim) / 3) ** 0.5)))
     elif getattr(model, "needs_stats", False):
         st = _stats(img, mode)[None]
     else:

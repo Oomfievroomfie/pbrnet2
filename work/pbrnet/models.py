@@ -757,21 +757,25 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
 
     out_act = "scaled"
     stat_dim = 9
-    thumb_dim = 192
-    pre_end = 699 + 192            # end of the thumbnail block in the input vector
-    head_dim = 192                 # head9's input width
+    thumb_dim = 192                # 8x8x3; the 4x4 variant overrides this to 48
+    thumb_npz = "stathead_thumb8.npz"
+    head_dim = 192                 # head9's input width, always == thumb_dim
+
+    @property
+    def pre_end(self):
+        return 699 + self.thumb_dim
 
     def __init__(self, hidden=(192, 128, 64, 64), hid=12):
         DescrConvGateNet.__init__(self, hidden, hid)
-        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / "stathead_thumb8.npz")
+        ck = np.load(Path(__file__).resolve().parent.parent.parent / "data" / self.thumb_npz)
         for key in ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2"):
             self.register_buffer(f"sh_{key}", torch.from_numpy(np.asarray(ck[key], np.float32)))
         first = self.trunk[0]
         # Exactly the previously working architecture with one substitution: every part that took the
-        # 54-number statistics takes the 192 thumbnail values instead - the trunk, the gate, and `head9`.
-        # Nothing else changes: same hidden widths (192, 128, 64, 64), same local operator, same output
-        # head, same gate widths, same recipe. The summary is a small image rather than moments, so the
-        # one per-pixel augmentation function the sampled colours get applies to it directly.
+        # 54-number statistics takes the thumbnail values instead - the trunk, the gate, and `head9`.
+        # Nothing else changes: same hidden widths, same local operator, same output head, same gate
+        # widths, same recipe. The summary is a small image rather than moments, so the one per-pixel
+        # augmentation function the sampled colours get applies to it directly.
         self.trunk[0] = nn.Linear(first.in_features + self.thumb_dim + self.stat_dim,
                                   first.out_features)
         self.in_dim = self.in_dim + self.thumb_dim + self.stat_dim
@@ -805,8 +809,8 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
 
     def forward(self, x, thumb=None):
         if x.shape[1] < self.pre_end:
-            raise RuntimeError("descrconvgate_thumb8hint2 needs the full 891-column layout "
-                               "(hint+rgb+chroma+thumbnail)")
+            raise RuntimeError(f"{type(self).__name__} needs the full {self.pre_end}-column layout "
+                               f"(hint+rgb+chroma+{self.thumb_dim}-value thumbnail)")
         hint = x[:, 0:1]
         th = x[:, 699 : self.pre_end]
         s9 = self.head9(th)
@@ -817,6 +821,19 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         self.last_base = base
         self.last_gate = self.gate(x)
         return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
+
+
+class DescrConvGateThumb4Hint2(DescrConvGateThumb8Hint2):
+    """The same design with a 4x4x3 = 48-value thumbnail instead of 8x8x3 = 192.
+
+    Fewer summary values, 27 648 fewer parameters (200 072 in total, inside the 163 279 +/- 25 % bracket,
+    where the 8x8 version sits at 227 720 and above it). The point of the pair is the canary: if a summary is
+    an identity channel then a coarser one should still identify the two images of the pair, and this is the
+    arm that measures whether it does.
+    """
+
+    thumb_dim = 48
+    thumb_npz = "stathead_thumb4.npz"
 
 
 class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
@@ -1175,6 +1192,7 @@ REGISTRY = {
     "descrconv": DescrConvNet,
     "descrconvgate": DescrConvGateNet,
     "descrconvgate_thumb8hint2": DescrConvGateThumb8Hint2,
+    "descrconvgate_thumb4hint2": DescrConvGateThumb4Hint2,
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,

@@ -89,7 +89,8 @@ def augment_thumb(X, rng, tint_p=0.5, p=0.5):
     degrees, saturation U(0.4, 1.6), gamma U(0.4, 2.5), each at p = 0.5.
     """
     n = len(X)
-    out = X.reshape(n, 64, 3).copy()
+    npx = X.shape[1] // 3                                # box count: 16 for 4x4, 64 for 8x8
+    out = X.reshape(n, npx, 3).copy()
     # tint
     m = rng.random(n) < tint_p
     if m.any():
@@ -133,13 +134,14 @@ def main():
     a = ap.parse_args()
 
     T = np.load(ROOT / a.thumb).astype(np.float32)      # (nsets, 3 scales, 2 bakes, S, S, 3)
+    nval = int(np.prod(T.shape[3:]))                     # S*S*3: 48 for a 4x4 thumbnail, 192 for 8x8
     # Every (scale, bake) combination the trainer can hand the head, not just scale 1 plain, AND every
     # photometric augmentation: at training time the head is fed the *augmented* thumbnail, because the
     # thumbnail input the gate and the head both read has been through the same per-pixel chain as the
     # sampled colours. Fitting it on clean thumbnails only would leave it extrapolating on tinted, gained
     # and gamma'd inputs - its exp() output then leaves the range the trunk was built for, which is what
     # diverged the first two launches.
-    Xc = T.reshape(-1, 192)                                # (set, scale, bake) -> rows, set-major
+    Xc = T.reshape(-1, nval)                              # (set, scale, bake) -> rows, set-major
     Y = targets()
     Y = np.repeat(Y, T.shape[1] * T.shape[2], axis=0)   # the same per-set targets for each variant
     rng = np.random.default_rng(1234)

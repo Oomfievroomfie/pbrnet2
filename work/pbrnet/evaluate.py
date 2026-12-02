@@ -92,29 +92,29 @@ def _setstats(mode):
     return tab
 
 
-_THUMBS = None
+_THUMBS = {}
 
 
-def _thumbs():
-    """set -> 192-value 8x8 box thumbnail of its albedo at native scale (plain, not AO-baked).
+def _thumbs(size=8):
+    """size -> {set: S*S*3 box-thumbnail values} for its albedo at native scale (plain, not AO-baked).
 
     The per-set summary the thumbnail models consume is a set of colour values, so at evaluation it is the
     thumbnail of the same image the points are sampled from - the scale-1, un-baked entry of
-    `data/thumb8.npy`, which is the same function `infer._thumb` computes from an image.
+    `data/thumb<S>.npy`, which is the same function `infer._thumb` computes from an image.
     """
-    global _THUMBS
-    if _THUMBS is None:
-        tab = np.load(DT.DATA / "thumb8.npy")
+    if size not in _THUMBS:
+        tab = np.load(DT.DATA / f"thumb{size}.npy")
         sets = DT.load_sets()
-        _THUMBS = {e["set"]: tab[i, 0, 0].reshape(-1).astype(np.float32) for i, e in enumerate(sets)}
-    return _THUMBS
+        _THUMBS[size] = {e["set"]: tab[i, 0, 0].reshape(-1).astype(np.float32)
+                         for i, e in enumerate(sets)}
+    return _THUMBS[size]
 
 
-def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.5, thumb=False):
-    """Baseline inputs for a point set, cached on disk."""
+def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.5, thumb=0):
+    """Baseline inputs for a point set, cached on disk. `thumb` is the thumbnail edge size, 0 for none."""
     key = hashlib.sha1(
         json.dumps([[p["entry"]["set"], p["y0"], p["x0"], p["size"], len(p["ys"]), int(p["ys"].sum())] for p in points]).encode()
-        + mode.encode() + (b"thumb" if thumb else b"")
+        + mode.encode() + f"thumb{thumb}".encode()
     ).hexdigest()[:16]
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{key}.npy"
@@ -166,7 +166,7 @@ def _descriptors(points, mode, stats=False, colour=False, texture=False, hint=0.
         st = np.stack([tab[p["entry"]["set"]] for p in points for _ in range(len(p["ys"]))], 0).astype(np.float32)
         np.save(sf, st)
     if thumb:
-        tab = _thumbs()
+        tab = _thumbs(thumb)
         th = np.stack([tab[p["entry"]["set"]] for p in points for _ in range(len(p["ys"]))], 0)
         np.save(tf, th.astype(np.float32))
     return _assemble(arr)
@@ -266,7 +266,8 @@ def evaluate(model, spec_name, splits, mode="circular", points=None, hint=0.5):
     tgt = np.concatenate([p["tgt"] for p in pts], 0)
     preds = []
     if is_base:
-        thumb_model = bool(getattr(model, "thumb_dim", 0))
+        thumb_dim = int(getattr(model, "thumb_dim", 0))
+        thumb_model = int(round((thumb_dim / 3) ** 0.5)) if thumb_dim else 0   # 0 = no summary block
         desc = _descriptors(pts, mode, getattr(model, "needs_stats", False) and not thumb_model,
                             getattr(model, "needs_colour", False),
                             getattr(model, "needs_texture", False), hint=hint, thumb=thumb_model)

@@ -2444,7 +2444,53 @@ whether the halved lr accounts for some of it, and whether the wider photometric
 question needs the capacity variants named in 8.27 - the summary placed in the gate only, bottlenecked, or
 removed from the trunk - measured on the maps rather than on these columns.
 
+### 8.30 8x8 against 4x4 thumbnails at 30 M px: less memorisation, but confounded with learning
+
+The 4x4 arm exists to ask whether a coarser summary is a weaker identity channel. `descrconvgate_thumb4hint2`
+is the same model with `thumb_dim = 48` instead of 192 (200 072 parameters against 227 720, so it also sits
+inside the 163 279 +/- 25 % bracket where the 8x8 arm does not), and its head was refitted the same way on the
+4x4 table (`work/train_stathead_thumb.py --thumb data/thumb4.npy`, in-sample 0.527, LMO 0.745 - slightly better
+out of sample than the 8x8 head's 0.799). Both arms: fresh init, 30 M px = 916 steps at 32 768 px/step, cosine
+1.7e-2 -> 1e-4, seed 0, clipped photometric jitter (`runs/th8_s0b`, `runs/th4_s0`).
+
+**The pair's maps** (`work/canary.py`, `work/canary_maps.py`), own-summary background and the same gaps with the
+two summaries exchanged:
+
+| at 30 M px | 8x8 (`th8_s0b`) | 4x4 (`th4_s0`) | target gap |
+|---|---|---|---|
+| AO own gap | **+0.430** (106 % of target) | +0.113 (28 %) | +0.405 |
+| roughness own gap | **-0.240** (73 %, correct sign) | +0.041 (**wrong sign**) | -0.328 |
+| AO gap under summary swap | -0.395 (92 %) | -0.154 (38 %) | - |
+| roughness gap under summary swap | +0.281 (86 %) | -0.036 (11 %) | - |
+| crossings reproduced in both channels | **2 of 2** | 1 of 2 | - |
+| monitor best MSE | 0.00931 | 0.01240 | - |
+| holdout mean MSE, base 384 sets | 0.01331 | 0.01684 | - |
+| holdout metal MAE | 0.0354 | 0.0496 | - |
+
+So the 4x4 summary memorises **much less**: the AO crossing is 3.8x weaker, the roughness crossing does not
+happen at all (it comes out with the wrong sign), and exchanging the summaries moves the pair 2.6x less in AO
+and 8x less in roughness. **That is not yet a result about summary size**, because the 4x4 arm is also a
+weaker model: 26 % worse holdout mean MSE and 40 % worse metalness MAE at the same budget and seed. A model
+that has learned the pair's level less well cannot reproduce it either, whether or not it is memorising.
+
+**And it is not because the coarser summary carries less identity** (`work/pair_distance.py`):
+
+| space | pair distance \|BP1 - BP3\| | median nearest-neighbour distance | ratio | BP3's rank among BP1's 403 neighbours |
+|---|---|---|---|---|
+| 4x4 (48 values) | 0.0270 | 0.0284 | **0.95x** | 1 |
+| 8x8 (192 values) | 0.0329 | 0.0345 | **0.95x** | 1 |
+
+The pair stands out from the catalogue by the same relative margin in both representations, so a 4x4 summary
+is just as able to identify these two images as an 8x8 one. The mechanism for the weaker reproduction is
+therefore most likely the capacity/fit difference, not the summary's resolution.
+
+**What would separate them**, and has not been run: the 4x4 arm at a budget where its holdout matches the
+8x8 arm's (its curve is still descending steeply at 30 M px - monitor 0.0190 at step 273 -> 0.0124 at 910), or
+an 8x8 arm whose trunk is truncated to 200 072 parameters. Until one of those exists, the honest statement is
+that at 30 M px the coarser summary memorises less and fits worse, and the two are not separated.
+
 ## 9. Failure log
+
 | what was built | what the numbers said | why |
 |---|---|---|
 | **image-level holdout** (the first version of this whole study) | with 38 dev / 38 holdout / 3 qual sets withheld, the same six models came out nearly tied (holdout mean MSE 0.0484-0.0557); retrained with no image-level holdout the same models separate cleanly (0.0167-0.0340) | 384 sets is too small for a set-level split: the categories are uneven, so withholding 20 % of sets removes categories and the metric measures category coverage. The conv models' apparent parity in the old protocol was an artefact of scoring unseen categories |

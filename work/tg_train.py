@@ -41,7 +41,10 @@ CHT = np.arange(192) % 3                   # thumbnail column j's channel
 
 # --------------------------------------------------------------------------- model
 class GPUModel:
-    def __init__(self, sd):
+    def __init__(self, sd, pre_end=891):
+        # end of the per-image summary block: 699 + thumb_dim. Set from the built torch model, because the
+        # 8x8 (192-value) and 4x4 (48-value) thumbnail arms differ here and nowhere else.
+        self.pre_end = int(pre_end)
         self.sh = {k: Tensor(sd[f"sh_{k}"].copy()) for k in
                    ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")}
         self.bns = [[Tensor(sd[f"{k}.{f}"].reshape(-1)) for f in
@@ -164,7 +167,7 @@ class GPUModel:
 
     def forward(self, x, train=False):
         self._stats = []
-        desc, chroma, th = x[:, :672], x[:, 672:699], x[:, 699:891]
+        desc, chroma, th = x[:, :672], x[:, 672:699], x[:, 699:self.pre_end]
         s9 = self.head9(th)
         h = desc.cat(chroma, self.local(desc, train=train), s9, th, dim=1)
         for w, b in self.trunk:
@@ -251,7 +254,7 @@ def flat_to_sd(flat_np, bn=None, sh=None):
 
 # --------------------------------------------------------------------------- data on device
 class GPUData:
-    def __init__(self, split="train", weighted=True, stats_scale=True, stats_aug=True):
+    def __init__(self, split="train", weighted=True, stats_scale=True, stats_aug=True, thumb_size=8):
         self.sets = DT.load_sets()
         names = {e["set"] for e in DT.make_splits()[split]}
         meta = json.loads((POOL / "meta.json").read_text())
@@ -285,10 +288,15 @@ class GPUData:
 
         self.stats_scales = None
         self.thumbs = None
-        th_p = DATA / "thumb8.npy"
+        self.thumb_npx = int(thumb_size) * int(thumb_size)      # box count per thumbnail (4x4 -> 16, 8x8 -> 64)
+        th_p = DATA / f"thumb{thumb_size}.npy"
         if th_p.exists():
-            # (nsets, 3 scales, 2 bakes, 8, 8, 3) - the per-set summary as values, not statistics
+            # (nsets, 3 scales, 2 bakes, S, S, 3) - the per-set summary as values, not statistics
             self.thumbs = Tensor(np.load(th_p)).realize()
+            assert self.thumbs.shape[3] * self.thumbs.shape[4] == self.thumb_npx, \
+                f"{th_p} is {self.thumbs.shape[3]}x{self.thumbs.shape[4]}, not {thumb_size}x{thumb_size}"
+        else:
+            raise SystemExit(f"no thumbnail table at {th_p}: run work/build_thumbs.py --size {thumb_size}")
         self.gstats = None
         self.baked_scales = None
         bs = DATA / "gstats_baked_scales.npy"
@@ -464,14 +472,14 @@ def build_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, zero_idx, B,
         th = data.thumbs[si, data.row_scale_d[sel]]                 # (B, 2 bakes, 8, 8, 3)
         baked_t = data.baked_d[sel].float().reshape(B, 1, 1, 1) if data.baked_d is not None else 0.0
         th = th[:, 0] * (1 - baked_t) + th[:, 1] * baked_t          # [2 bakes] -> the row's variant
-        th = th.reshape(B, 64, 3)
+        th = th.reshape(B, data.thumb_npx, 3)
         th = (th * tint.reshape(B, 1, 3)).clip(0, 1)
         th = (th * gain.reshape(B, 1, 1)).clip(0, 1)
         if amix is not None:
             th = mat3(amix, th, B).clip(0, 1)
         thp = (th ** gam.reshape(B, 1, 1)).clip(0, 1)
         th = thp * gmask.reshape(B, 1, 1) + th * (1 - gmask.reshape(B, 1, 1))
-        aux = th.reshape(B, 192)
+        aux = th.reshape(B, data.thumb_npx * 3)
     else:
         aux = None
 
@@ -504,14 +512,14 @@ def numpy_batch(data, sel, k, tint, gain, gmask, gam, hmask, perms, amix=None):
     th = data.thumbs.numpy()[si, rs]                       # (B, 2 bakes, 8, 8, 3)
     baked = data.baked_d.numpy()[sel].astype(np.float32).reshape(B, 1, 1, 1)
     th = th[:, 0] * (1 - baked) + th[:, 1] * baked
-    th = th.reshape(B, 64, 3)
+    th = th.reshape(B, data.thumb_npx, 3)
     th = np.clip(th * tint[:, None, :], 0, 1)
     th = np.clip(th * gain[:, None, None], 0, 1)
     if amix is not None:
         A = np.asarray(amix, np.float32).reshape(B, 3, 3)
         th = np.clip(np.einsum("bij,bnj->bni", A, th), 0, 1)
     th = np.clip(th ** gam[:, None, None], 0, 1) * gmask[:, None, None] + th * (1 - gmask[:, None, None])
-    th = th.reshape(B, 192)
+    th = th.reshape(B, data.thumb_npx * 3)
     x = np.concatenate([hint, rgb.reshape(B, 669), chroma, th], 1).astype(np.float32)
     return x
 
@@ -533,7 +541,7 @@ def selftest(a, data, sd, perms, zero_idx, rng):
     for lo, hi, name in [(0, 3, "hint"), (3, 672, "samples"), (672, 699, "chroma"), (699, 753, "stats")]:
         print(f"  {name:8s} max|diff| {np.abs(x_dev[:, lo:hi] - x_ref[:, lo:hi]).max():.2e}")
 
-    model = GPUModel(sd)
+    model = GPUModel(sd, pre_end=699 + a.thumb_dim)
     tm = M.build(a.model)
     # compare tinygrad's forward against torch's on the *same* weights, which is the check that matters.
     # (Loading runs/<init>/best.pt here only worked while every model had the same shapes; a new
@@ -736,14 +744,21 @@ def main():
     else:
         print(f"  warm start from runs/{a.init}/best.pt")
     sd = {k: v.detach().numpy().astype(np.float32) for k, v in sd_t.items()}
+    # the summary width is a property of the architecture, so read it from the model rather than assuming
+    # 192: the 8x8 and 4x4 thumbnail arms differ here and nowhere else
+    ref_model = M.build(a.model)
+    a.thumb_dim = int(getattr(ref_model, "thumb_dim", 0))
+    a.thumb_size = int(round((a.thumb_dim / 3) ** 0.5)) if a.thumb_dim else 0
+    assert a.thumb_dim, f"{a.model} has no per-image summary; this trainer only runs thumbnail models"
+    print(f"  summary block: {a.thumb_dim} values ({a.thumb_size}x{a.thumb_size}x3)")
     n_opt = init_specs(sd)
     print(f"  device layout: {len(PARAM_SPECS)} tensors, {n_opt} optimised parameters")
-    data = GPUData("train", a.weighted, a.stats_scale, a.stats_aug)
+    data = GPUData("train", a.weighted, a.stats_scale, a.stats_aug, thumb_size=a.thumb_size)
 
     if a.selftest:
         return selftest(a, data, sd, perms, zero_idx, rng)
 
-    model = GPUModel(sd)
+    model = GPUModel(sd, pre_end=699 + a.thumb_dim)
     opt = ManualAdam(model.params)
     perms_t = [Tensor(p).realize() for p in perms]      # device copies of the 8 permutations
     B = a.bs_pixels
