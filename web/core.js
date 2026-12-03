@@ -70,6 +70,8 @@
       out: { w: b64f32(W.out.w), b: b64f32(W.out.b) },
       gate1: { w: b64f32(W.gate1.w), b: b64f32(W.gate1.b) },
       gate2: { w: b64f32(W.gate2.w), b: b64f32(W.gate2.b) },
+      // GateTwoHiddenClamp checkpoints carry a third gate layer; the base arm's gate stops at gate2
+      gate3: W.gate3 ? { w: b64f32(W.gate3.w), b: b64f32(W.gate3.b) } : null,
       conv1: b64f32(W.conv1), conv2: b64f32(W.conv2),
       bn1: { w: b64f32(W.bn1.w), b: b64f32(W.bn1.b), m: b64f32(W.bn1.m), v: b64f32(W.bn1.v), eps: W.bn1.eps },
       bn2: { w: b64f32(W.bn2.w), b: b64f32(W.bn2.b), m: b64f32(W.bn2.m), v: b64f32(W.bn2.v), eps: W.bn2.eps },
