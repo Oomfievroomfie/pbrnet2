@@ -45,10 +45,11 @@ class GPUModel:
     """The device forward.  `cf` is the list of out-of-fold prior heads used during training;
     without it (or without a fold one-hot) the model uses its own frozen head, which is what
     inference does."""
-    def __init__(self, sd, pre_end=891, cf=None):
+    def __init__(self, sd, pre_end=891, cf=None, gate_floor=0.0):
         # end of the per-image summary block: 699 + thumb_dim. Set from the built torch model, because the
         # 8x8 (192-value) and 4x4 (48-value) thumbnail arms differ here and nowhere else.
         self.pre_end = int(pre_end)
+        self.gate_floor = float(gate_floor)
         self.trunk_reads_thumbnail = sd["trunk.0.weight"].shape[1] == 756 + self.pre_end - 699
         self.sh = {k: Tensor(sd[f"sh_{k}"].copy()) for k in
                    ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")}
@@ -185,6 +186,8 @@ class GPUModel:
     def gate(self, g, hint, s9):
         learned = (((g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
                     @ self.g2[0] + self.g2[1] + GATE_SHIFT).sigmoid())
+        if self.gate_floor:
+            learned = self.gate_floor + (1 - self.gate_floor) * learned
         t = (hint * 2 - 1).abs().clip(0, 1)
         return learned * (1 - t) + hint * t
 
@@ -498,7 +501,8 @@ def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
     for lo, hi, name in [(0, 3, "hint"), (3, 672, "samples"), (672, 699, "chroma"), (699, 753, "stats")]:
         print(f"  {name:8s} max|diff| {np.abs(x_dev[:, lo:hi] - x_ref[:, lo:hi]).max():.2e}")
 
-    model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads)
+    model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads,
+                     gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)))
     tm = M.build(a.model)
     # compare tinygrad's forward against torch's on the *same* weights, which is the check that matters.
     # (Loading runs/<init>/best.pt here only worked while every model had the same shapes; a new
@@ -802,7 +806,8 @@ def main():
     if a.selftest:
         return selftest(a, data, sd, perms, zero_idx, rng, cf=(cf_heads, row_fold))
 
-    model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads)
+    model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads,
+                     gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)))
     opt = ManualAdam(model.params)
     perms_t = [Tensor(p).realize() for p in perms]      # device copies of the 8 permutations
     B = a.bs_pixels
@@ -887,6 +892,16 @@ def main():
                 bn_now = [t.numpy() for t in bn_dev]
                 el = time.perf_counter() - t0
                 sd_now = flat_to_sd(wf.numpy(), bn_now, {k: v.numpy() for k, v in model.sh.items()})
+                # DIAGNOSTIC (temporary): the largest weight in each parameter group, and the state itself,
+                # so a run that saturates can be looked at inside the failure instead of inferred from a
+                # curve. Group maxima answer "which component blew up"; the saved state answers "what does
+                # it emit". Remove both once the instability is understood.
+                gmax = {}
+                for k, v in sd_now.items():
+                    g = k.split(".")[0]
+                    if g in ("trunk", "out", "c1", "c2", "g1", "g2"):
+                        gmax[g] = max(gmax.get(g, 0.0), float(np.abs(v).max()))
+                torch.save(sd_now, run / f"mon_{s + 1:05d}.pt")
                 tm = M.build(a.model)
                 tm.load_state_dict(sd_now)
                 tm.eval()
@@ -901,7 +916,8 @@ def main():
                 print(f"  step {s + 1:6d} px={(s + 1) * B / 1e6:6.2f}M t={el:6.1f}s "
                       f"{t_steps / (s + 1) * 1e3:6.2f} ms/step "
                       f"(evals {t_evals:5.1f}s) loss={loss:.4f} "
-                      f"monMSE={ev['mse_all']:.5f} metal={ev['mse'][2]:.5f}", flush=True)
+                      f"monMSE={ev['mse_all']:.5f} metal={ev['mse'][2]:.5f} "
+                      f"max|w| {' '.join(f'{k}={v:.2f}' for k, v in sorted(gmax.items()))}", flush=True)
                 if ev["macro_mse_all"] < best[0]:
                     best = (ev["macro_mse_all"], sd_now, s + 1)
     elapsed = time.perf_counter() - t0

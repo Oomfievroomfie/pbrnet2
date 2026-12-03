@@ -811,9 +811,17 @@ class DescrConvGateThumb8Hint2(DescrConvGateNet):
         th = x[:, 699 : self.pre_end]
         return self._gate(th, x[:, 0:1], self.head9(th))
 
+    gate_floor = 0.0               # see DescrConvGateThumb8PriorGateFloor
+
     def _gate(self, th, hint, s9):
         learned = torch.sigmoid(self.g2(torch.relu(self.g1(torch.cat([th, hint, s9], 1))))
                                 + self.gate_shift)
+        if self.gate_floor:
+            # The metalness output is base * gate, so `gate -> 0` is an absorbing wall: the trunk's metal
+            # branch stops receiving gradient exactly when the gate has shut, and nothing pulls it back.
+            # A floor on the *learned* branch keeps a gradient path open. The hint term is left alone, so
+            # hint = 0 still means exactly 0 and hint = 1 still means exactly 1.
+            learned = self.gate_floor + (1.0 - self.gate_floor) * learned
         t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
         return (1.0 - t) * learned + t * hint
 
@@ -853,6 +861,20 @@ class DescrConvGateThumb8Prior(DescrConvGateThumb8Hint2):
     """Condition the pixel trunk through the frozen nine-value prior."""
 
     trunk_reads_thumbnail = False
+
+
+class DescrConvGateThumb8PriorGateFloor(DescrConvGateThumb8Prior):
+    """The compact arm with a floor on the gate's learned branch.
+
+    `out_metal = base_metal * gate`. With `gate = sigmoid(...)` the shut gate is an absorbing boundary: the
+    trunk's metalness branch receives gradient in proportion to `gate`, so once the gate has closed nothing
+    pulls it open again, and the channel sits at exactly 0 (monMSE 0.06167 is the all-zero value; that is
+    the state every unstable run fell into). A floor keeps that path alive: `gate >= gate_floor` whenever the
+    hint is neutral, while hint 0 and hint 1 still force exactly 0 and exactly 1. The gate is the only
+    multiplicative coupling in the model, which is why it is the first thing to try. REPORT section 9.
+    """
+
+    gate_floor = 0.02
 
 
 class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
@@ -1213,6 +1235,7 @@ REGISTRY = {
     "descrconvgate_thumb8hint2": DescrConvGateThumb8Hint2,
     "descrconvgate_thumb4hint2": DescrConvGateThumb4Hint2,
     "descrconvgate_thumb8prior": DescrConvGateThumb8Prior,
+    "descrconvgate_thumb8prior_gf": DescrConvGateThumb8PriorGateFloor,
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,
