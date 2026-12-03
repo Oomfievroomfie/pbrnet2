@@ -10,6 +10,14 @@ from . import data as DT
 
 def family_name(entry):
     name = entry["material"].casefold()
+    # A source/batch prefix on the file name is not part of the material's identity. `APHX_` marks the
+    # hand-made painting/statue batch whose catalogue names carry no prefix (`painting-20`, `statue2`,
+    # `clothedstatue`, `corset`, `head`), and every special case below is written for those names: left on,
+    # it silently dissolves the `paintings` and `statues` families into one family per name, which
+    # re-partitions six materials and changes the held-out set (REPORT 9). The other prefixes in this
+    # dataset (`AAW_`, `AHM_`, `AHT_`, `Wood_`) are part of the material's family name and are left alone.
+    if name.startswith("aphx_"):
+        name = name[len("aphx_"):]
     if name.startswith("am_bp"):
         return "am_bp"
     if name.startswith("painting-"):
