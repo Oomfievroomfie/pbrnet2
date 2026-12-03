@@ -3173,6 +3173,16 @@ written from two monitor values | two readings of one flattened heuristic, at tw
 a measure of how two states differ and say nothing about either being good. How much the maps differ is a
 paired per-pixel comparison between those states; whether either is good needs a second deliverable under
 the same harness on material neither saw (section 2a) |
+| **attributing the new-pipeline divergence to the refit stats block** | the add-back was recorded as
+"the refit stats block alone is sufficient to flip the run into the dead state", citing the death at step
+2342 | **this claim is now known to have been unfounded at the time it was recorded.** It was never
+established, and the experiment that produced it was confounded: that run was metastable, and the
+same death occurred *without* the refit block, on the old data at seed 1, entering the same excursions at the
+same step and recovering at 3513 with no block change at all. A 6e-4 median shift in one input is exactly
+the size of perturbation a knife-edge run amplifies, so the coincidence measured the regime's
+sensitivity, not the block's effect. The claim may still be true; nothing on the record establishes it, and
+nothing was run in a non-metastable regime. It stays an open question for the add-back sequence, which has
+not been run. (Added as an amendment; the original wording is quoted above unchanged.) |
 
 ## 10. Reproduction
 
