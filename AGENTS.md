@@ -6,12 +6,39 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 
 ---
 
+## THE ULTIMATE RULE - the old side of a comparison is untouchable
+
+* **Do not ever, under any circumstances, modify, update, rebuild, regenerate, re-derive or "fix" the old
+  version of an old-to-new comparison.** Not its caches, not its pool, not its thumbnails, not its stats
+  block, not its checkpoints, not its logs - and not by running its builders again "just to check whether
+  they still match". It is catastrophically wrong even to consider it.
+* **Why it is absolute:** the old side *is* the measurement. The moment it is regenerated it is an output
+  of some current code, and every comparison resting on it silently becomes a statement about that code
+  instead of a statement about the change under study. There is no way to regenerate it that leaves the
+  comparison valid, so there is no "careful" way to do it either.
+* **The old root in this repository is `data_plus/`** - the audit-era dataset every shipped comparison
+  number was measured on (`c404_fam960`, `th8_ship`, `th8_dc`, the held-out table). Treat the whole
+  directory as read-only. If something in it looks wrong, report it; do not repair it.
+* **If a new measurement needs a variation of the old side** - a hybrid pool, a subset, a restored block -
+  build the variation in a *scratch* location that the comparison harness does not read, name it as an
+  experiment, and never let it stand in for the reference. Swapping blocks into the reference root and
+  swapping them back is still touching it, and it is not allowed.
+* **Breaking this is unrecoverable by inspection.** A restored file can be bit-equal and the comparison
+  still be untrustworthy, because nobody can re-derive the original from the damaged state. The only
+  safe procedure is to never write there.
+
+---
+
 ## 0. Data rules
 
 * **`copyrighted_nocommit/` is test data only. Training on any file under it is strictly and
   categorically forbidden** - no run, no finetune, no calibration fit, no prior fitted from it, no
   "just for a diagnostic" pass that writes weights. It is someone else's copyrighted asset and it is the
   only untainted test set this study has; both reasons are independently disqualifying.
+* **Never edit, overwrite, rename, resize, re-encode or otherwise touch any file in `inputs/`.** Those are
+  the user's source images: the dataset of record. If a file looks wrong - truncated, misnamed, the wrong
+  size, the wrong content - report it and stop. Renaming two files to fix a capitalisation and "repairing"
+  a corrupt map were both my doing and both wrong: the owner of the data decides what it says.
 * **Nothing from `copyrighted_nocommit/` may be committed** (it is git-ignored; keep it that way), and
   nothing derived pixel-for-pixel from it either - report numbers and aggregate verdicts, keep the
   imagery out of the repository.
@@ -44,10 +71,10 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 * **Match the mechanism to the failure**: a per-pixel model cannot express a whole-image property
   without a global input or a gate. Section 7, 8.5.
 * **Profile before redesigning.** Cost split first, then change. 4, 8.11.
-* **A weak signal must be weightable, not binding.** Priors that are right on average are wrong
-  per-instance; entering them as constraints amplifies their noise. 8.15.
+* **A weak signal must be weightable, not binding.** A stats block that is right on average is wrong
+  per-instance; entering it as a constraint amplifies its noise. 8.15.
 * **An augmentation is applied only if *every* input of the sample carries it.** Auxiliary inputs - a
-  per-set statistics table, a prior head computed from it, the gate's input - are derived from the
+  per-set statistics table, the stats block computed from it, the gate's input - are derived from the
   unaugmented material unless the augmentation is applied to them too, and a pair (augmented pixels,
   unaugmented summary) cannot occur at inference. Only ops that commute with the summary can be applied
   exactly: a *linear* colour map (per-channel tint, gain, saturation, hue rotation) commutes with a box
@@ -71,26 +98,29 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   different" - differing outputs are expected, the albedos differ. The compact arm's background does
   differ (0.682 against 0.543) and points the wrong way; `th8_ship` reproduces both (0.607 / 0.987).
   Large sensitivity to the summary is not memorisation when it points the wrong way. 8.33.
-* **The nine-number head stays.** `head9` maps the summary to the nine per-material output statistics and
-  is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it whenever the input
-  changes, because a head frozen against a different input is an untrained component and any comparison
-  that leaves it frozen measures the mismatch, not the representation.
+* **The nine-number stats block stays.** `head9` maps the thumbnail to the nine per-material output
+  statistics and is deliberately kept, frozen, inside the model. Its input is the thumbnail; refit it
+  whenever the input changes, because a stats block frozen against a different input is an untrained
+  component and any comparison that leaves it frozen measures the mismatch, not the representation.
 * **The AM_BP1/AM_BP3 pair is a memorisation canary.** The contrast variants have deliberately crossing
   targets. Read own and swapped maps per channel. Historical pixel-only holdout numbers measure fit on
   familiar materials. For generalisation, keep each family in one partition at every supervised stage,
-  including the frozen statistics head. Read grouped errors per channel. Sections 8.27 and 8.31.
+  including the frozen stats block. Read grouped errors per channel. Sections 8.27 and 8.31.
 * **Aggregate numbers compare seeds, training lengths and additions of unique inputs - never
   augmentation strategies or architectures.** The canary is built so that a memorising model scores
   *better* on any pooled MSE/MAE, so a recipe comparison quoted on pooled error is quoting the canary's
   intended distortion. 8.27, 8.32.
-* **A family-average is not a result until the median and the sign count are printed.** The audit's
-  compact arm was "12.9 % better" on 50 held-out families in the mean, and worse than its control on the
-  median family, with metalness improving on 9 of 50 and one material carrying 62 % of the metalness
-  gain. Mean, median and "how many families improved" answer three different questions; print all three
-  before quoting any of them, and name the items that carry a mean over a heavy tail. 8.32.
-* **The checkpoint carries its frozen head.** A model that reads its frozen prior from `data/*.npz` at
-  load time silently reinterprets every older checkpoint when that file is refitted. Store the head in
-  the state dict and load it from there (`models.py:_load_stat_buffers`, `runs.py:build(cfg, state)`).
+* **A texture family is a cross-fitting group, not an evaluation unit.** Families exist so that the
+  frozen stats block and the trunk never see the same material at any supervised stage. They are not
+  categories: one family holds textures whose maps differ in level and shape by more than any model's
+  error, and families differ in size. A per-family mean, a "how many families improved" count, or a
+  per-family constant is therefore a statistic about the grouping, not about the model. Score per
+  texture, compare two predictors on the same pixels (section 2a). The audit's compact arm was "12.9 %
+  better" in the pooled mean, worse than its control on the median family, with one material carrying
+  62 % of the metalness gain - a pooled mean over a heavy tail. 8.32.
+* **The checkpoint carries its frozen stats block.** A model that reads its stats block from `data/*.npz`
+  at load time silently reinterprets every older checkpoint when that file is refitted. Store it in the
+  state dict and load it from there (`models.py:_load_stat_buffers`, `runs.py:build(cfg, state)`).
   8.31.
 * **No hypothesis is at 0 % or 100 %.** Every one of them remains updatable: a clean 0.00e+00 on one check
   is a reason to look elsewhere next, not a proof, and "I verified this five times" is not a confidence
@@ -99,8 +129,49 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   trains on does not bounds-check a gather (`MACHINE.md` records the observed behaviour), so reading a
   stale table is silent. Assert every auxiliary array's length against the pool at load, in every trainer:
   a shape mismatch is an error, a zero-filled read is a wrong number that trains for 50 minutes. 8.27.
-* **A generalising prior and a memorising one are different claims.** Test with leave-materials-out
+* **A generalising stats block and a memorising one are different claims.** Test with leave-materials-out
   and quote both numbers. 8.10, 8.15.
+
+## 2a. There are no classes here: what may be called a null, and what may be compared
+
+This is dense per-pixel regression. One albedo image goes in, three maps come out, and every pixel of
+every channel is scored on its own. Nothing in the task is a class, a label or a category, so the
+vocabulary of classification - class prior, majority class, accuracy, "how many groups improved" - does
+not transfer. Two mistakes have already come from applying it: quoting a pooled error against a
+one-triple "constant" as a verdict, and treating a texture family as a class.
+
+**Which nulls are coherent objects, and what each one answers**
+
+1. **One global triple** - the training targets' per-channel mean, painted over every pixel. Legitimate
+   only as a *floor*: a model that does not clear it is broken. Clearing it is not evidence of skill,
+   because the target levels differ from texture to texture, so any model with a per-texture level
+   estimate (this model's frozen nine-number stats block is exactly that) passes it trivially. Say "not
+   garbage", never "better than a constant".
+2. **The per-texture target mean, painted over that texture** - an oracle level. Coherent, and the null
+   that matters for *shape*: it separates "knows roughly how rough this texture is" from "knows which
+   parts are rough". It needs the answer's own mean, so it is a diagnostic of shape skill, not a
+   deployment baseline. Since the model's level route is the stats block, this null isolates what the
+   pixels add on top of the summary.
+3. **A no-spatial-statistics model** - the input's own global statistics mapped to the outputs by a
+   fitted function (a linear or 1x1-convolution head). The honest deployment baseline: it may use only
+   what exists at inference, and it answers "is anything beyond a colour-to-level lookup happening".
+
+Nothing else is an object. There is no per-texture-class constant and no per-family constant, and a
+per-family score is not a statistic about the model.
+
+**A comparison is paired or it is nothing.** Same pixels, same textures, two predictors: two
+deliverables, or a deliverable and one of the nulls above. Then, per texture, the paired difference, and
+its distribution over textures - mean, median, how many textures improved, and a bootstrap interval. A
+pooled per-channel MSE is not a verdict: it mixes textures of different intrinsic difficulty and
+different target variance, so a few textures carry it, and it cannot be attributed to the model at all.
+The canary is the extreme case: a model that memorises the AM_BP pair scores *better* on any pooled
+error, so a pooled number can point the wrong way by construction.
+
+**What has to be in hand before the sentence is allowed**: (a) which null, written as an expression over
+information available at inference, or explicitly marked oracle; (b) the unit the error is pooled over;
+(c) the per-texture paired numbers; (d) the bootstrap interval; (e) the 1:1 pictures for the textures
+where the two predictors disagree most. Without (a) the claim is meaningless; without (c) and (d) it is
+a mean wearing a verdict's clothes; without (e) it is a number about images nobody looked at. 8.32, 8.33.
 
 ## 3. Attribution
 
@@ -110,9 +181,10 @@ repeatedly in one session - it is a checklist, not a lab notebook.
   Trajectories, a gate excursion, best-versus-final, where the curve peaked: all legitimate, all needed
   for diagnosis, stability and checkpoint choice, and none of them evidence of validity in either
   direction. Two checkpoints of one run are one deliverable at two points, not two deliverables.
-  **Deliverable validity is decided only by comparing deliverables** - a constant, the previous ship, a
-  competing configuration - under one harness, on material none of them saw, with the median and the
-  sign count beside the mean. 8.33.
+  **Deliverable validity is decided only by comparing deliverables** - the previous ship, a competing
+  configuration, or one of the nulls defined in section 2a - under one harness, on material none of them
+  saw, as a paired per-pixel comparison whose per-texture distribution is printed with a bootstrap
+  interval. 8.33.
 * **Run the control through the identical harness** and check it reproduces before interpreting
   anything else. 8.11.
 * **Interactions are real**: neutral or negative alone can be positive together. 8.12.
@@ -211,6 +283,33 @@ repeatedly in one session - it is a checklist, not a lab notebook.
     0.5" is right; "this set's hint is 0.0 because it has no metalness map" is right.
   Both are documented in `REPORT.md` section 1.
 
+## 4c. Version control is process hygiene, not a delivery step
+
+**Git is not only for deliverable checkpoints.** It is the mechanism by which a working session survives
+losing its own memory, and by which a mistake is undone exactly instead of approximately. Committing only
+when something ships leaves every intermediate mistake unrecoverable, which is the state all of the
+following came from.
+
+* **Commit at the boundaries of work, not only when something ships**: before a risky edit, immediately
+  after a change is verified, before a long run, and at the end of a session. A commit costs nothing; a
+  re-derivation of what the tree looked like two hours ago costs a working session.
+* **The conversation does not survive compaction; the tree and its history do.** After a compaction the
+  only reliable answer to "what did I change, when, and why" is `git log`, `git diff` and `git status`.
+  A commit whose message says *why*, made at each verified state, is the mistake-recovery mechanism. An
+  uncommitted change is a claim about the past that nobody can check.
+* **A bad edit is undone with git, never retyped from memory.** Retyping a hunk from memory is how a
+  malformed edit - a replacement that swallowed the following method header and re-emitted it - survived
+  two "reverts" and went into a training attempt. `git diff` against a committed state shows exactly what
+  changed, including the damage nobody would think to look for.
+* **The old side of a comparison is not version control's business.** Never `git checkout`,
+  `git restore` or `git stash` anything under `data_plus/`, `inputs/`, or a shipped checkpoint: the
+  ULTIMATE RULE makes that side read-only, and its recovery is not git's to perform. If `git status`
+  shows a difference there, report it and stop.
+* **`git status` is not a measurement.** It can say that a tracked file differs from the index; only a
+  measurement says whether a run reproduces. Using git output as evidence about the old pipeline - or as
+  a substitute for re-running the thing - is what "do not use git for this" meant, and it is still wrong.
+  Use git to track what *you* changed, and a run to establish what the code *does*.
+
 ## 5. Language and specification
 
 * **Name things for what they are.** A wrong noun produces wrong reasoning downstream. 8.11.
@@ -252,3 +351,4 @@ repeatedly in one session - it is a checklist, not a lab notebook.
 8. More than one change in this run - can I attribute it?
 9. Bit-identical, close, or metric-equivalent - and is that verified?
 10. Does the claim survive being said out loud without the word "mean"?
+
