@@ -50,7 +50,10 @@ def bn(layer):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="runs/r33_stat9hint2")
-    ap.add_argument("--which", choices=("best", "last"), default="best")
+    ap.add_argument("--which", choices=("best", "last", "best_mae"), default="best")
+    ap.add_argument("--ckpt", default=None,
+                    help="explicit checkpoint path, for a state that is neither best.pt nor last.pt "
+                         "(e.g. runs/<tag>/mon_25762.pt); --run still supplies the config and the tag")
     ap.add_argument("--out", default="web/pbr_infer_stat9hint2.html")
     ap.add_argument("--wasm", default="web/pbr_kernels.wasm")
     ap.add_argument("--template", default="web/template.html")
@@ -58,7 +61,19 @@ def main():
     a = ap.parse_args()
 
     tag = Path(a.run).name
-    model, cfg = RUN.load_run(tag, a.which)
+    if a.ckpt:
+        # a state that is not one of the run's named checkpoints: the config still comes from the run
+        import json
+        import torch
+        cfg = json.loads((ROOT / a.run / "config.json").read_text())
+        state = torch.load(ROOT / a.ckpt if not Path(a.ckpt).is_absolute() else a.ckpt,
+                           map_location="cpu", weights_only=True)
+        model = RUN.build(cfg, state)
+        model.load_state_dict(state)
+        model.eval()
+        tag = f"{tag}_{Path(a.ckpt).stem}"
+    else:
+        model, cfg = RUN.load_run(tag, a.which)
     model.eval()
     sd = model.state_dict()
 

@@ -907,6 +907,7 @@ def main():
 
     splits = SPLITS or DT.make_splits()
     curve, best = [], (1e9, None, 0)
+    best_mae = (1e9, None, 0)
     log = (run / "log.jsonl").open("w", encoding="utf-8")
     warm = max(1, int(a.warmup * steps))
 
@@ -1000,22 +1001,33 @@ def main():
                 print(f"  step {s + 1:6d} px={(s + 1) * B / 1e6:6.2f}M t={el:6.1f}s "
                       f"{t_steps / (s + 1) * 1e3:6.2f} ms/step "
                       f"(evals {t_evals:5.1f}s) loss={loss:.4f} "
-                      f"monMSE={ev['mse_all']:.5f} metal={ev['mse'][2]:.5f} "
+                      f"monMSE={ev['mse_all']:.5f} monMAE={ev['mae_all']:.5f} "
+                      f"metal={ev['mse'][2]:.5f} "
                       f"max|w| {' '.join(f'{k}={v:.2f}' for k, v in sorted(gmax.items()))}", flush=True)
                 if ev["macro_mse_all"] < best[0]:
                     best = (ev["macro_mse_all"], sd_now, s + 1)
+                # a second selection, because MSE and MAE are different questions: MAE is the median-
+                # seeking score and is what an image-processing comparison usually quotes, so the
+                # checkpoint chosen by each is kept instead of assuming the two agree
+                if ev["macro_mae_all"] < best_mae[0]:
+                    best_mae = (ev["macro_mae_all"], sd_now, s + 1)
     elapsed = time.perf_counter() - t0
     log.close()
     torch.save(flat_to_sd(wf.numpy(), [t.numpy() for t in bn_dev],
                           {k: v.numpy() for k, v in model.sh.items()}), run / "last.pt")
     if best[1] is not None:
         torch.save(best[1], run / "best.pt")
+    if best_mae[1] is not None:
+        torch.save(best_mae[1], run / "best_mae.pt")
     (run / "curve.json").write_text(json.dumps(curve))
     (run / "summary.json").write_text(json.dumps(
         dict(tag=a.tag, model=a.model, steps=steps, px_per_step=B, budget=a.budget, wall=elapsed,
-             best_macro_mse=best[0], best_step=best[2], backend=f"tinygrad-{Device.DEFAULT}"),
+             best_macro_mse=best[0], best_step=best[2],
+             best_macro_mae=best_mae[0], best_mae_step=best_mae[2],
+             backend=f"tinygrad-{Device.DEFAULT}"),
         indent=1))
-    print(f"done {a.tag} wall={elapsed:.1f}s best_mon_mse={best[0]:.5f}@{best[2]}")
+    print(f"done {a.tag} wall={elapsed:.1f}s best_mon_mse={best[0]:.5f}@{best[2]} "
+          f"best_mon_mae={best_mae[0]:.5f}@{best_mae[2]}")
     return 0
 
 
