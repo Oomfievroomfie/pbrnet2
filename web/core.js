@@ -212,17 +212,36 @@
     const width = L.gate1.w.length / L.gate1.b.length;          // sum + hint + nine, from the weights
     const inp = new Float32Array(width);
     inp.set(g, 0); inp[n] = hint; inp.set(s9, n + 1);
-    const h = new Float32Array(L.gate1.b.length);
-    for (let i = 0; i < h.length; i++) {
+    // 202 -> 32 relu
+    const h1 = new Float32Array(L.gate1.b.length);
+    for (let i = 0; i < h1.length; i++) {
       let v = L.gate1.b[i];
       const q = i * width;
       for (let j = 0; j < width; j++) v += L.gate1.w[q + j] * inp[j];
-      h[i] = Math.max(0, v);
+      h1[i] = Math.max(0, v);
     }
-    let z = L.gate2.b[0];
-    for (let i = 0; i < h.length; i++) z += L.gate2.w[i] * h[i];
-    // gate_shift is the threshold fitted on dev (section 8.21); 0 reproduces the pre-8.21 behaviour
-    const learned = sigmoid(z + (META.gate_shift || 0));
+    let learned;
+    if (META.gate_kind === "clamp2hc") {
+      // GateTwoHiddenClamp: 32 -> 32 relu, 32 -> 1 linear, value clamped to [0, 1]. In training the
+      // gradient passes through that clamp unchanged; the page only evaluates the forward value.
+      const h2 = new Float32Array(L.gate2.b.length);
+      for (let i = 0; i < h2.length; i++) {
+        let v = L.gate2.b[i];
+        const q = i * h1.length;
+        for (let j = 0; j < h1.length; j++) v += L.gate2.w[q + j] * h1[j];
+        h2[i] = Math.max(0, v);
+      }
+      let pre = L.gate3.b[0];
+      for (let i = 0; i < h2.length; i++) pre += L.gate3.w[i] * h2[i];
+      pre += (META.gate_shift || 0);
+      learned = pre < 0 ? 0 : (pre > 1 ? 1 : pre);
+    } else {
+      // the base arm: 32 -> 1, then sigmoid
+      let z = L.gate2.b[0];
+      for (let i = 0; i < h1.length; i++) z += L.gate2.w[i] * h1[i];
+      // gate_shift is the threshold fitted on dev (section 8.21); 0 reproduces the pre-8.21 behaviour
+      learned = sigmoid(z + (META.gate_shift || 0));
+    }
     const t = Math.min(1, Math.abs(2 * hint - 1));
     return (1 - t) * learned + t * hint;
   }

@@ -76,11 +76,18 @@ def main():
     else:
         print("  summary: 54 whole-image statistics")
 
+    has_g3 = hasattr(model, "g3")
+    gate_w = {
+        "gate1": lin(model.g1),
+        "gate2": lin(model.g2),
+    }
+    if has_g3:
+        gate_w["gate3"] = lin(model.g3)
+
     weights = {
         "trunk": trunk,
         "out": lin(model.out),
-        "gate1": lin(model.g1),
-        "gate2": lin(model.g2),
+        **gate_w,
         "conv1": b64(model.c1.weight.detach().numpy().reshape(12, 3 * 9)),
         "bn1": bn(model.b1),
         "conv2": b64(model.c2.weight.detach().numpy().reshape(12, 12 * 9)),
@@ -115,6 +122,7 @@ def main():
             "hidden": [int(l.weight.shape[0]) for l in model.trunk if isinstance(l, torch.nn.Linear)],
             "out_act": model.out_act,
             "gate_shift": float(getattr(model, "gate_shift", 0.0)),
+            "gate_kind": "clamp2hc" if has_g3 else "sigmoid",
             "gate_dim": int(model.g1.in_features),
             "has_hint": bool(model.use_hint),
         },
