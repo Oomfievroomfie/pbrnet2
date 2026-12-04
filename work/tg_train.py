@@ -767,6 +767,8 @@ def main():
     ap.add_argument("--wd", type=float, default=0.01,
                     help="AdamW decoupled weight decay, on every parameter (torch default 0.01)")
     ap.add_argument("--warmup", type=float, default=0.05)
+    ap.add_argument("--no_cosine", action="store_true",
+                    help="keep the ease-in ramp, then hold the peak lr (no cosine annealing)")
     ap.add_argument("--weighted", action="store_true")
     ap.add_argument("--gate_lambda", type=float, default=0.0)
     ap.add_argument("--expo", action="store_true")
@@ -914,6 +916,9 @@ def main():
     def lr_at(s):
         if s < warm:
             return a.lr * (s + 1) / warm
+        if a.no_cosine:
+            # ease-in kept, annealing dropped: hold the peak lr for the rest of the run
+            return a.lr
         t = (s - warm) / max(1, steps - warm)
         return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + np.cos(np.pi * t))
 
