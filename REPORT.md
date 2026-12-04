@@ -3141,7 +3141,12 @@ metalness 0.0000 on every pixel and hint 0.0, while their real maps sat unrefere
 was a stored file, so the files could not contradict it. The dataset is now derived from `inputs/` by
 `<base>_<role>`, the two remaining mis-cased names were renamed, and `build_cache.py` stops on any name
 that does not fit. Hints on the three sets went 0.0 -> 0.154 / 0.662 / 0.115 and their targets stopped
-being zero |
+being zero. **Residual defect found and fixed (12/03):** the three cache files were still on disk as
+`AC_junk{,2,3}.npz`, which resolved only because NTFS is case-insensitive; they were renamed to
+`AC_Junk{,2,3}.npz` (content hashes identical before and after) and every cache reference is now
+case-exact (405/405). Nothing in `inputs/` was touched, all input references were already case-exact, and
+nothing else depended on the old spelling - the pool, hints and partitions are keyed by the catalogue's set
+names, not by cache filenames |
 | **building a manual database over a regular dataset** (9) | thousands of files, one naming rule, and I
 wrote `data/inventory.json` plus a grouping tool with spelling ranks, case folding, tag rewriting and an
 accept flag; when the case split surfaced I attached the maps by casefold and rebuilt the catalogue before
