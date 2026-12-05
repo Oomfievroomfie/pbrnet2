@@ -68,8 +68,9 @@
     L = {
       trunk: W.trunk.map(o => ({ w: b64f32(o.w), b: b64f32(o.b) })),
       out: { w: b64f32(W.out.w), b: b64f32(W.out.b) },
-      gate1: { w: b64f32(W.gate1.w), b: b64f32(W.gate1.b) },
-      gate2: { w: b64f32(W.gate2.w), b: b64f32(W.gate2.b) },
+      // an arm with no gate subnetwork carries no gate weights: metalness is the trunk's own channel
+      gate1: W.gate1 ? { w: b64f32(W.gate1.w), b: b64f32(W.gate1.b) } : null,
+      gate2: W.gate2 ? { w: b64f32(W.gate2.w), b: b64f32(W.gate2.b) } : null,
       // GateTwoHiddenClamp checkpoints carry a third gate layer; the base arm's gate stops at gate2
       gate3: W.gate3 ? { w: b64f32(W.gate3.w), b: b64f32(W.gate3.b) } : null,
       conv1: b64f32(W.conv1), conv2: b64f32(W.conv2),
@@ -210,6 +211,8 @@
   }
 
   function gateValue(g, hint, s9) {
+    // no gate subnetwork at all: the mask is identically 1 and metalness passes through untouched
+    if (META.gate_kind === "none") return 1;
     const n = nsum();
     const width = L.gate1.w.length / L.gate1.b.length;          // sum + hint + nine, from the weights
     const inp = new Float32Array(width);
@@ -519,7 +522,11 @@
     return { done: done >= total, progress: done / total, row: done, rows: total };
   }
 
-  globalThis.PBR = { init, prepare, step, result, lattice, infer, debug,
+  // Swap to another weight set. init() latches W on its first call and the worker pool copies the weights
+  // it was started with, so both have to be cleared or the new set is silently ignored.
+  function setWeights(w){ stopThreads(); W = null; META = null; globalThis.PBR_WEIGHTS = w; return init(); }
+
+  globalThis.PBR = { init, setWeights, prepare, step, result, lattice, infer, debug,
                      get META() { return META; },
                      get lastError() { return LAST_ERROR; },
                      poolSize, startThreads, stopThreads, prepareThreaded, stepThreaded };
