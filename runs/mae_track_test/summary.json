@@ -1,0 +1,13 @@
+{
+ "tag": "mae_track_test",
+ "model": "descrconvgate_thumb8prior_linear_gate2hc",
+ "steps": 2014,
+ "px_per_step": 32768,
+ "budget": 66000000.0,
+ "wall": 255.13047209987417,
+ "best_macro_mse": 0.01863243248477728,
+ "best_step": 1509,
+ "best_macro_mae": 0.07104113371072647,
+ "best_mae_step": 1509,
+ "backend": "tinygrad-CL"
+}

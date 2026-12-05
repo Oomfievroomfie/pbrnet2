@@ -1,0 +1,13 @@
+{
+ "tag": "nogate_lr2",
+ "model": "descrconvgate_thumb8prior_linear_nogate",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3395.6359929996543,
+ "best_macro_mse": 0.024358664698813055,
+ "best_step": 3513,
+ "best_macro_mae": 0.080874535310108,
+ "best_mae_step": 2342,
+ "backend": "tinygrad-CL"
+}

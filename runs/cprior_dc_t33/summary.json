@@ -1,0 +1,11 @@
+{
+ "tag": "cprior_dc_t33",
+ "model": "descrconvgate_thumb8prior",
+ "steps": 1017,
+ "px_per_step": 32768,
+ "budget": 33325056.0,
+ "wall": 137.10926190018654,
+ "best_macro_mse": 0.020701675675049266,
+ "best_step": 609,
+ "backend": "tinygrad-CL"
+}

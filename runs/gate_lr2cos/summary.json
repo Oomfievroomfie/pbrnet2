@@ -1,0 +1,13 @@
+{
+ "tag": "gate_lr2cos",
+ "model": "descrconvgate_thumb8prior_linear_gate2hc",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3572.882122100331,
+ "best_macro_mse": 0.017474540042329956,
+ "best_step": 2342,
+ "best_macro_mae": 0.07570934965022186,
+ "best_mae_step": 2342,
+ "backend": "tinygrad-CL"
+}

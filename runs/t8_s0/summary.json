@@ -1,0 +1,11 @@
+{
+ "tag": "t8_s0",
+ "model": "descrconvgate_thumb8hint2",
+ "steps": 1017,
+ "px_per_step": 32768,
+ "budget": 33330000.0,
+ "wall": 142.17105759959668,
+ "best_macro_mse": 0.011611748681047146,
+ "best_step": 1010,
+ "backend": "tinygrad-CL"
+}

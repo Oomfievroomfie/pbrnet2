@@ -1,0 +1,11 @@
+{
+ "tag": "dbg_thumb",
+ "model": "descrconvgate_thumb8hint2",
+ "steps": 6,
+ "px_per_step": 32768,
+ "budget": 200000.0,
+ "wall": 16.132739699911326,
+ "best_macro_mse": 0.06361462439434593,
+ "best_step": 6,
+ "backend": "tinygrad-CL"
+}

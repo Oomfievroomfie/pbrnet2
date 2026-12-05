@@ -1,0 +1,11 @@
+{
+ "tag": "ladder_good",
+ "model": "descrconvgate_thumb8prior",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 4192.093564199749,
+ "best_macro_mse": 0.01601955560902823,
+ "best_step": 21078,
+ "backend": "tinygrad-CL"
+}

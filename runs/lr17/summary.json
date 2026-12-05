@@ -1,0 +1,11 @@
+{
+ "tag": "lr17",
+ "model": "descrconvgate_thumb8hint2",
+ "steps": 3052,
+ "px_per_step": 32768,
+ "budget": 100000000.0,
+ "wall": 390.8612077003345,
+ "best_macro_mse": 0.1882068418963172,
+ "best_step": 305,
+ "backend": "tinygrad-CL"
+}

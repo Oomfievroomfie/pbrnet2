@@ -1,0 +1,13 @@
+{
+ "tag": "gp_test3",
+ "model": "descrconvgate_thumb8prior_linear_gate2hcn",
+ "steps": 1007,
+ "px_per_step": 32768,
+ "budget": 33000000.0,
+ "wall": 117.98167739994824,
+ "best_macro_mse": 0.016972393349219947,
+ "best_step": 603,
+ "best_macro_mae": 0.07195219108770187,
+ "best_mae_step": 603,
+ "backend": "tinygrad-CL"
+}
