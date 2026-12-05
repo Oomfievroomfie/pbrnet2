@@ -167,6 +167,16 @@ different target variance, so a few textures carry it, and it cannot be attribut
 The canary is the extreme case: a model that memorises the AM_BP pair scores *better* on any pooled
 error, so a pooled number can point the wrong way by construction.
 
+**MSE and MAE are different functionals of the same residuals, and the weaker one must not be the
+headline.** MSE weights the tail; MAE weights the centre. This recipe's loss is linear in `|d|` above 0.1
+with a 5x quadratic band, i.e. median-seeking, so MAE is the statistic that tracks what the optimiser is
+actually doing and MSE is the flatter, noisier one. Measured on `lin_gate2hc`: macro MAE fell 5 % over
+22 000 steps while macro MSE held flat, and the MSE-best checkpoint sat 8 200 steps away from the
+MAE-best one; on `lin_adamw` the MSE-best was the *first monitor of the run*. So **MSE is slightly worse
+than MAE for this** - as progress, as a checkpoint selection rule, and as a headline. Track both, quote
+the one matching the objective's family, and never pick the one that makes the delivered number look
+better. REPORT section 9, failure log.
+
 **What has to be in hand before the sentence is allowed**: (a) which null, written as an expression over
 information available at inference, or explicitly marked oracle; (b) the unit the error is pooled over;
 (c) the per-texture paired numbers; (d) the bootstrap interval; (e) the 1:1 pictures for the textures

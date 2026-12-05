@@ -3157,6 +3157,22 @@ pass |
 data", wrote them off as dropped by rule, and called it fine | `Junk` is what those textures depict. A
 filename states a subject, never a quality; the only thing a filename can be read for here is `<base>` and
 `<role>` |
+| **MSE as the progress, selection and headline statistic while the objective is L1-family** | in
+`lin_gate2hc` macro MAE falls 5 % (0.08450 at 3513 to 0.07999 at 25762) while macro MSE holds near 0.026
+and oscillates, so the MSE-best checkpoint is 8200 steps before the MAE-best one: 17565 has mse 0.02395 /
+mae 0.08400, 25762 has mse 0.02629 / mae 0.07999. In `lin_adamw` the MSE-best was step 1171, the *first
+monitor of the run* | the loss is linear in `|d|` above 0.1 (Huber, threshold 0.1, with a 5x quadratic
+band), so it is median-seeking with a bounded gradient, and MSE measures the tail of the same residual
+distribution rather than the centre the loss is moving. **MSE is slightly worse than MAE for this: as a
+progress statistic it is flatter and noisier, and as a selection rule it picks the tail's luck.** The
+trainer now tracks both (`best.pt`, `best_mae.pt`, `best_macro_mae`/`best_mae_step`), prints `monMAE` on
+every monitor, and the MAE-selected state is the one to quote for an L1-family recipe. This was my
+failure, not the trainer's: every run narration in this session used the MSE "best" as its headline |
+| **reporting best-versus-final as a quality difference** | "best and final differ by only 25 %" was
+written from two monitor values | two readings of one flattened heuristic, at two steps of one run, are not
+a measure of how two states differ and say nothing about either being good. How much the maps differ is a
+paired per-pixel comparison between those states; whether either is good needs a second deliverable under
+the same harness on material neither saw (section 2a) |
 
 ## 10. Reproduction
 
