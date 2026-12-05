@@ -112,8 +112,8 @@
 
       <div class="field"><span>Metal hint</span>
         <select id="hint">
-          <option value="0.5" selected>Unknown (0.5)</option>
           <option value="0">Non-metallic (0.0)</option>
+          <option value="0.5" selected>Unknown (0.5)</option>
           <option value="1">Metallic (1.0)</option>
         </select>
       </div>
@@ -151,16 +151,6 @@
       <div class="buttons" id="downloads"></div>
     </div>
 
-    <div class="panel">
-      <div class="note">
-        The hint is a control, not a prior. At <code>0.5</code> it is a constant and the pixels decide;
-        at <code>0</code> or <code>1</code> it overrides the image-level metalness gate while the
-        per-pixel network keeps the structure, so a plank can be read as metal. Predicting fewer
-        pixels blends a lattice up: faster, softer by a pixel or two. Each worker runs the same model
-        over a band of rows and keeps its own copy of the image pyramid, so the row count is capped by
-        memory on large images; the result is identical either way.
-      </div>
-    </div>
   </section>
 
   <section class="views" id="views">
