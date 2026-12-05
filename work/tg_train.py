@@ -45,12 +45,17 @@ class GPUModel:
     """The device forward.  `cf` is the list of out-of-fold prior heads used during training;
     without it (or without a fold one-hot) the model uses its own frozen head, which is what
     inference does."""
-    def __init__(self, sd, pre_end=891, cf=None, gate_floor=0.0):
+    def __init__(self, sd, pre_end=891, cf=None, gate_floor=0.0, out_act="scaled"):
         # end of the per-image summary block: 699 + thumb_dim. Set from the built torch model, because the
         # 8x8 (192-value) and 4x4 (48-value) thumbnail arms differ here and nowhere else.
         self.pre_end = int(pre_end)
         self.gate_floor = float(gate_floor)
+        # the output head is a property of the architecture class, like the gate floor: "scaled" is
+        # 1.2*sigmoid - 0.1, "sigmoid" is plain, "linear" is the raw value with no squashing
+        self.out_act = str(out_act)
         self.trunk_reads_thumbnail = sd["trunk.0.weight"].shape[1] == 756 + self.pre_end - 699
+        # GateTwoHiddenClamp checkpoints carry g3; the base arm stops at g2
+        self.has_g3 = "g3.weight" in sd
         self.sh = {k: Tensor(sd[f"sh_{k}"].copy()) for k in
                    ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")}
         self.cf = None if cf is None else [tuple(Tensor(v).realize() for v in head) for head in cf]
@@ -61,6 +66,8 @@ class GPUModel:
         self.out = [Tensor.zeros(1), Tensor.zeros(1)]
         self.g1 = [Tensor.zeros(1), Tensor.zeros(1)]
         self.g2 = [Tensor.zeros(1), Tensor.zeros(1)]
+        self.g3 = [Tensor.zeros(1), Tensor.zeros(1)]
+        self.g3 = [Tensor.zeros(1), Tensor.zeros(1)]
         self.c1 = Tensor.zeros(1)
         self.c2 = Tensor.zeros(1)
         # work/train.py optimises model.parameters(), which includes the 12x3x3x3 and 12x12x3x3 local
@@ -90,6 +97,8 @@ class GPUModel:
         self.out = [d["out.weight"], d["out.bias"]]
         self.g1 = [d["g1.weight"], d["g1.bias"]]
         self.g2 = [d["g2.weight"], d["g2.bias"]]
+        if self.has_g3:
+            self.g3 = [d["g3.weight"], d["g3.bias"]]
         self.c1, self.c2 = d["c1.weight"], d["c2.weight"]
         self.bns[0][0], self.bns[0][1] = d["b1.weight"], d["b1.bias"]
         self.bns[1][0], self.bns[1][1] = d["b2.weight"], d["b2.bias"]
@@ -184,8 +193,15 @@ class GPUModel:
         return acc
 
     def gate(self, g, hint, s9):
-        learned = (((g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
-                    @ self.g2[0] + self.g2[1] + GATE_SHIFT).sigmoid())
+        z = (g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
+        if self.has_g3:
+            # GateTwoHiddenClamp: 32 relu -> 1 linear, its value clamped to [0, 1] with the gradient
+            # passed straight through, so neither rail of the gate has a zero derivative
+            z = (z @ self.g2[0] + self.g2[1]).relu()
+            pre = z @ self.g3[0] + self.g3[1] + GATE_SHIFT
+            learned = pre + (pre.clip(0, 1) - pre).detach()
+        else:
+            learned = (z @ self.g2[0] + self.g2[1] + GATE_SHIFT).sigmoid()
         if self.gate_floor:
             learned = self.gate_floor + (1 - self.gate_floor) * learned
         t = (hint * 2 - 1).abs().clip(0, 1)
@@ -200,7 +216,17 @@ class GPUModel:
             h = h.cat(th, dim=1)
         for w, b in self.trunk:
             h = (h @ w + b).leaky_relu(0.1)
-        base = (h @ self.out[0] + self.out[1]).sigmoid() * 1.2 - 0.1
+        if self.out_act == "scaled":
+            # one expression, byte-identical to the arm before the head became configurable: splitting
+            # it into a `raw` local and the same ops re-fuses the kernels differently, and this
+            # trajectory amplifies kernel-level differences, so "mathematically identical" does not
+            # reproduce a run
+            base = (h @ self.out[0] + self.out[1]).sigmoid() * 1.2 - 0.1
+        elif self.out_act == "sigmoid":
+            base = (h @ self.out[0] + self.out[1]).sigmoid()
+        else:
+            # "linear": the value itself, no squashing; only the inference path clamps
+            base = h @ self.out[0] + self.out[1]
         level = self.gate(th, x[:, 0:1], s9)
         out = base[:, 0:2].cat(base[:, 2:3] * level, dim=1)
         # work/train.py's training forward does NOT clamp (the head can reach -0.1..1.1); only the
@@ -238,7 +264,11 @@ def init_specs(sd):
     got = [s[0] for s in specs]
     # the order is whatever the module registration order is; `set_params` addresses tensors by name, so
     # only the *set* has to be what the forward expects
-    assert sorted(got) == sorted(EXPECTED_NAMES), (sorted(got), sorted(EXPECTED_NAMES))
+    want = list(EXPECTED_NAMES)
+    if any(n.startswith("g3.") for n in got):
+        # GateTwoHiddenClamp: one extra 32 -> 1 layer, so both architectures are legal
+        want += ["g3.weight", "g3.bias"]
+    assert sorted(got) == sorted(want), (sorted(got), sorted(want))
     PARAM_SPECS = specs
     DEV_SHAPES = [tuple(reversed(sh)) if tr else sh for _, sh, tr in PARAM_SPECS]
     OFFS = [int(x) for x in np.concatenate([[0], np.cumsum([int(np.prod(s)) for s in DEV_SHAPES])])]
@@ -502,7 +532,8 @@ def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
         print(f"  {name:8s} max|diff| {np.abs(x_dev[:, lo:hi] - x_ref[:, lo:hi]).max():.2e}")
 
     model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads,
-                     gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)))
+                     gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)),
+                     out_act=str(getattr(M.REGISTRY[a.model], "out_act", "scaled")))
     tm = M.build(a.model)
     # compare tinygrad's forward against torch's on the *same* weights, which is the check that matters.
     # (Loading runs/<init>/best.pt here only worked while every model had the same shapes; a new
@@ -534,7 +565,7 @@ def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
 
     # is the step size read live inside the jitted graph? The step scalars are a graph input, so a zero and
     # a non-zero step through the *same* jit must behave differently.
-    opt = ManualAdam(model.params)
+    opt = ManualAdamW(model.params, wd=a.wd) if a.wd else ManualAdam(model.params)
 
     def train_step(x, y, gt, step, wf, mf, vf, *bn_in):
         W = flat_unpack(wf)
@@ -604,15 +635,11 @@ def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
 
 
 class ManualAdam:
-    """Adam with the per-step learning rate as a *graph input*, so one jit covers the whole schedule.
+    """Plain Adam: the optimiser every existing checkpoint in this repository was trained with.
 
-    tinygrad's Optimizer bakes `lr` into the captured graph (work/tg_store_test.py), and wrapping several
-    jits trips "having TinyJit inside another TinyJit". So the moment buffers are explicit tensors and the
-    update is written out, with the bias correction folded into the host-side step size:
-
-        m <- b1 m + (1-b1) g ;  v <- b2 v + (1-b2) g^2 ;  p <- p - lr_t m / (sqrt(v) + eps)
-
-    with lr_t = lr * sqrt(1 - b2^t) / (1 - b1^t), which is torch's Adam step.
+    A separate class rather than `ManualAdamW(wd=0)`, because a multiply by 1.0 still adds an op to the
+    graph, which re-fuses the kernels, and this trajectory amplifies kernel-level differences - so
+    "algebraically the same" is not enough to reproduce an existing run.
     """
 
     def __init__(self, params, b1=0.9, b2=0.999, eps=1e-8):
@@ -623,29 +650,11 @@ class ManualAdam:
         self.t = 0
 
     def step_size(self, lr):
-        """torch's Adam step, as two per-step scalars: lr/bc1 and 1/sqrt(bc2).
-
-        p <- p - (lr/bc1) * m / (sqrt(v)/sqrt(bc2) + eps). Folding only lr/bc1 into one scalar (with eps
-        outside the scaling) leaves eps effectively 31x too large on the first step, so elements whose
-        gradient is near zero take a ~0 update where torch takes a full +-lr one; that alone made the
-        10-step trajectory drift by a step per hundred (work/tg_train_parity.py).
-        """
         self.t += 1
         bc1, bc2 = 1 - self.b1 ** self.t, 1 - self.b2 ** self.t
         return np.array([lr / bc1, 1.0 / np.sqrt(bc2)], dtype=np.float32)
 
     def update(self, W, M, V, step, clip=1.0):
-        """torch's Adam step, purely functional: parameters, moments and gradients in, new state out.
-
-        `W`, `M`, `V` are lists of device tensors (the step's inputs). Gradients come from `backward()`,
-        which populates `.grad` on them. Nothing is written in place: a store whose value derives from
-        `backward()` does not faithfully replay inside a TinyJit (work/tg_jit_store.py), so the state is
-        carried through the graph interface instead - the same mechanism the BatchNorm running statistics
-        use, which reproduce torch exactly over repeated steps.
-
-        `clip` is torch.nn.utils.clip_grad_norm_(params, 1.0) from work/train.py, one reduction over all
-        gradients, then every gradient scaled by min(1, clip / global_norm).
-        """
         lr_t, inv_sqrt_bc2 = step[0], step[1]
         gs = [w.grad for w in W]
         if clip and any(g is not None for g in gs):
@@ -661,9 +670,81 @@ class ManualAdam:
             g = g if (g is None or not clip) else g / scale
             m = m * self.b1 + g * (1 - self.b1)
             v = v * self.b2 + (g * g) * (1 - self.b2)
-            # p <- p - (lr/bc1) m / (sqrt(v)/sqrt(bc2) + eps), torch's exact form: eps is scaled with
-            # sqrt(1-bc2), so a near-zero gradient still takes torch's step instead of a ~0 one
             W2.append(w - lr_t * m / (v.sqrt() * inv_sqrt_bc2 + self.eps))
+            M2.append(m)
+            V2.append(v)
+        return W2, M2, V2
+
+
+class ManualAdamW:
+    """AdamW with the per-step learning rate as a *graph input*, so one jit covers the whole schedule.
+
+    tinygrad's Optimizer bakes `lr` into the captured graph (work/tg_store_test.py), and wrapping several
+    jits trips "having TinyJit inside another TinyJit". So the moment buffers are explicit tensors and the
+    update is written out, with the bias correction folded into the host-side step size:
+
+        p <- p * (1 - lr*wd)                            # decoupled decay, torch's order
+        m <- b1 m + (1-b1) g ;  v <- b2 v + (1-b2) g^2
+        p <- p - lr_t m / (sqrt(v) * inv_sqrt_bc2 + eps)
+
+    with lr_t = lr / (1 - b1^t) and inv_sqrt_bc2 = 1/sqrt(1 - b2^t), which is `torch.optim.AdamW`'s step:
+    the decay uses the scheduled `lr` (not the bias-corrected step size), is proportional to `p`, and is
+    applied to every parameter. Nothing about it is conditional - `wd = 0` is algebraically plain Adam, but
+    it still multiplies by 1.0, because a flag that removes ops from the graph makes two runs differ in
+    their kernels as well as in their hyperparameters.
+    """
+
+    def __init__(self, params, b1=0.9, b2=0.999, eps=1e-8, wd=0.01):
+        self.params = params
+        self.b1, self.b2, self.eps, self.wd = b1, b2, eps, wd
+        self.m = [Tensor.zeros(*p.shape, dtype=p.dtype).realize() for p in params]
+        self.v = [Tensor.zeros(*p.shape, dtype=p.dtype).realize() for p in params]
+        self.t = 0
+
+    def step_size(self, lr):
+        """The three per-step scalars the device step needs, all graph inputs.
+
+        p <- p*(1 - lr*wd) - (lr/bc1) * m / (sqrt(v)/sqrt(bc2) + eps). Folding only lr/bc1 into one scalar
+        (with eps outside the scaling) leaves eps effectively 31x too large on the first step, so elements
+        whose gradient is near zero take a ~0 update where torch takes a full +-lr one; that alone made the
+        10-step trajectory drift by a step per hundred (work/tg_train_parity.py).
+        """
+        self.t += 1
+        bc1, bc2 = 1 - self.b1 ** self.t, 1 - self.b2 ** self.t
+        return np.array([lr / bc1, 1.0 / np.sqrt(bc2), lr * self.wd], dtype=np.float32)
+
+    def update(self, W, M, V, step, clip=1.0):
+        """AdamW's step, purely functional: parameters, moments and gradients in, new state out.
+
+        `W`, `M`, `V` are lists of device tensors (the step's inputs). Gradients come from `backward()`,
+        which populates `.grad` on them. Nothing is written in place: a store whose value derives from
+        `backward()` does not faithfully replay inside a TinyJit (work/tg_jit_store.py), so the state is
+        carried through the graph interface instead - the same mechanism the BatchNorm running statistics
+        use, which reproduce torch exactly over repeated steps.
+
+        `clip` is torch.nn.utils.clip_grad_norm_(params, 1.0) from work/train.py, one reduction over all
+        gradients, then every gradient scaled by min(1, clip / global_norm).
+        """
+        lr_t, inv_sqrt_bc2, wd_lr = step[0], step[1], step[2]
+        gs = [w.grad for w in W]
+        if clip and any(g is not None for g in gs):
+            tot = None
+            for g in gs:
+                if g is None:
+                    continue
+                sq = (g * g).sum()
+                tot = sq if tot is None else tot + sq
+            scale = (tot.sqrt() / clip).maximum(1.0)
+        W2, M2, V2 = [], [], []
+        for w, m, v, g in zip(W, M, V, gs):
+            g = g if (g is None or not clip) else g / scale
+            m = m * self.b1 + g * (1 - self.b1)
+            v = v * self.b2 + (g * g) * (1 - self.b2)
+            # p <- p*(1 - lr*wd) - (lr/bc1) m / (sqrt(v)/sqrt(bc2) + eps): the decay is a separate,
+            # gradient-independent step on the parameter, taken before the moment update, exactly as
+            # torch.optim.AdamW orders it. eps is scaled with sqrt(1-bc2), so a near-zero gradient still
+            # takes torch's step instead of a ~0 one.
+            W2.append(w * (1.0 - wd_lr) - lr_t * m / (v.sqrt() * inv_sqrt_bc2 + self.eps))
             M2.append(m)
             V2.append(v)
         return W2, M2, V2
@@ -683,6 +764,8 @@ def main():
     ap.add_argument("--lr", type=float, default=3e-3)
     ap.add_argument("--lr_min", type=float, default=1e-4)
     ap.add_argument("--clip", type=float, default=1.0, help="global grad-norm clip, as train.py")
+    ap.add_argument("--wd", type=float, default=0.01,
+                    help="AdamW decoupled weight decay, on every parameter (torch default 0.01)")
     ap.add_argument("--warmup", type=float, default=0.05)
     ap.add_argument("--weighted", action="store_true")
     ap.add_argument("--gate_lambda", type=float, default=0.0)
@@ -807,8 +890,9 @@ def main():
         return selftest(a, data, sd, perms, zero_idx, rng, cf=(cf_heads, row_fold))
 
     model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads,
-                     gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)))
-    opt = ManualAdam(model.params)
+                     gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)),
+                     out_act=str(getattr(M.REGISTRY[a.model], "out_act", "scaled")))
+    opt = ManualAdamW(model.params, wd=a.wd) if a.wd else ManualAdam(model.params)
     perms_t = [Tensor(p).realize() for p in perms]      # device copies of the 8 permutations
     B = a.bs_pixels
     steps = int(round(a.budget / B))

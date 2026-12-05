@@ -184,6 +184,8 @@ class DescriptorMLP(nn.Module):
             # the metric clamps to [0, 1], so the loss should too: an overshoot past 1 costs nothing
             # in the metric, and penalising it only teaches the model to hedge below 1
             return pre.clamp(0.0, 1.0)
+        # "linear" falls through to here: no squashing at all, the loss sees the raw value and only
+        # inference clamps. Reached by any unrecognised out_act, exactly as before this option existed.
         return pre
 
     @property
@@ -877,6 +879,61 @@ class DescrConvGateThumb8PriorGateFloor(DescrConvGateThumb8Prior):
     gate_floor = 0.02
 
 
+class DescrConvGateThumb8PriorLinear(DescrConvGateThumb8Prior):
+    """The compact arm with the output head as a plain linear map instead of the stretched sigmoid.
+
+    `1.2*sigmoid(pre) - 0.1` confines the training-time output to [-0.1, 1.1] and bounds its derivative
+    by 1.2/4 = 0.3, with a slope of 0.092 at exactly 0 and exactly 1. A linear head has slope 1
+    everywhere, so a pixel sitting at 0 or 1 is pulled as hard as one at 0.5, and the loss sees the same
+    number the metric sees at inference. Nothing else about the arm changes: same trunk, same summary
+    block, same gate, same optimiser.
+    """
+
+    out_act = "linear"
+
+
+class GateTwoHiddenClamp:
+    """An opt-in replacement for the gate's shape, so no existing checkpoint's architecture changes.
+
+    The base arm's gate is `202 -> 32 relu -> 1 sigmoid`. That sigmoid is a saturating activation sitting
+    on the one quantity that multiplies the metalness channel (`out_metal = base_metal * gate`), so both of
+    its rails are absorbing: at a rail the gate's own gradient is zero, and the metalness branch's gradient
+    is zero with it because that branch is multiplied by the gate.
+
+    This gate is `202 -> 32 relu -> 32 relu -> 1 linear`, and the linear value is clamped to [0, 1] *as a
+    value* while the gradient passes through the clamp unchanged - a straight-through clamp. So the gate is
+    a mask in [0, 1] at every use, but there is no point at which its derivative is zero, on either side or
+    inside the range. `g3` is zero-weight and biased so the gate starts at exactly 1.0 (relu is not needed:
+    the value is the clamped linear output, `clamp(1.5 - 0.5) = 1.0`), which means metalness passes through
+    unattenuated at step 0 rather than starting at the old sigmoid's 0.818.
+    """
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.g2 = nn.Linear(32, 32)
+        self.g3 = nn.Linear(32, 1)
+        nn.init.zeros_(self.g3.weight)
+        nn.init.constant_(self.g3.bias, 1.5)
+
+    def _gate(self, th, hint, s9):
+        z = torch.relu(self.g1(torch.cat([th, hint, s9], 1)))
+        z = torch.relu(self.g2(z))
+        pre = self.g3(z) + self.gate_shift
+        learned = pre + (pre.clamp(0.0, 1.0) - pre).detach()
+        if self.gate_floor:
+            learned = self.gate_floor + (1.0 - self.gate_floor) * learned
+        t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
+        return (1.0 - t) * learned + t * hint
+
+
+class DescrConvGateThumb8PriorGate2HC(GateTwoHiddenClamp, DescrConvGateThumb8Prior):
+    """The compact arm with the two-hidden-layer straight-through-clamp gate."""
+
+
+class DescrConvGateThumb8PriorLinearGate2HC(GateTwoHiddenClamp, DescrConvGateThumb8PriorLinear):
+    """The linear output head *and* the two-hidden-layer straight-through-clamp gate."""
+
+
 class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
     """Section 8.20: the image-level level is the statistics head's metalness mean, not a classifier.
 
@@ -1236,6 +1293,9 @@ REGISTRY = {
     "descrconvgate_thumb4hint2": DescrConvGateThumb4Hint2,
     "descrconvgate_thumb8prior": DescrConvGateThumb8Prior,
     "descrconvgate_thumb8prior_gf": DescrConvGateThumb8PriorGateFloor,
+    "descrconvgate_thumb8prior_linear": DescrConvGateThumb8PriorLinear,
+    "descrconvgate_thumb8prior_gate2hc": DescrConvGateThumb8PriorGate2HC,
+    "descrconvgate_thumb8prior_linear_gate2hc": DescrConvGateThumb8PriorLinearGate2HC,
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,
