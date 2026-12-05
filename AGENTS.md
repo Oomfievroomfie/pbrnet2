@@ -319,6 +319,17 @@ following came from.
   measurement says whether a run reproduces. Using git output as evidence about the old pipeline - or as
   a substitute for re-running the thing - is what "do not use git for this" meant, and it is still wrong.
   Use git to track what *you* changed, and a run to establish what the code *does*.
+* **Every commit an agent makes carries the agent identity `pbrnet <pbrnet@local>`, never the owner's.**
+  Set it per commit (`git -c user.name=pbrnet -c user.email=pbrnet@local commit ...`); do not rely on the
+  machine's configured identity, and do not change the owner's config to get there. The repository config
+  holds the owner's identity and it belongs to them: an agent's commit made under it writes the owner's
+  name into history they did not author, and once pushed it cannot be taken back cleanly.
+* **A pushed commit is permanent; a force-push erases nothing.** Rewriting local history is cheap and
+  local. Published history is not: the old commits stay reachable by SHA on the remote (and in caches,
+  forks and clones), so "rewrite it and force-push" is not an erasure - it is a second commit graph
+  alongside the first. Deciding that a rewrite is needed means deciding that whatever carries the old
+  history has to be deleted and recreated at the remote, which is the owner's call and not a step to
+  propose retrospectively. The cheap option is the rule above: get the identity right at commit time.
 
 ## 5. Language and specification
 
