@@ -141,6 +141,34 @@ document.addEventListener("change", (e) => {{
     # the switcher must run before setEngine(), which is defined after this script block starts
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KB)")
+    write_pages_site(html)
+
+
+def write_pages_site(html):
+    """Mirror the page into docs/, which is what GitHub Pages serves.
+
+    The repo itself is 0.9 GB, over Pages' 1 GB site limit, so serving from the root would fail (and would
+    publish the training data). docs/ holds only the pages, `.nojekyll` so nothing is processed as a Jekyll
+    site, and an index that links them. Point Pages at main /docs.
+    """
+    docs = ROOT / "docs"
+    docs.mkdir(exist_ok=True)
+    (docs / OUT.name).write_text(html, encoding="utf-8")
+    (docs / ".nojekyll").write_text("", encoding="utf-8")
+    pages = sorted(p.name for p in docs.glob("*.html") if p.name != "index.html")
+    links = "\n".join(f'      <li><a href="{p}">{p}</a></li>' for p in pages)
+    (docs / "index.html").write_text(
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
+        "<title>PBRNet inference pages</title>\n"
+        "<style>body{font:15px/1.5 system-ui,sans-serif;margin:40px auto;max-width:44em;padding:0 16px}"
+        "code{background:#f4f4f4;padding:1px 4px;border-radius:3px}</style></head><body>\n"
+        "<h1>PBRNet inference pages</h1>\n"
+        "<p>Each page is self-contained: weights, kernels and the inference core are embedded, "
+        "so it runs offline once loaded.</p>\n<ul>\n" + links + "\n</ul>\n"
+        "<p><code>" + OUT.name + "</code> holds both models of the lr-2e-3 annealed pair, with a "
+        "checkbox that switches between the strict (gated) and permissive ones.</p>\n"
+        "</body></html>\n", encoding="utf-8")
+    print(f"wrote {docs / OUT.name} and {docs / 'index.html'} (Pages site: {len(pages)} page(s))")
 
 
 if __name__ == "__main__":
