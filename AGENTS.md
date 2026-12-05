@@ -323,13 +323,18 @@ following came from.
   Set it per commit (`git -c user.name=pbrnet -c user.email=pbrnet@local commit ...`); do not rely on the
   machine's configured identity, and do not change the owner's config to get there. The repository config
   holds the owner's identity and it belongs to them: an agent's commit made under it writes the owner's
-  name into history they did not author, and once pushed it cannot be taken back cleanly.
-* **A pushed commit is permanent; a force-push erases nothing.** Rewriting local history is cheap and
-  local. Published history is not: the old commits stay reachable by SHA on the remote (and in caches,
-  forks and clones), so "rewrite it and force-push" is not an erasure - it is a second commit graph
-  alongside the first. Deciding that a rewrite is needed means deciding that whatever carries the old
-  history has to be deleted and recreated at the remote, which is the owner's call and not a step to
-  propose retrospectively. The cheap option is the rule above: get the identity right at commit time.
+  name into history they did not author, and once pushed it cannot be taken back cleanly. This is a rule
+  about the agent's own work - it is not a licence to rewrite anyone else's.
+* **History the owner authored is the owner's and stays as it is.** Commits the owner made - including
+  edits made through a web interface, such as a README change - are valid history and are not to be
+  rewritten, amortised or "made consistent". Real provenance is worth more than a tidy author column, and
+  deciding that some of it should disappear is the owner's call, never an agent's. The rule above is how
+  the problem is avoided in the first place: an agent gets its own identity, so nothing needs rewriting
+  afterwards.
+* **Publishing is one-way.** A pushed commit stays reachable by its SHA on the remote, and in clones, forks
+  and caches, so a force-push is not an erasure - it is a second commit graph beside the first. Treat
+  anything already pushed as permanent, and treat a history rewrite as a decision about the remote itself
+  rather than a local tidy-up.
 
 ## 5. Language and specification
 
