@@ -21,8 +21,8 @@ from pbrnet import descriptor as D  # noqa: E402
 from pbrnet import models as M  # noqa: E402
 
 PAIR = [
-    ("gate", "runs/gate_lr2cos", "last.pt", "strict model"),
-    ("nogate", "runs/nogate_lr2cos", "last.pt", "standard model"),
+    ("gate", "runs/gate_new2", "last.pt", "strict model"),
+    ("nogate", "runs/nogate_new2", "last.pt", "standard model"),
 ]
 OUT = ROOT / "web" / "pbr_infer_pair_lr2cos.html"
 
