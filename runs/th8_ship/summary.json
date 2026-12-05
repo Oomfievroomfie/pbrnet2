@@ -1,0 +1,11 @@
+{
+ "tag": "th8_ship",
+ "model": "descrconvgate_thumb8hint2",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3599.0243161004037,
+ "best_macro_mse": 0.0032347394893084184,
+ "best_step": 29280,
+ "backend": "tinygrad-CL"
+}

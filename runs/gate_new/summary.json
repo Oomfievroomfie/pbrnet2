@@ -1,0 +1,13 @@
+{
+ "tag": "gate_new",
+ "model": "descrconvgate_thumb8prior_linear_gate2hc",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3561.30102299992,
+ "best_macro_mse": 0.017874808580177474,
+ "best_step": 3513,
+ "best_macro_mae": 0.07616862482407467,
+ "best_mae_step": 3513,
+ "backend": "tinygrad-CL"
+}

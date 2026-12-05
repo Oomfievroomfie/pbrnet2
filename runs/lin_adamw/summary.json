@@ -1,0 +1,11 @@
+{
+ "tag": "lin_adamw",
+ "model": "descrconvgate_thumb8prior_linear",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3484.217679500114,
+ "best_macro_mse": 0.02688952942141075,
+ "best_step": 1171,
+ "backend": "tinygrad-CL"
+}

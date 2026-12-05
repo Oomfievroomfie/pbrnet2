@@ -1,0 +1,13 @@
+{
+ "tag": "pipe4_nocos",
+ "model": "descrconvgate_thumb8prior_linear_gate2hc",
+ "steps": 9766,
+ "px_per_step": 32768,
+ "budget": 320000000.0,
+ "wall": 1197.5748653002083,
+ "best_macro_mse": 0.015335734507162769,
+ "best_step": 3120,
+ "best_macro_mae": 0.06659409722002844,
+ "best_mae_step": 3120,
+ "backend": "tinygrad-CL"
+}

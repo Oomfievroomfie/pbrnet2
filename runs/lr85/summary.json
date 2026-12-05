@@ -1,0 +1,11 @@
+{
+ "tag": "lr85",
+ "model": "descrconvgate_thumb8hint2",
+ "steps": 3052,
+ "px_per_step": 32768,
+ "budget": 100000000.0,
+ "wall": 390.4685800001025,
+ "best_macro_mse": 0.008279689374690672,
+ "best_step": 3052,
+ "backend": "tinygrad-CL"
+}

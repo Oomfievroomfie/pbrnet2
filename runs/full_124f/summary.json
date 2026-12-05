@@ -1,0 +1,13 @@
+{
+ "tag": "full_124f",
+ "model": "descrconvgate_thumb8prior_linear_gate2hc",
+ "steps": 29297,
+ "px_per_step": 32768,
+ "budget": 960000000.0,
+ "wall": 3544.9842707002535,
+ "best_macro_mse": 0.016955108124692784,
+ "best_step": 3513,
+ "best_macro_mae": 0.07276305997220334,
+ "best_mae_step": 5855,
+ "backend": "tinygrad-CL"
+}

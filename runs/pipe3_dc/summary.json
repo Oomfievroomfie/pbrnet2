@@ -1,0 +1,13 @@
+{
+ "tag": "pipe3_dc",
+ "model": "descrconvgate_thumb8prior_linear_gate2hc",
+ "steps": 9766,
+ "px_per_step": 32768,
+ "budget": 320000000.0,
+ "wall": 1203.6424723998643,
+ "best_macro_mse": 0.014874063214342134,
+ "best_step": 3120,
+ "best_macro_mae": 0.06625523093518697,
+ "best_mae_step": 3120,
+ "backend": "tinygrad-CL"
+}
