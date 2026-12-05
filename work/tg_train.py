@@ -45,22 +45,41 @@ class GPUModel:
     """The device forward.  `cf` is the list of out-of-fold prior heads used during training;
     without it (or without a fold one-hot) the model uses its own frozen head, which is what
     inference does."""
-    def __init__(self, sd, pre_end=891, cf=None, gate_floor=0.0, out_act="scaled"):
+    def __init__(self, sd, pre_end=891, cf=None, gate_floor=0.0, out_act="scaled",
+                 gate_norm=False, trunk_norm=False, gate_gain=1.0, gate_ste=True,
+                 gate_slope=1.0):
         # end of the per-image summary block: 699 + thumb_dim. Set from the built torch model, because the
         # 8x8 (192-value) and 4x4 (48-value) thumbnail arms differ here and nowhere else.
         self.pre_end = int(pre_end)
         self.gate_floor = float(gate_floor)
+        # gain on the gate's learned branch: metalness = base_metal * gain * gate
+        self.gate_gain = float(gate_gain)
+        # False = the clip's true gradient (zero outside the band); True = straight-through
+        self.gate_ste = bool(gate_ste)
+        # gradient outside the clip band: 1.0 = straight-through, 0.0 = true clip, between = leak
+        self.gate_slope = float(gate_slope)
         # the output head is a property of the architecture class, like the gate floor: "scaled" is
         # 1.2*sigmoid - 0.1, "sigmoid" is plain, "linear" is the raw value with no squashing
         self.out_act = str(out_act)
+        # row-normalised gate weights: direction trains, magnitude cannot
+        self.gate_norm = bool(gate_norm)
         self.trunk_reads_thumbnail = sd["trunk.0.weight"].shape[1] == 756 + self.pre_end - 699
         # GateTwoHiddenClamp checkpoints carry g3; the base arm stops at g2
         self.has_g3 = "g3.weight" in sd
+        # an arm with no gate subnetwork at all: metalness is base_metal
+        self.has_gate = "g1.weight" in sd
         self.sh = {k: Tensor(sd[f"sh_{k}"].copy()) for k in
                    ("mu", "sd", "zmu", "w0", "b0", "w1", "b1", "w2", "b2")}
         self.cf = None if cf is None else [tuple(Tensor(v).realize() for v in head) for head in cf]
-        self.bns = [[Tensor(sd[f"{k}.{f}"].reshape(-1)) for f in
-                     ("weight", "bias", "running_mean", "running_var")] for k in ("b1", "b2")]
+        # every BatchNorm in the checkpoint: the two 4-D ones inside _local and, when the arm has them,
+        # the 2-D normalisers on the trunk input and after each trunk Linear
+        self.bn_names = sorted({k.rsplit(".", 1)[0] for k in sd
+                                if k.endswith(".weight")
+                                and k.rsplit(".", 1)[0].split(".")[0] in ("b1", "b2", "tbn_in", "tbns")})
+        self.bn_index = {n: i for i, n in enumerate(self.bn_names)}
+        self.trunk_norm = bool(trunk_norm)
+        self.bns = [[Tensor(sd[f"{n}.{f}"].reshape(-1)) for f in
+                     ("weight", "bias", "running_mean", "running_var")] for n in self.bn_names]
         # these four are placeholders until set_params() points the model at the step's weights
         self.trunk = [[Tensor.zeros(1), Tensor.zeros(1)] for _ in range(4)]
         self.out = [Tensor.zeros(1), Tensor.zeros(1)]
@@ -95,13 +114,14 @@ class GPUModel:
         d = {name: t for (name, _, _), t in zip(PARAM_SPECS, W)}
         self.trunk = [(d[f"trunk.{2 * i}.weight"], d[f"trunk.{2 * i}.bias"]) for i in range(4)]
         self.out = [d["out.weight"], d["out.bias"]]
-        self.g1 = [d["g1.weight"], d["g1.bias"]]
-        self.g2 = [d["g2.weight"], d["g2.bias"]]
+        if self.has_gate:
+            self.g1 = [d["g1.weight"], d["g1.bias"]]
+            self.g2 = [d["g2.weight"], d["g2.bias"]]
         if self.has_g3:
             self.g3 = [d["g3.weight"], d["g3.bias"]]
         self.c1, self.c2 = d["c1.weight"], d["c2.weight"]
-        self.bns[0][0], self.bns[0][1] = d["b1.weight"], d["b1.bias"]
-        self.bns[1][0], self.bns[1][1] = d["b2.weight"], d["b2.bias"]
+        for i, n in enumerate(self.bn_names):
+            self.bns[i][0], self.bns[i][1] = d[f"{n}.weight"], d[f"{n}.bias"]
 
     @staticmethod
     def _bn(x, p, eps=1e-5):
@@ -124,13 +144,31 @@ class GPUModel:
         xhat = (x - mean.reshape(1, -1, 1, 1)) / ((var.reshape(1, -1, 1, 1) + eps) ** 0.5)
         return xhat * w.reshape(1, -1, 1, 1) + b.reshape(1, -1, 1, 1), mean, var
 
+    @staticmethod
+    def _bn1(x, p, eps=1e-5):
+        """Eval-mode BatchNorm1d: frozen running statistics, one row per sample."""
+        w, b, m, v = p
+        return (x - m.reshape(1, -1)) / ((v.reshape(1, -1) + eps) ** 0.5) * w.reshape(1, -1) \
+            + b.reshape(1, -1)
+
+    @staticmethod
+    def _bn1_batch(x, p, eps=1e-5):
+        """Train-mode BatchNorm1d: this batch's statistics over samples, biased variance, as torch does."""
+        w, b, _, _ = p
+        mean = x.mean(axis=0)
+        var = x.var(axis=0, correction=0)
+        xhat = (x - mean.reshape(1, -1)) / ((var.reshape(1, -1) + eps) ** 0.5)
+        return xhat * w.reshape(1, -1) + b.reshape(1, -1), mean, var
+
     def bn_buffers(self):
         return [t for p in self.bns for t in p]
 
     def bn_state0(self):
         """The initial (checkpoint) running statistics: [mean1, var1, mean2, var2], host numpy."""
-        return [self.bns[0][2].numpy().copy(), self.bns[0][3].numpy().copy(),
-                self.bns[1][2].numpy().copy(), self.bns[1][3].numpy().copy()]
+        out = []
+        for p in self.bns:
+            out += [p[2].numpy().copy(), p[3].numpy().copy()]
+        return out
 
     def bn_carry(self, parts_in, momentum=0.1):
         """parts_in: [mean1, var1, mean2, var2] as graph tensors; returns the updated state the same way.
@@ -139,8 +177,8 @@ class GPUModel:
         running estimate and the biased one for the normalisation.
         """
         parts = []
-        for i, (_, mean, var, n) in enumerate(self._stats):
-            m, v = parts_in[2 * i], parts_in[2 * i + 1]
+        for idx, mean, var, n in self._stats:
+            m, v = parts_in[2 * idx], parts_in[2 * idx + 1]
             parts += [m * (1 - momentum) + mean.detach() * momentum,
                       v * (1 - momentum) + (var.detach() * float(n / (n - 1))) * momentum]
         return parts
@@ -192,16 +230,52 @@ class GPUModel:
             acc = acc + self._prior(g, self.cf[i]) * fold[:, i:i + 1]
         return acc
 
+    def _clip_slope(self, pre):
+        """Clamp to [0, 1]; gradient 1 inside the band, `gate_slope` outside (models._clip_with_slope)."""
+        val = pre.clip(0, 1)
+        s = 1.0 if self.gate_ste else self.gate_slope
+        if s == 1.0:
+            return pre + (val - pre).detach()
+        inside = (pre > 0).cast(pre.dtype) * (pre < 1).cast(pre.dtype)
+        slope = inside + (1 - inside) * s
+        surrogate = pre * slope
+        return surrogate + (val - surrogate).detach()
+
     def gate(self, g, hint, s9):
-        z = (g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
-        if self.has_g3:
-            # GateTwoHiddenClamp: 32 relu -> 1 linear, its value clamped to [0, 1] with the gradient
-            # passed straight through, so neither rail of the gate has a zero derivative
-            z = (z @ self.g2[0] + self.g2[1]).relu()
-            pre = z @ self.g3[0] + self.g3[1] + GATE_SHIFT
-            learned = pre + (pre.clip(0, 1) - pre).detach()
+        if self.gate_norm:
+            # weights are stored transposed on the device, so a torch output-row is a device column. The
+            # bias enters the same augmented norm sqrt(||w_i||^2 + b_i^2), which is the gauge freedom
+            # clip(pre) is invariant to - capping only w would let the bias carry the runaway. The scale
+            # is detached, so nothing flows through the norm: sqrt(0) has an infinite derivative and
+            # inf * 0 is NaN, which is what broke the earlier attempt on the all-zero g3 row.
+            def ru(w, b, cap=32.0):
+                nrm = (w.square().sum(axis=0, keepdim=True) + b.reshape(1, -1).square()).sqrt()
+                scale = (cap / nrm.maximum(1e-6)).minimum(1.0).detach()
+                return w * scale, b * scale.reshape(-1)
+
+            w1_, b1_ = ru(self.g1[0], self.g1[1])
+            w2_, b2_ = ru(self.g2[0], self.g2[1])
+            w3_, b3_ = ru(self.g3[0], self.g3[1])
+            z = (g.cat(hint, s9, dim=1) @ w1_ + b1_).relu()
+            z = (z @ w2_ + b2_).relu()
+            pre = z @ w3_ + b3_ + GATE_SHIFT
+            if self.gate_gain != 1.0:
+                pre = pre * self.gate_gain
+            learned = self._clip_slope(pre)
         else:
-            learned = (z @ self.g2[0] + self.g2[1] + GATE_SHIFT).sigmoid()
+            z = (g.cat(hint, s9, dim=1) @ self.g1[0] + self.g1[1]).relu()
+            if self.has_g3:
+                # GateTwoHiddenClamp: 32 relu -> 1 linear, its value clamped to [0, 1] with the gradient
+                # passed straight through, so neither rail of the gate has a zero derivative
+                z = (z @ self.g2[0] + self.g2[1]).relu()
+                pre = z @ self.g3[0] + self.g3[1] + GATE_SHIFT
+                if self.gate_gain != 1.0:
+                    # gain *before* the clip, as in the torch model: the gate saturates at 1/gain of the
+                    # pre-activation it otherwise needs, so it can be decisive while its weights stay small
+                    pre = pre * self.gate_gain
+                learned = self._clip_slope(pre)
+            else:
+                learned = (z @ self.g2[0] + self.g2[1] + GATE_SHIFT).sigmoid()
         if self.gate_floor:
             learned = self.gate_floor + (1 - self.gate_floor) * learned
         t = (hint * 2 - 1).abs().clip(0, 1)
@@ -214,8 +288,24 @@ class GPUModel:
         h = desc.cat(chroma, self.local(desc, train=train), s9, dim=1)
         if self.trunk_reads_thumbnail:
             h = h.cat(th, dim=1)
-        for w, b in self.trunk:
-            h = (h @ w + b).leaky_relu(0.1)
+        if self.trunk_norm:
+            idx = self.bn_index["tbn_in"]
+            if train:
+                h, m0, v0 = self._bn1_batch(h, self.bns[idx])
+                self._stats.append((idx, m0, v0, int(h.shape[0])))
+            else:
+                h = self._bn1(h, self.bns[idx])
+            h = h.leaky_relu(0.1)
+        for i, (w, b) in enumerate(self.trunk):
+            h = h @ w + b
+            if self.trunk_norm:
+                idx = self.bn_index[f"tbns.{i}"]
+                if train:
+                    h, mi, vi = self._bn1_batch(h, self.bns[idx])
+                    self._stats.append((idx, mi, vi, int(h.shape[0])))
+                else:
+                    h = self._bn1(h, self.bns[idx])
+            h = h.leaky_relu(0.1)
         if self.out_act == "scaled":
             # one expression, byte-identical to the arm before the head became configurable: splitting
             # it into a `raw` local and the same ops re-fuses the kernels differently, and this
@@ -227,8 +317,13 @@ class GPUModel:
         else:
             # "linear": the value itself, no squashing; only the inference path clamps
             base = h @ self.out[0] + self.out[1]
-        level = self.gate(th, x[:, 0:1], s9)
-        out = base[:, 0:2].cat(base[:, 2:3] * level, dim=1)
+        if self.has_gate:
+            level = self.gate(th, x[:, 0:1], s9)
+            out = base[:, 0:2].cat(base[:, 2:3] * level, dim=1)
+        else:
+            # no gate subnetwork: metalness is the trunk's own metal channel
+            level = Tensor.ones(base.shape[0], 1)
+            out = base
         # work/train.py's training forward does NOT clamp (the head can reach -0.1..1.1); only the
         # inference path (predict) clamps. Clamping during training puts a zero gradient at the bounds.
         return (out.clip(0, 1) if not train else out), level
@@ -264,11 +359,12 @@ def init_specs(sd):
     got = [s[0] for s in specs]
     # the order is whatever the module registration order is; `set_params` addresses tensors by name, so
     # only the *set* has to be what the forward expects
-    want = list(EXPECTED_NAMES)
-    if any(n.startswith("g3.") for n in got):
-        # GateTwoHiddenClamp: one extra 32 -> 1 layer, so both architectures are legal
-        want += ["g3.weight", "g3.bias"]
-    assert sorted(got) == sorted(want), (sorted(got), sorted(want))
+    optional = ("g3", "tbn_in", "tbns")
+    gate = ("g1", "g2", "g3")
+    allowed = set(EXPECTED_NAMES) | {n for n in got if n.split(".")[0] in optional}
+    required = {n for n in EXPECTED_NAMES if n.split(".")[0] not in gate}
+    got_set = set(got)
+    assert required <= got_set <= allowed, (sorted(required - got_set), sorted(got_set - allowed))
     PARAM_SPECS = specs
     DEV_SHAPES = [tuple(reversed(sh)) if tr else sh for _, sh, tr in PARAM_SPECS]
     OFFS = [int(x) for x in np.concatenate([[0], np.cumsum([int(np.prod(s)) for s in DEV_SHAPES])])]
@@ -533,7 +629,12 @@ def selftest(a, data, sd, perms, zero_idx, rng, cf=(None, None)):
 
     model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads,
                      gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)),
-                     out_act=str(getattr(M.REGISTRY[a.model], "out_act", "scaled")))
+                     out_act=str(getattr(M.REGISTRY[a.model], "out_act", "scaled")),
+                     gate_norm=bool(getattr(M.REGISTRY[a.model], "gate_norm", False)),
+                     gate_gain=float(getattr(M.REGISTRY[a.model], "gate_gain", 1.0)),
+                     gate_ste=bool(getattr(M.REGISTRY[a.model], "gate_ste", True)),
+                     gate_slope=float(getattr(M.REGISTRY[a.model], "gate_slope", 1.0)),
+                     trunk_norm=bool(getattr(M.REGISTRY[a.model], "trunk_norm", False)))
     tm = M.build(a.model)
     # compare tinygrad's forward against torch's on the *same* weights, which is the check that matters.
     # (Loading runs/<init>/best.pt here only worked while every model had the same shapes; a new
@@ -667,6 +768,10 @@ class ManualAdam:
             scale = (tot.sqrt() / clip).maximum(1.0)
         W2, M2, V2 = [], [], []
         for w, m, v, g in zip(W, M, V, gs):
+            if g is None:
+                # a parameter that received no gradient (e.g. the gate on an arm with the gate disabled)
+                # is a zero gradient, not an error: the moment update must still run
+                g = w * 0
             g = g if (g is None or not clip) else g / scale
             m = m * self.b1 + g * (1 - self.b1)
             v = v * self.b2 + (g * g) * (1 - self.b2)
@@ -737,6 +842,10 @@ class ManualAdamW:
             scale = (tot.sqrt() / clip).maximum(1.0)
         W2, M2, V2 = [], [], []
         for w, m, v, g in zip(W, M, V, gs):
+            if g is None:
+                # a parameter that received no gradient (e.g. the gate on an arm with the gate disabled)
+                # is a zero gradient, not an error: the moment update must still run
+                g = w * 0
             g = g if (g is None or not clip) else g / scale
             m = m * self.b1 + g * (1 - self.b1)
             v = v * self.b2 + (g * g) * (1 - self.b2)
@@ -893,7 +1002,12 @@ def main():
 
     model = GPUModel(sd, pre_end=699 + a.thumb_dim, cf=cf_heads,
                      gate_floor=float(getattr(M.REGISTRY[a.model], "gate_floor", 0.0)),
-                     out_act=str(getattr(M.REGISTRY[a.model], "out_act", "scaled")))
+                     out_act=str(getattr(M.REGISTRY[a.model], "out_act", "scaled")),
+                     gate_norm=bool(getattr(M.REGISTRY[a.model], "gate_norm", False)),
+                     gate_gain=float(getattr(M.REGISTRY[a.model], "gate_gain", 1.0)),
+                     gate_ste=bool(getattr(M.REGISTRY[a.model], "gate_ste", True)),
+                     gate_slope=float(getattr(M.REGISTRY[a.model], "gate_slope", 1.0)),
+                     trunk_norm=bool(getattr(M.REGISTRY[a.model], "trunk_norm", False)))
     opt = ManualAdamW(model.params, wd=a.wd) if a.wd else ManualAdam(model.params)
     perms_t = [Tensor(p).realize() for p in perms]      # device copies of the 8 permutations
     B = a.bs_pixels

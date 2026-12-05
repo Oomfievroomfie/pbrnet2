@@ -63,8 +63,6 @@ def main():
     tag = Path(a.run).name
     if a.ckpt:
         # a state that is not one of the run's named checkpoints: the config still comes from the run
-        import json
-        import torch
         cfg = json.loads((ROOT / a.run / "config.json").read_text())
         state = torch.load(ROOT / a.ckpt if not Path(a.ckpt).is_absolute() else a.ckpt,
                            map_location="cpu", weights_only=True)
@@ -92,12 +90,13 @@ def main():
         print("  summary: 54 whole-image statistics")
 
     has_g3 = hasattr(model, "g3")
-    gate_w = {
-        "gate1": lin(model.g1),
-        "gate2": lin(model.g2),
-    }
-    if has_g3:
-        gate_w["gate3"] = lin(model.g3)
+    has_gate = hasattr(model, "g1")
+    gate_w = {}
+    if has_gate:
+        gate_w["gate1"] = lin(model.g1)
+        gate_w["gate2"] = lin(model.g2)
+        if has_g3:
+            gate_w["gate3"] = lin(model.g3)
 
     weights = {
         "trunk": trunk,
@@ -137,8 +136,8 @@ def main():
             "hidden": [int(l.weight.shape[0]) for l in model.trunk if isinstance(l, torch.nn.Linear)],
             "out_act": model.out_act,
             "gate_shift": float(getattr(model, "gate_shift", 0.0)),
-            "gate_kind": "clamp2hc" if has_g3 else "sigmoid",
-            "gate_dim": int(model.g1.in_features),
+            "gate_kind": "none" if not has_gate else ("clamp2hc" if has_g3 else "sigmoid"),
+            "gate_dim": int(model.g1.in_features) if has_gate else 0,
             "has_hint": bool(model.use_hint),
         },
     }

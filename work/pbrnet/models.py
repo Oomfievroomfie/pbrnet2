@@ -892,6 +892,47 @@ class DescrConvGateThumb8PriorLinear(DescrConvGateThumb8Prior):
     out_act = "linear"
 
 
+GATE_ROW_CAP = 32.0
+
+
+def _clip_with_slope(pre, slope_out):
+    """Clamp to [0, 1], with the gradient defined as we like it: 1 inside the band, `slope_out` outside.
+
+    Forward is exactly `clamp(pre, 0, 1)`; only the derivative changes. Written as
+    `surrogate + (value - surrogate).detach()` so the forward is the value and the backward is the
+    surrogate's slope - the opposite arrangement of a straight-through estimator, which would give the
+    value's slope and ignore the surrogate.
+    """
+    val = pre.clamp(0.0, 1.0)
+    if slope_out == 1.0:
+        return pre + (val - pre).detach()          # straight-through, bit-identical to the old path
+    inside = ((pre > 0.0) & (pre < 1.0)).to(pre.dtype)
+    slope = inside + (1.0 - inside) * slope_out
+    surrogate = pre * slope
+    return surrogate + (val - surrogate).detach()
+
+
+def _row_unit(w, b, cap=GATE_ROW_CAP):
+    """Cap each output unit's augmented norm sqrt(||w_i||^2 + b_i^2) at `cap`; shorter rows are untouched.
+
+    Why a cap and not a rescale: a rescale to unit norm deletes the magnitude the gate needs to place its
+    threshold relative to its bias. Why `cap` and not a bound of 1: at step 1,171 the gate's rows were
+    7-20 and its value was already 81 % at the floor and 19 % at the top, so the decision does not need
+    more than this; 32 leaves 60 % of headroom over the largest row it used before the inflation began.
+
+    The bias is inside the norm because it is the *same* gauge freedom: `clip(pre)` is invariant to any
+    positive scaling of `(w, b)`, so capping only `w` would let the bias carry the runaway.
+
+    The scale is detached, so no gradient flows through the norm: `sqrt(0)` has an infinite derivative and
+    `inf * 0` is NaN, which is exactly what broke the previous attempt on the all-zero `g3` row. Here a
+    zero row has scale 1 and gradient 1 - no NaN is reachable.
+    """
+    nrm = torch.sqrt(w.square().sum(dim=1, keepdim=True) + b.square().unsqueeze(1))
+    scale = (cap / nrm.clamp_min(1e-6)).clamp_max(1.0).detach()
+    return w * scale, b * scale.squeeze(1)
+
+
+
 class GateTwoHiddenClamp:
     """An opt-in replacement for the gate's shape, so no existing checkpoint's architecture changes.
 
@@ -915,11 +956,54 @@ class GateTwoHiddenClamp:
         nn.init.zeros_(self.g3.weight)
         nn.init.constant_(self.g3.bias, 1.5)
 
+    gate_norm = False      # see DescrConvGateThumb8PriorLinearGate2HCNorm
+    # the gate must not be able to reach exactly 0: at 0 the metalness branch receives no gradient at
+    # all (`out_metal = base_metal * gate`), and measured on this arm the gate sat at exactly 0 for 76 %
+    # of samples with the metalness channel predicting the all-zero map. The floor is on the learned
+    # branch only, so hint 0 still forces exactly 0 and hint 1 still forces exactly 1.
+    gate_floor = 0.05
+    # `out_metal = base_metal * gate` with the gate clipped to [0, 1] forces the trunk to deliver
+    # metalness / gate, and at the 0.05 floor a sample needs base_metal = 20x its target. The trunk
+    # answers by thickening every row (measured: uniform row RMS in the run that exploded, sparse in
+    # the runs that did not). A gain on the learned branch moves that scale into the gate; the hint
+    # override stays exact, so hint 0/1 still forces exactly 0/1.
+    gate_gain = 1.0
+    # True clamp gradient (0 outside the band) instead of straight-through. The clip's *value* was
+    # never the problem; its straight-through *gradient* is: d value/d pre = 1 everywhere means `pre`
+    # grows with no restoring force (measured 1e9) while the value ignores it, which is what forces
+    # the trunk to supply the metalness amplitude. With the true gradient a rail contributes nothing,
+    # so the gate's weights stop being pushed once they are decisive. The floor keeps the metalness
+    # path alive if the gate does pin low.
+    gate_ste = True
+    # The clip's gradient is ours to define. 1.0 = straight-through (a rail keeps full gradient, which
+    # is what lets `pre` inflate to 1e9); 0.0 = the true clip (a rail gets nothing, and a gate that
+    # starts pinned never moves - measured: g1/g2 frozen at 0.07/0.17 for 800 steps). A leak of 0.1
+    # keeps a rail escapable at a tenth of the push, which is the compromise between those two.
+    gate_slope = 1.0
+
     def _gate(self, th, hint, s9):
-        z = torch.relu(self.g1(torch.cat([th, hint, s9], 1)))
-        z = torch.relu(self.g2(z))
-        pre = self.g3(z) + self.gate_shift
-        learned = pre + (pre.clamp(0.0, 1.0) - pre).detach()
+        x = torch.cat([th, hint, s9], 1)
+        if self.gate_norm:
+            # Row-normalised gate: each layer's weight rows are rescaled to unit norm, so only their
+            # *direction* trains and the pre-activation is bounded by the hidden activations instead of by
+            # an unbounded weight magnitude. Measured on the unnormalised gate, the pre-activation reached
+            # 2.3e7 by step 22k with the weight norms at 850, while the clamped value was already a hard
+            # 0/1 - the clip hides the growth from the loss, so nothing opposes it.
+            w1, b1 = _row_unit(self.g1.weight, self.g1.bias)
+            w2, b2 = _row_unit(self.g2.weight, self.g2.bias)
+            w3, b3 = _row_unit(self.g3.weight, self.g3.bias)
+            z = torch.relu(F.linear(x, w1, b1))
+            z = torch.relu(F.linear(z, w2, b2))
+            pre = F.linear(z, w3, b3) + self.gate_shift
+        else:
+            z = torch.relu(self.g1(x))
+            z = torch.relu(self.g2(z))
+            pre = self.g3(z) + self.gate_shift
+        if self.gate_gain != 1.0:
+            # gain *before* the clip: the gate saturates at 1/gain of the pre-activation it otherwise
+            # needs, so it can be decisive while its weights stay small. Value range is unchanged.
+            pre = pre * self.gate_gain
+        learned = _clip_with_slope(pre, self.gate_slope if not self.gate_ste else 1.0)
         if self.gate_floor:
             learned = self.gate_floor + (1.0 - self.gate_floor) * learned
         t = (2.0 * hint - 1.0).abs().clamp(0.0, 1.0)
@@ -932,6 +1016,139 @@ class DescrConvGateThumb8PriorGate2HC(GateTwoHiddenClamp, DescrConvGateThumb8Pri
 
 class DescrConvGateThumb8PriorLinearGate2HC(GateTwoHiddenClamp, DescrConvGateThumb8PriorLinear):
     """The linear output head *and* the two-hidden-layer straight-through-clamp gate."""
+
+
+class DescrConvGateThumb8PriorLinearGate2HCx10(DescrConvGateThumb8PriorLinearGate2HC):
+    """The linear head with a 10x gain on the gate's learned branch, so the trunk does not have to supply
+    the metalness amplitude the clip denies the gate."""
+
+    gate_gain = 10.0
+
+
+class DescrConvGateThumb8PriorLinearNoGate(DescrConvGateThumb8PriorLinear):
+    """No gate at all: `out_metal = base_metal`, and the gate's subnetwork does not exist.
+
+    Not `gate_floor = 1.0`. That makes the gate an exact identity *functionally*, but its 7,585 parameters
+    stay in the optimiser: their gradient is exactly zero, so Adam's moments stay zero, but AdamW's decay
+    still moves them every step. Neutral for the output, not neutral for weight-level analysis - an inert
+    subnetwork that drifts is a confound in exactly the measurements this ablation is supposed to support.
+
+    So `g1`/`g2`/`g3` are removed. Consequences, stated: 7,585 fewer parameters than the gated arms (the
+    count is now honest); the metallicity hint no longer reaches the output, since it entered metalness
+    only through the gate; and `gate_lambda` has no gradient, so this arm runs with `--gate_lambda 0`.
+    """
+
+    out_act = "linear"
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        for name in ("g1", "g2", "g3"):
+            if hasattr(self, name):
+                delattr(self, name)
+
+    def forward(self, x, thumb=None, *, prior=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError(f"{type(self).__name__} needs the full {self.pre_end}-column layout "
+                               f"(hint+rgb+chroma+{self.thumb_dim}-value thumbnail)")
+        hint = x[:, 0:1]
+        th = x[:, 699:self.pre_end]
+        s9 = self.head9(th) if prior is None else prior
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = hint
+        features = [desc, chroma, self._local(desc), s9]
+        if self.trunk_reads_thumbnail:
+            features.append(th)
+        base = self.head(self.out(self.trunk(torch.cat(features, 1))))
+        self.last_base = base
+        return base
+
+
+class DescrConvGateThumb8PriorLinearG10Hard(DescrConvGateThumb8PriorLinearGate2HCx10):
+    """10x gain before the clip, and the clip with its true gradient: a rail contributes no gradient, so
+    the gate stops being pushed once it is decisive and its weights cannot inflate.
+
+    With a true-gradient clip the initialisation must sit *inside* the band, or the gate starts at a rail
+    with zero gradient and never moves: measured with the inherited bias, `g1`/`g2` stayed at 0.07/0.17
+    from step 201 to 1,007 and metalness sat at 0.0588 (the all-zero value is 0.0617). `g3`'s bias is
+    therefore set so that `gain * (bias + gate_shift) = 0.5`, i.e. the gate starts at 0.5 with gradient 1.
+    """
+
+    gate_ste = False
+    gate_slope = 0.1
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        nn.init.zeros_(self.g3.weight)
+        nn.init.constant_(self.g3.bias, 0.5 / self.gate_gain - self.gate_shift)
+
+
+class DescrConvGateThumb8PriorLinearGate2HCNorm(DescrConvGateThumb8PriorLinearGate2HC):
+    """The linear head with a row-normalised clamp gate: the gate trains direction only, so its
+    pre-activation cannot run away while the clamped value hides the growth from the loss."""
+
+    gate_norm = True
+
+
+class NormalisedTrunk:
+    """BatchNorm1d on the trunk input and after every trunk Linear, before its activation.
+
+    The trunk input is 756 concatenated quantities from five sources with five different scales - raw RGB
+    samples in [0,1], chroma in [-1,1], the local conv features (already normalised inside `_local`), the
+    nine statistics-block outputs in raw output units, and the 192 thumbnail values in [0,1] - fed straight
+    into a Linear with nothing between them. Measured on the unnormalised trunk, `trunk.0`'s row-norm
+    median went 0.81 -> 3.43 in 4,700 steps while `trunk.6` moved 0.59 -> 1.07: the first layer absorbs the
+    scale, and the growth propagates.
+
+    Placement follows the same rule the summariser's own BatchNorms follow: one normaliser on the input to a
+    stack, one after each affine map, none after the output head (that is the answer) and none inside
+    `_local` (it already has two).
+    """
+
+    trunk_norm = False     # see DescrConvGateThumb8PriorLinearNorm
+
+    def _make_trunk_norms(self):
+        first = self.trunk[0]
+        self.tbn_in = nn.BatchNorm1d(first.in_features)
+        self.tbns = nn.ModuleList([nn.BatchNorm1d(l.out_features)
+                                   for l in self.trunk if isinstance(l, nn.Linear)])
+
+    def _trunk_forward(self, z):
+        h = self.tbn_in(z) if self.trunk_norm else z
+        linears = [l for l in self.trunk if isinstance(l, nn.Linear)]
+        for i, lin in enumerate(linears):
+            h = lin(h)
+            if self.trunk_norm:
+                h = self.tbns[i](h)
+            h = torch.nn.functional.leaky_relu(h, 0.1)
+        return h
+
+
+class DescrConvGateThumb8PriorLinearNorm(NormalisedTrunk, DescrConvGateThumb8PriorLinearGate2HCNorm):
+    """Linear head, capped gate, and BatchNorm1d on the trunk input and after each trunk Linear."""
+
+    trunk_norm = True
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._make_trunk_norms()
+
+    def forward(self, x, thumb=None, *, prior=None):
+        if x.shape[1] < self.pre_end:
+            raise RuntimeError(f"{type(self).__name__} needs the full {self.pre_end}-column layout "
+                               f"(hint+rgb+chroma+{self.thumb_dim}-value thumbnail)")
+        hint = x[:, 0:1]
+        th = x[:, 699:self.pre_end]
+        s9 = self.head9(th) if prior is None else prior
+        desc, chroma = x[:, :672].clone(), x[:, 672:699]
+        desc[:, :3] = hint
+        features = [desc, chroma, self._local(desc), s9]
+        if self.trunk_reads_thumbnail:
+            features.append(th)
+        z = torch.cat(features, 1)
+        base = self.head(self.out(self._trunk_forward(z)))
+        self.last_base = base
+        self.last_gate = self._gate(th, hint, s9)
+        return torch.cat([base[:, :2], base[:, 2:3] * self.last_gate], 1)
 
 
 class DescrConvGateStat9Hint2StatsS9(DescrConvGateStat9Hint2Stats):
@@ -1296,6 +1513,11 @@ REGISTRY = {
     "descrconvgate_thumb8prior_linear": DescrConvGateThumb8PriorLinear,
     "descrconvgate_thumb8prior_gate2hc": DescrConvGateThumb8PriorGate2HC,
     "descrconvgate_thumb8prior_linear_gate2hc": DescrConvGateThumb8PriorLinearGate2HC,
+    "descrconvgate_thumb8prior_linear_gate2hcx10": DescrConvGateThumb8PriorLinearGate2HCx10,
+    "descrconvgate_thumb8prior_linear_g10hard": DescrConvGateThumb8PriorLinearG10Hard,
+    "descrconvgate_thumb8prior_linear_nogate": DescrConvGateThumb8PriorLinearNoGate,
+    "descrconvgate_thumb8prior_linear_gate2hcn": DescrConvGateThumb8PriorLinearGate2HCNorm,
+    "descrconvgate_thumb8prior_linear_norm": DescrConvGateThumb8PriorLinearNorm,
     "descrconvgate_lin": DescrConvGateLin,
     "descrconvgate_linclamp": DescrConvGateLinClamp,
     "descrconvgate_scaled": DescrConvGateScaled,
