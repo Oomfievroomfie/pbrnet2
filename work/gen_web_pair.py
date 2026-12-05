@@ -22,7 +22,7 @@ from pbrnet import models as M  # noqa: E402
 
 PAIR = [
     ("gate", "runs/gate_new2", "last.pt", "strict model"),
-    ("nogate", "runs/nogate_new2", "last.pt", "standard model"),
+    ("nogate", "runs/nogate_new2", "last.pt", "permissive model"),
 ]
 OUT = ROOT / "web" / "pbr_infer_pair_lr2cos.html"
 
@@ -101,17 +101,16 @@ def main():
     tpl = (ROOT / "web" / "template.html").read_text(encoding="utf-8")
 
     first = PAIR[0][0]
-    checkbox = ('<p><label title="The standard model adds metal more readily, so plastic and wood can '
-                'pick up some metal; the strict model (the default) calls a surface metal only where it '
-                'is sure.">'
-                '<input type="checkbox" id="standard"> use standard model</label></p>\n</main>')
+    checkbox = ('<p><label title="Strict (the default) calls a surface metal only where it is sure; '
+                'permissive adds metal more readily, so plastic and wood can pick up some.">'
+                '<input type="checkbox" id="permissive"> use permissive model</label></p>\n</main>')
     switch = f"""
 // ---- two models, one page: swap the weight set and re-run ----
 const MODEL_SETS = {{ {", ".join(f"{k}: W_{k}" for k, *_ in PAIR)} }};
 const MODEL_LABELS = {{ {", ".join(f'{k}: "{lbl}"' for k, lbl in ((p[0], p[3]) for p in PAIR))} }};
 globalThis.PBR_WEIGHTS = MODEL_SETS["{first}"];
 document.addEventListener("change", (e) => {{
-  if (e.target && e.target.id === "standard") {{
+  if (e.target && e.target.id === "permissive") {{
     const key = e.target.checked ? "nogate" : "{first}";
     // setWeights clears the core's latched weights and the worker pool, then re-inits; PBR.init() alone
     // is a no-op after the first call and the workers keep the weights they started with

@@ -160,7 +160,7 @@
     <div class="view ch" id="v_metal"><canvas id="c_metal"></canvas><div class="cap"><span>Metalness</span><span id="i_metal"></span></div></div>
     <div class="view packed" id="v_packed"><canvas id="c_packed"></canvas><div class="cap"><span id="l_packed">packed</span><span id="i_packed"></span></div></div>
   </section>
-<p><label title="The standard model adds metal more readily, so plastic and wood can pick up some metal; the strict model (the default) calls a surface metal only where it is sure."><input type="checkbox" id="standard"> use standard model</label></p>
+<p><label title="Strict (the default) calls a surface metal only where it is sure; permissive adds metal more readily, so plastic and wood can pick up some."><input type="checkbox" id="permissive"> use permissive model</label></p>
 </main>
 
 <script>
@@ -170,10 +170,10 @@ const W_nogate = {"trunk": [{"w": "cDmMvDUIfLyM5mw8GUt0PZMz4Txfqei81FZwPDmXaLtTW
 
 // ---- two models, one page: swap the weight set and re-run ----
 const MODEL_SETS = { gate: W_gate, nogate: W_nogate };
-const MODEL_LABELS = { gate: "strict model", nogate: "standard model" };
+const MODEL_LABELS = { gate: "strict model", nogate: "permissive model" };
 globalThis.PBR_WEIGHTS = MODEL_SETS["gate"];
 document.addEventListener("change", (e) => {
-  if (e.target && e.target.id === "standard") {
+  if (e.target && e.target.id === "permissive") {
     const key = e.target.checked ? "nogate" : "gate";
     // setWeights clears the core's latched weights and the worker pool, then re-inits; PBR.init() alone
     // is a no-op after the first call and the workers keep the weights they started with
