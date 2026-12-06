@@ -15,6 +15,8 @@ def build(cfg, state=None):
         kw["gdim"] = cfg["gdim"]
     if cfg.get("raw_head"):
         kw["raw_head"] = True
+    if cfg.get("model") == "blockunet_valid" and cfg.get("bands"):
+        kw["bands"] = cfg["bands"]
     cls = M.REGISTRY[cfg["model"]]
     if state is not None and issubclass(cls, (M.DescrConvGateThumb8Hint2, M.DescrConvGateStat9)):
         kw["head_state"] = state
@@ -29,3 +31,4 @@ def load_run(tag, which="best"):
     model.load_state_dict(state)
     model.eval()
     return model, cfg
+

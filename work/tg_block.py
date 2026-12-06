@@ -134,6 +134,16 @@ def assemble_sd(train_keys, run_keys, w_flat, r_flat, nbt):
 SD_SHAPES = {}
 
 
+def _bands(x, n):
+    """The same fixed multi-octave input bands as BlockUNetValid: box-pooled copies of the block."""
+    planes = [x]
+    for k in range(1, n):
+        b = x.avg_pool2d((2 ** k, 2 ** k))
+        b = b.interpolate((x.shape[-2], x.shape[-1]), mode="linear", align_corners=False)
+        planes.append(b)
+    return Tensor.cat(*planes, dim=1)
+
+
 def main():
     global SD_SHAPES
     ap = argparse.ArgumentParser()
@@ -152,6 +162,8 @@ def main():
                     help="feed the raw padded input to the 1x1 head (keeps per-image colour)")
     ap.add_argument("--valid", action="store_true",
                     help="train BlockUNetValid: valid convs, cropped skips, depthwise-separable")
+    ap.add_argument("--bands", type=int, default=5,
+                    help="multi-octave input bands for BlockUNetValid (1 = raw RGB only)")
     ap.add_argument("--limit_sets", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--overfit", type=int, default=0,
@@ -170,7 +182,7 @@ def main():
     # torch model: parameter shapes, initialisation and evaluation
     model_name = "blockunet_valid" if a.valid else "blockunet"
     SKIPCROP = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
-    tm = M.build(model_name, raw_head=a.raw_head) if not a.valid else M.build(model_name)
+    tm = M.build(model_name, bands=a.bands) if a.valid else M.build(model_name, raw_head=a.raw_head)
     tm.train()
     sd, train_keys, run_keys, train0, run0 = make_sd(tm)
     SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
@@ -243,7 +255,7 @@ def main():
             y = bn(y.conv2d(P[name + ".pw.weight"], padding=0), name + ".bn2").relu()
             return y
 
-        h0 = cv(x, "stem")
+        h0 = cv(_bands(x, a.bands) if a.bands > 1 else x, "stem")
         h1 = dst(dst(h0, "down1", 2), "e1")
         h2 = dst(dst(h1, "down2", 2), "e2")
         h3 = dst(dst(h2, "down3", 2), "e3")
@@ -336,7 +348,7 @@ def main():
 
     run = RUNS / a.tag
     run.mkdir(parents=True, exist_ok=True)
-    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop,
+    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands,
                bs=a.bs, pad=a.pad, budget=a.budget, lr=a.lr, lr_min=a.lr_min, warmup=a.warmup,
                clip=a.clip, loss="mse", seed=a.seed, n_params=n_params, steps=steps,
                px_per_step=px_per_step, data=str(DT.DATA), raw_head=a.raw_head)
@@ -351,7 +363,7 @@ def main():
     rf = r0
     best = (1e9, None, 0)
     curve = []
-    tm_eval = M.build(model_name) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    tm_eval = M.build(model_name, bands=a.bands) if a.valid else M.build(model_name, raw_head=a.raw_head)
     t0 = time.perf_counter()
     with Context(TRAINING=1):
         for s in range(steps):
@@ -400,4 +412,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

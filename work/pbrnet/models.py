@@ -1552,11 +1552,12 @@ class BlockUNetValid(Base):
     skip_crop = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
     pad_mode = "circular"
 
-    def __init__(self, ch=(48, 64, 80, 96, 112, 112)):
+    def __init__(self, ch=(48, 64, 80, 96, 112, 112), bands=1):
         super().__init__()
         self.ch = tuple(ch)
+        self.bands = bands
         c0, c1, c2, c3, c4, c5 = ch
-        self.stem = ConvV(3, c0)
+        self.stem = ConvV(3 * bands, c0)
         self.down1 = DSV(c0, c1, stride=2)
         self.e1 = DSV(c1, c1)
         self.down2 = DSV(c1, c2, stride=2)
@@ -1595,6 +1596,13 @@ class BlockUNetValid(Base):
         if H < 2 * self.radius + 1 or W < 2 * self.radius + 1:
             raise ValueError(f"{type(self).__name__} needs at least 241x241 input, got {H}x{W}")
         x = self._pad_to(x, self.mul, mode)
+        if self.bands > 1:
+            planes = [x]
+            for k in range(1, self.bands):
+                b = F.avg_pool2d(x, 2 ** k, ceil_mode=True)
+                planes.append(F.interpolate(b, size=x.shape[-2:], mode="bilinear",
+                                            align_corners=False))
+            x = torch.cat(planes, 1)
         h0 = self.stem(x)
         h1 = self.e1(self.down1(h0))
         h2 = self.e2(self.down2(h1))
@@ -1789,6 +1797,7 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
 
 
 
