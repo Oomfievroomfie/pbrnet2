@@ -1560,7 +1560,7 @@ class BlockUNetValid(Base):
         self.desc = desc
         self.desc_ctx = desc_ctx
         self.desc_mid = desc_mid
-        self.desc_dim = 672
+        self.desc_dim = 672 if desc else 0
         c0, c1, c2, c3, c4, c5 = ch
         self.stem = ConvV(3 * bands, c0)
         self.down1 = DSV(c0, c1, stride=2)
@@ -1923,6 +1923,7 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
 
 
 
