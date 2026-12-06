@@ -1,0 +1,33 @@
+{
+ "tag": "block_dmid5m",
+ "model": "blockunet_valid",
+ "backend": "tinygrad-CL",
+ "crop": 256,
+ "bands": 1,
+ "stats": false,
+ "desc": true,
+ "desc_ctx": 0,
+ "desc_mid": true,
+ "ch": [
+  42,
+  56,
+  70,
+  86,
+  100,
+  100
+ ],
+ "bs": 16,
+ "pad": 0,
+ "budget": 5000000.0,
+ "lr": 0.003,
+ "lr_min": 0.0001,
+ "warmup": 0.05,
+ "clip": 1.0,
+ "loss": "mse",
+ "seed": 0,
+ "n_params": 198945,
+ "steps": 1220,
+ "px_per_step": 4096,
+ "data": "C:\\Users\\wareya\\dev\\pbrnet4\\data",
+ "raw_head": false
+}

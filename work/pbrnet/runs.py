@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 def build(cfg, state=None):
     kw = {}
+    if cfg.get("ch"):
+        kw["ch"] = tuple(cfg["ch"])
     if cfg.get("gdim") is not None:
         kw["gdim"] = cfg["gdim"]
     if cfg.get("raw_head"):
@@ -35,5 +37,7 @@ def load_run(tag, which="best"):
     model.load_state_dict(state)
     model.eval()
     return model, cfg
+
+
 
 

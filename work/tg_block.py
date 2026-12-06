@@ -185,6 +185,10 @@ def main():
                     help="per-pixel multi-scale colour statistics head")
     ap.add_argument("--desc", action="store_true",
                     help="672-d multi-octave descriptor MLP beside the conv path")
+    ap.add_argument("--ch", default="48,64,80,96,112,112",
+                    help="encoder/decoder channel tuple")
+    ap.add_argument("--desc_mid", action="store_true",
+                    help="inject the descriptor at the bottleneck instead of the output MLP")
     ap.add_argument("--desc_ctx", type=int, default=0,
                     help="descriptor context window in pixels (0 = the block itself)")
     ap.add_argument("--bands", type=int, default=1,
@@ -209,7 +213,8 @@ def main():
     # torch model: parameter shapes, initialisation and evaluation
     model_name = "blockunet_valid" if a.valid else "blockunet"
     SKIPCROP = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
-    tm = M.build(model_name, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    ch = tuple(int(x) for x in a.ch.split(","))
+    tm = M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head)
     tm.train()
     sd, train_keys, run_keys, train0, run0 = make_sd(tm)
     SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
@@ -288,6 +293,11 @@ def main():
         h2 = dst(dst(h1, "down2", 2), "e2")
         h3 = dst(dst(h2, "down3", 2), "e3")
         h4 = dst(dst(h3, "down4", 2), "e4")
+        if a.desc_mid:
+            dm = descf.reshape(nb, valid, valid, 891).permute(0, 3, 1, 2)
+            dm = dm.conv2d(P["dproj.weight"], padding=0) + P["dproj.bias"].reshape(1, -1, 1, 1)
+            dm = dm.interpolate((h4.shape[-2], h4.shape[-1]), mode="linear", align_corners=False)
+            h4 = h4 + dm.conv2d(P["dadd.weight"], padding=0) + P["dadd.bias"].reshape(1, -1, 1, 1)
         u = dst(h4, "down5", 2)
         for lvl, skip in ((4, h4), (3, h3), (2, h2), (1, h1), (0, h0)):
             n = 2 * u.shape[-1]
@@ -312,7 +322,7 @@ def main():
             q = (f @ P["sw1.weight"].T + P["sw1.bias"]).relu()
             q = q @ P["sw2.weight"].T + P["sw2.bias"]
             y = y + q.reshape(nb, valid, valid, 3).permute(0, 3, 1, 2)
-        if a.desc:
+        if a.desc and not a.desc_mid:
             q = (descf @ P["dw1.weight"].T + P["dw1.bias"]).relu()
             q = (q @ P["dw2.weight"].T + P["dw2.bias"]).relu()
             q = q @ P["dw3.weight"].T + P["dw3.bias"]
@@ -401,7 +411,7 @@ def main():
 
     run = RUNS / a.tag
     run.mkdir(parents=True, exist_ok=True)
-    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx,
+    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid, ch=list(ch),
                bs=a.bs, pad=a.pad, budget=a.budget, lr=a.lr, lr_min=a.lr_min, warmup=a.warmup,
                clip=a.clip, loss="mse", seed=a.seed, n_params=n_params, steps=steps,
                px_per_step=px_per_step, data=str(DT.DATA), raw_head=a.raw_head)
@@ -446,8 +456,8 @@ def main():
         return
     best = (1e9, None, 0)
     curve = []
-    tm_eval = M.build(model_name, bands=a.bands, stats=a.stats, desc=a.desc,
-                      desc_ctx=a.desc_ctx) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    tm_eval = M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc,
+                      desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head)
     t0 = time.perf_counter()
     with Context(TRAINING=1):
         for s in range(steps):
@@ -507,6 +517,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
 
 
 

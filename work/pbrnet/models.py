@@ -1552,12 +1552,14 @@ class BlockUNetValid(Base):
     skip_crop = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
     pad_mode = "circular"
 
-    def __init__(self, ch=(32, 44, 56, 68, 80, 80), bands=1, stats=False, desc=False, desc_ctx=0):
+    def __init__(self, ch=(48, 64, 80, 96, 112, 112), bands=1, stats=False, desc=False, desc_ctx=0, desc_mid=False):
         super().__init__()
         self.ch = tuple(ch)
         self.bands = bands
         self.stats = stats
         self.desc = desc
+        self.desc_ctx = desc_ctx
+        self.desc_mid = desc_mid
         self.desc_dim = 672
         c0, c1, c2, c3, c4, c5 = ch
         self.stem = ConvV(3 * bands, c0)
@@ -1587,7 +1589,10 @@ class BlockUNetValid(Base):
             self.sw2 = nn.Linear(32, 3)
             nn.init.zeros_(self.sw2.weight)
             nn.init.zeros_(self.sw2.bias)
-        if desc:
+        if desc_mid:
+            self.dproj = nn.Conv2d(891, 48, 1)
+            self.dadd = nn.Conv2d(48, c4, 1)
+        if desc and not desc_mid:
             self.dw1 = nn.Linear(self.desc_dim + 27 + 192, 96)
             self.dw2 = nn.Linear(96, 32)
             self.dw3 = nn.Linear(32, 3)
@@ -1625,6 +1630,15 @@ class BlockUNetValid(Base):
         h2 = self.e2(self.down2(h1))
         h3 = self.e3(self.down3(h2))
         h4 = self.e4(self.down4(h3))
+        if self.desc_mid:
+            dvec = getattr(self, "_desc", None)
+            if dvec is not None:
+                B = x.shape[0]
+                bh, bw = H - 240, W - 240
+                dm = dvec.reshape(B, bh, bw, 891).permute(0, 3, 1, 2)
+                dm = self.dproj(dm)
+                dm = F.interpolate(dm, size=h4.shape[-2:], mode="bilinear", align_corners=False)
+                h4 = h4 + self.dadd(dm)
         u = self.down5(h4)
         u = self._up(u)
         d = self.skip_crop[4]
@@ -1655,7 +1669,7 @@ class BlockUNetValid(Base):
             q = torch.relu(torch.einsum("bhwc,oc->bhwo", f, self.sw1.weight) + self.sw1.bias)
             q = torch.einsum("bhwc,oc->bhwo", q, self.sw2.weight) + self.sw2.bias
             y = y + q.permute(0, 3, 1, 2)
-        if self.desc:
+        if self.desc and not self.desc_mid:
             d = getattr(self, "_desc", None)
             if d is not None:
                 q = torch.relu(d @ self.dw1.weight.T + self.dw1.bias)
@@ -1833,6 +1847,9 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
+
+
 
 
 

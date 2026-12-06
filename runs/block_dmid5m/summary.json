@@ -1,0 +1,12 @@
+{
+ "tag": "block_dmid5m",
+ "model": "blockunet",
+ "n_params": 198945,
+ "steps": 1220,
+ "px_per_step": 4096,
+ "budget": 5000000.0,
+ "wall": 753.7086450001225,
+ "best_macro_mse": 0.028444106917706647,
+ "best_step": 915,
+ "backend": "tinygrad-CL"
+}
