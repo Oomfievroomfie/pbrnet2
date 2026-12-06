@@ -187,6 +187,8 @@ def main():
                     help="672-d multi-octave descriptor MLP beside the conv path")
     ap.add_argument("--ch", default="48,64,80,96,112,112",
                     help="encoder/decoder channel tuple")
+    ap.add_argument("--descblock", action="store_true",
+                    help="train DescrBlock: descriptor features + shallow conv on the 16x16 grid")
     ap.add_argument("--desc_mid", action="store_true",
                     help="inject the descriptor at the bottleneck instead of the output MLP")
     ap.add_argument("--desc_ctx", type=int, default=0,
@@ -211,10 +213,10 @@ def main():
     sets = splits["train"][: a.limit_sets] if a.limit_sets else splits["train"]
 
     # torch model: parameter shapes, initialisation and evaluation
-    model_name = "blockunet_valid" if a.valid else "blockunet"
+    model_name = "descrblock" if a.descblock else ("blockunet_valid" if a.valid else "blockunet")
     SKIPCROP = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
     ch = tuple(int(x) for x in a.ch.split(","))
-    tm = M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    tm = M.build("descrblock") if a.descblock else (M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head))
     tm.train()
     sd, train_keys, run_keys, train0, run0 = make_sd(tm)
     SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
@@ -329,7 +331,31 @@ def main():
             y = y + q.reshape(nb, valid, valid, 3).permute(0, 3, 1, 2)
         return y, stats
 
+    def net_descblock(x, P, descf):
+        stats = {}
+
+        def bn(y, key):
+            mu = y.mean(axis=(0, 2, 3), keepdim=True)
+            vb = y.var(axis=(0, 2, 3), keepdim=True, correction=0)
+            vu = y.var(axis=(0, 2, 3), keepdim=True, correction=1)
+            stats[key + ".running_mean"] = mu.reshape(-1)
+            stats[key + ".running_var"] = vu.reshape(-1)
+            return (y - mu) / (vb + 1e-5).sqrt() * P[key + ".weight"].reshape(1, -1, 1, 1) \
+                + P[key + ".bias"].reshape(1, -1, 1, 1)
+
+        nb = x.shape[0]
+        bh, bw = x.shape[-2] - 240, x.shape[-1] - 240
+        z = (descf @ P["t1.weight"].T + P["t1.bias"]).relu()
+        z = (z @ P["t2.weight"].T + P["t2.bias"]).relu()
+        z = z.reshape(nb, bh, bw, 64).permute(0, 3, 1, 2)
+        z = bn(z.conv2d(P["c1.weight"], padding=1) + P["c1.bias"].reshape(1, -1, 1, 1), "b1").relu()
+        z = bn(z.conv2d(P["c2.weight"], padding=1) + P["c2.bias"].reshape(1, -1, 1, 1), "b2").relu()
+        y = z.conv2d(P["head.weight"], padding=0) + P["head.bias"].reshape(1, -1, 1, 1)
+        return y, stats
+
     def net_any(x, P, descf):
+        if a.descblock:
+            return net_descblock(x, P, descf)
         return net_valid(x, P, descf) if a.valid else net(x, P)
 
     r0 = Tensor(run0).realize()
@@ -359,7 +385,7 @@ def main():
         xnp = rng.random((2, 3, S, S), dtype=np.float32)
         off = (S - 240 - valid) // 2
         tv = F.adaptive_avg_pool2d(torch.from_numpy(xnp), 8).reshape(xnp.shape[0], -1)
-        dnp = block_desc(torch.from_numpy(xnp), 62 + off, valid, tv)
+        dnp = block_desc(torch.from_numpy(xnp), 120 + off, valid, tv)
         P = flat.unpack(Tensor(train0).realize())
         out_tg, _ = net_any(Tensor(xnp), P, Tensor(dnp))
         tm.load_state_dict(sd)
@@ -384,7 +410,7 @@ def main():
         xj = Tensor(x.numpy())
         yj = Tensor(y.numpy())
         off_o = (S - 240 - valid) // 2
-        descf = Tensor(block_desc(x, 62 + off_o, valid, tv))
+        descf = Tensor(block_desc(x, 120 + off_o, valid, tv))
         wf = Tensor(train0).realize()
         mf, vf = m0, v0
         rf = r0
@@ -435,7 +461,7 @@ def main():
                 y = y[:, :, 120: 120 + valid, 120: 120 + valid]
                 tv = F.adaptive_avg_pool2d(th, 8).reshape(th.shape[0], -1)
                 q1 = time.perf_counter()
-                dfj = Tensor(block_desc(x, 62 + off_o, valid, tv)) if a.desc else Tensor(
+                dfj = Tensor(block_desc(x, 120 + off_o, valid, tv)) if a.desc else Tensor(
                     np.zeros((1, 1), np.float32))
                 xj = Tensor(x.numpy())
                 yj = Tensor(y.numpy())
@@ -456,8 +482,8 @@ def main():
         return
     best = (1e9, None, 0)
     curve = []
-    tm_eval = M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc,
-                      desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    tm_eval = M.build("descrblock") if a.descblock else (M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc,
+                      desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head))
     t0 = time.perf_counter()
     with Context(TRAINING=1):
         for s in range(steps):
@@ -474,10 +500,10 @@ def main():
                 xin = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
                 yt = y[:, :, 120: 120 + valid, 120: 120 + valid]
                 off_o = (S - 240 - valid) // 2
-                dnp = block_desc(x, 62 + off_o, valid, tv) if a.desc else None
+                dnp = block_desc(x, 120 + off_o, valid, tv) if (a.desc or a.descblock) else None
             xj = Tensor(xin.numpy())
             yj = Tensor(yt.numpy())
-            dfj = Tensor(dnp) if a.desc else Tensor(np.zeros((1, 1), np.float32))
+            dfj = Tensor(dnp) if dnp is not None else Tensor(np.zeros((1, 1), np.float32))
             res = jit(xj, yj, dfj, Tensor(adam.step_size(lr_at(s))), wf, mf, vf, rf)
             loss, wf, mf, vf, rf = res
             Tensor.realize(*res)
@@ -517,6 +543,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
 
 
 

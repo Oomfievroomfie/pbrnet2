@@ -1789,6 +1789,46 @@ class BlockUNet(Base):
         return y[:, :, s : H - self.radius + self.shift, s : W - self.radius + self.shift]
 
 
+class DescrBlock(Base):
+    """The 891-d per-pixel feature set for a 16x16 output block, plus a shallow conv on the block grid.
+
+    No image backbone and no downsampling bottleneck: the input is the fixed
+    multi-octave descriptor (672) + chroma (27) + thumbnail (192) computed for
+    the block's own output pixels, then two 3x3 convs over the 16x16 grid add
+    spatial coherence.
+    """
+
+    radius = 120
+    mul = 32
+    valid_out = 240
+    desc_dim = 672
+    desc_ctx = 0
+    pad_mode = "circular"
+
+    def __init__(self, h1=128, h2=64, hc=48):
+        super().__init__()
+        self.t1 = nn.Linear(891, h1)
+        self.t2 = nn.Linear(h1, h2)
+        self.c1 = nn.Conv2d(h2, hc, 3, padding=1)
+        self.b1 = nn.BatchNorm2d(hc)
+        self.c2 = nn.Conv2d(hc, hc, 3, padding=1)
+        self.b2 = nn.BatchNorm2d(hc)
+        self.head = nn.Conv2d(hc, 3, 1)
+
+    def forward(self, x, thumb=None):
+        d = getattr(self, "_desc", None)
+        if d is None:
+            raise RuntimeError("DescrBlock needs _desc")
+        bh, bw = x.shape[-2] - 240, x.shape[-1] - 240
+        B = x.shape[0]
+        z = F.relu(self.t1(d))
+        z = F.relu(self.t2(z))
+        z = z.reshape(B, bh, bw, -1).permute(0, 3, 1, 2)
+        z = F.relu(self.b1(self.c1(z)))
+        z = F.relu(self.b2(self.c2(z)))
+        return self.head(z)
+
+
 REGISTRY = {
     "baseline": DescriptorMLP,
     "descrnet": DescrNet,
@@ -1838,6 +1878,7 @@ REGISTRY = {
     "descrconvgatemetal": DescrConvGateStatMetal,
     "blockunet": BlockUNet,
     "blockunet_valid": BlockUNetValid,
+    "descrblock": DescrBlock,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,
@@ -1847,6 +1888,8 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
+
 
 
 
