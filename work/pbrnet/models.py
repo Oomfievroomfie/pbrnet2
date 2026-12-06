@@ -1588,7 +1588,7 @@ class BlockUNetValid(Base):
             nn.init.zeros_(self.sw2.weight)
             nn.init.zeros_(self.sw2.bias)
         if desc:
-            self.dw1 = nn.Linear(self.desc_dim + 192, 96)
+            self.dw1 = nn.Linear(self.desc_dim + 27 + 192, 96)
             self.dw2 = nn.Linear(96, 32)
             self.dw3 = nn.Linear(32, 3)
             nn.init.zeros_(self.dw3.weight)
@@ -1833,6 +1833,7 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
 
 
 

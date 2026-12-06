@@ -156,6 +156,8 @@ def block_desc(x, start, n, thv=None):
         pyr = DD.build_pyramid(x[b: b + 1].contiguous(), "circular")
         out.append(DD.sample_exact(pyr, ys, xs, S, S, "circular", hint))
     d = torch.cat(out, 0)
+    from pbrnet import descriptor as DD
+    d = torch.cat([d, DD.colour_feats(d)], 1)
     if thv is not None:
         d = torch.cat([d, thv.repeat_interleave(n * n, 0)], 1)
     return d.numpy()
@@ -505,6 +507,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 

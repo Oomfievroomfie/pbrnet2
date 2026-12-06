@@ -84,6 +84,7 @@ def predict_region(model, img, y0, x0, size, mode="circular"):
             xs = torch.arange(r, r + bw).repeat(bh)
         pyr = D.build_pyramid(canvas2, mode)
         desc = D.sample_exact(pyr, ys, xs, cy, cx, mode, torch.full((len(ys),), 0.5))
+        desc = torch.cat([desc, D.colour_feats(desc)], 1)
         tv = _thumb(img, 8).reshape(1, -1).expand(desc.shape[0], -1)
         model._desc = torch.cat([desc, tv], 1)
     out = model.predict(canvas)[0]
@@ -282,6 +283,7 @@ def full_map(model, img, mode="circular", tile=512, rows=16, reset_global=True,
     if getattr(model, "descriptor_model", False):
         return _full_descriptor(model, img, mode, rows, hint=hint)
     return predict_full(model, img, mode, tile, reset_global)
+
 
 
 
