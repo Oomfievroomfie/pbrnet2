@@ -162,10 +162,12 @@ def main():
                     help="feed the raw padded input to the 1x1 head (keeps per-image colour)")
     ap.add_argument("--valid", action="store_true",
                     help="train BlockUNetValid: valid convs, cropped skips, depthwise-separable")
-    ap.add_argument("--bands", type=int, default=5,
+    ap.add_argument("--bands", type=int, default=1,
                     help="multi-octave input bands for BlockUNetValid (1 = raw RGB only)")
     ap.add_argument("--limit_sets", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--profile_steps", type=int, default=0,
+                    help="time the parts of N training steps and exit")
     ap.add_argument("--overfit", type=int, default=0,
                     help="train this many steps on one fixed batch and print the loss")
     a = ap.parse_args()
@@ -361,6 +363,33 @@ def main():
     wf = Tensor(train0).realize()
     mf, vf = m0, v0
     rf = r0
+    if a.profile_steps:
+        tt = dict(sample=0.0, prep=0.0, host=0.0, jit=0.0, realize=0.0)
+        with Context(TRAINING=1):
+            for s in range(a.profile_steps + 2):
+                q0 = time.perf_counter()
+                x, y, _ = sampler.sample(a.bs)
+                q1 = time.perf_counter()
+                x = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
+                y = y[:, :, 120: 120 + valid, 120: 120 + valid]
+                q2 = time.perf_counter()
+                xj = Tensor(x.numpy())
+                yj = Tensor(y.numpy())
+                lr_t = Tensor(adam.step_size(lr_at(s)))
+                q3 = time.perf_counter()
+                res = jit(xj, yj, lr_t, wf, mf, vf, rf)
+                q4 = time.perf_counter()
+                loss, wf, mf, vf, rf = res
+                Tensor.realize(*res)
+                q5 = time.perf_counter()
+                if s >= 2:
+                    tt["sample"] += q1 - q0
+                    tt["prep"] += q2 - q1
+                    tt["host"] += q3 - q2
+                    tt["jit"] += q4 - q3
+                    tt["realize"] += q5 - q4
+        print("per step ms:", {k: round(v / a.profile_steps * 1000, 1) for k, v in tt.items()})
+        return
     best = (1e9, None, 0)
     curve = []
     tm_eval = M.build(model_name, bands=a.bands) if a.valid else M.build(model_name, raw_head=a.raw_head)
@@ -412,5 +441,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 

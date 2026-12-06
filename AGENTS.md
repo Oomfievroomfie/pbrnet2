@@ -12,6 +12,8 @@ copyrighted_nocommit/ is strictly for testing/evaluation/etc. Do not train, comm
 Do not ever edit items under inputs/ without direct, action-specific instruction from the user. A single
 such instruction only lasts for a single turn.
 
+The ignore/ folder is NOT your scratch folder. DO NOT use it as one. The root of work/ is your scratch folder.
+
 # Memorization canary
 
 The BP1 and BP3 inputs are a pair of memorization canaries. They must always end up in the training data,
@@ -34,6 +36,19 @@ whether the model's best or worst version is good or bad or not.
 Comparing between two very different models with similar summarized stats is only useful if you've actually
 looked at their actual outputs. Saying "this CNN model has 0.045 MAE, this pixel model has 0.046 MAE, the CNN
 is better" is an error. But, if the models are similar, then stats are SOMETIMES comparable.
+
+# Project-specific ML requirements
+
+This is a diffuse/albedo to PBR map converter network. When an end user runs inference on a given image, the
+user-facing output must have 1 pixel per input pixel, at the same scale. It is allowed to split the conversion
+up into blocks as long as no tiling seams are visible. "Fading away" tiling seams by lapping blocks is generally
+not an acceptable technique, however if seams only exist for precision reasons and not because of structural
+problems preventing seamless output, then fading them out is OK.
+
+0 and 1 are valid output values. Gradient values are also valid output values.
+
+See old_original_architecture_search_prompt.md as design constraint guidance, however ignore the parts that
+prescribe specific architectural choices especially if they are invisible to end users.
 
 # ML basics
 
