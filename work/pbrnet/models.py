@@ -1552,10 +1552,13 @@ class BlockUNetValid(Base):
     skip_crop = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
     pad_mode = "circular"
 
-    def __init__(self, ch=(48, 64, 80, 96, 112, 112), bands=1):
+    def __init__(self, ch=(32, 44, 56, 68, 80, 80), bands=1, stats=False, desc=False, desc_ctx=0):
         super().__init__()
         self.ch = tuple(ch)
         self.bands = bands
+        self.stats = stats
+        self.desc = desc
+        self.desc_dim = 672
         c0, c1, c2, c3, c4, c5 = ch
         self.stem = ConvV(3 * bands, c0)
         self.down1 = DSV(c0, c1, stride=2)
@@ -1577,6 +1580,19 @@ class BlockUNetValid(Base):
         self.f0 = ConvV(c1 + c0, c0, k=1)
         self.d0 = DSV(c0, c0)
         self.head = nn.Conv2d(c0, 3, 1)
+        self.scales = (2, 4, 8, 16, 32)
+        self.stat_dim = 3 * (1 + len(self.scales))
+        if stats:
+            self.sw1 = nn.Linear(self.stat_dim, 32)
+            self.sw2 = nn.Linear(32, 3)
+            nn.init.zeros_(self.sw2.weight)
+            nn.init.zeros_(self.sw2.bias)
+        if desc:
+            self.dw1 = nn.Linear(self.desc_dim + 192, 96)
+            self.dw2 = nn.Linear(96, 32)
+            self.dw3 = nn.Linear(32, 3)
+            nn.init.zeros_(self.dw3.weight)
+            nn.init.zeros_(self.dw3.bias)
 
     @staticmethod
     def _pad_to(x, mul, mode):
@@ -1596,6 +1612,7 @@ class BlockUNetValid(Base):
         if H < 2 * self.radius + 1 or W < 2 * self.radius + 1:
             raise ValueError(f"{type(self).__name__} needs at least 241x241 input, got {H}x{W}")
         x = self._pad_to(x, self.mul, mode)
+        xr = x
         if self.bands > 1:
             planes = [x]
             for k in range(1, self.bands):
@@ -1626,7 +1643,26 @@ class BlockUNetValid(Base):
         u = self.d0(self.f0(torch.cat([u, h0[..., d : d + u.shape[-2], d : d + u.shape[-1]]], 1)))
         y = self.head(u)
         s = self.start
-        return y[..., s : s + H - 240, s : s + W - 240]
+        bh, bw = H - 240, W - 240
+        y = y[..., s : s + bh, s : s + bw]
+        if self.stats:
+            planes = [xr]
+            for k in self.scales:
+                p = F.avg_pool2d(xr, k, ceil_mode=True)
+                planes.append(F.interpolate(p, size=xr.shape[-2:], mode="bilinear",
+                                            align_corners=False))
+            f = torch.cat(planes, 1)[..., s : s + bh, s : s + bw].permute(0, 2, 3, 1)
+            q = torch.relu(torch.einsum("bhwc,oc->bhwo", f, self.sw1.weight) + self.sw1.bias)
+            q = torch.einsum("bhwc,oc->bhwo", q, self.sw2.weight) + self.sw2.bias
+            y = y + q.permute(0, 3, 1, 2)
+        if self.desc:
+            d = getattr(self, "_desc", None)
+            if d is not None:
+                q = torch.relu(d @ self.dw1.weight.T + self.dw1.bias)
+                q = torch.relu(q @ self.dw2.weight.T + self.dw2.bias)
+                q = q @ self.dw3.weight.T + self.dw3.bias
+                y = y + q.reshape(y.shape[0], bh, bw, 3).permute(0, 3, 1, 2)
+        return y
 
 
 class BlockUNet(Base):
@@ -1797,6 +1833,9 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
+
+
 
 
 

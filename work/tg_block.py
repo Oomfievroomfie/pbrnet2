@@ -135,13 +135,30 @@ SD_SHAPES = {}
 
 
 def _bands(x, n):
-    """The same fixed multi-octave input bands as BlockUNetValid: box-pooled copies of the block."""
+    """Fixed multi-octave input bands: box-pooled copies of the block."""
     planes = [x]
     for k in range(1, n):
         b = x.avg_pool2d((2 ** k, 2 ** k))
         b = b.interpolate((x.shape[-2], x.shape[-1]), mode="linear", align_corners=False)
         planes.append(b)
     return Tensor.cat(*planes, dim=1)
+
+
+def block_desc(x, start, n, thv=None):
+    """The 672-d descriptor (+ the 192 thumbnail values) at the n x n output block."""
+    from pbrnet import descriptor as DD
+    S = x.shape[-1]
+    ys = torch.arange(start, start + n).repeat_interleave(n)
+    xs = torch.arange(start, start + n).repeat(n)
+    hint = torch.full((len(ys),), 0.5)
+    out = []
+    for b in range(x.shape[0]):
+        pyr = DD.build_pyramid(x[b: b + 1].contiguous(), "circular")
+        out.append(DD.sample_exact(pyr, ys, xs, S, S, "circular", hint))
+    d = torch.cat(out, 0)
+    if thv is not None:
+        d = torch.cat([d, thv.repeat_interleave(n * n, 0)], 1)
+    return d.numpy()
 
 
 def main():
@@ -162,6 +179,12 @@ def main():
                     help="feed the raw padded input to the 1x1 head (keeps per-image colour)")
     ap.add_argument("--valid", action="store_true",
                     help="train BlockUNetValid: valid convs, cropped skips, depthwise-separable")
+    ap.add_argument("--stats", action="store_true",
+                    help="per-pixel multi-scale colour statistics head")
+    ap.add_argument("--desc", action="store_true",
+                    help="672-d multi-octave descriptor MLP beside the conv path")
+    ap.add_argument("--desc_ctx", type=int, default=0,
+                    help="descriptor context window in pixels (0 = the block itself)")
     ap.add_argument("--bands", type=int, default=1,
                     help="multi-octave input bands for BlockUNetValid (1 = raw RGB only)")
     ap.add_argument("--limit_sets", type=int, default=0)
@@ -184,7 +207,7 @@ def main():
     # torch model: parameter shapes, initialisation and evaluation
     model_name = "blockunet_valid" if a.valid else "blockunet"
     SKIPCROP = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
-    tm = M.build(model_name, bands=a.bands) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    tm = M.build(model_name, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx) if a.valid else M.build(model_name, raw_head=a.raw_head)
     tm.train()
     sd, train_keys, run_keys, train0, run0 = make_sd(tm)
     SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
@@ -234,8 +257,9 @@ def main():
         off = (S - 240 - valid) // 2
         return y[:, :, 136 + off: 136 + off + valid, 136 + off: 136 + off + valid], stats
 
-    def net_valid(x, P):
+    def net_valid(x, P, descf):
         stats = {}
+        nb = x.shape[0]
 
         def bn(y, key):
             mu = y.mean(axis=(0, 2, 3), keepdim=True)
@@ -273,17 +297,35 @@ def main():
                 u = dst(u, f"d{lvl}")
         y = u.conv2d(P["head.weight"], padding=0) + P["head.bias"].reshape(1, -1, 1, 1)
         off = (S - 240 - valid) // 2
-        return y[:, :, 62 + off: 62 + off + valid, 62 + off: 62 + off + valid], stats
+        b0 = 62 + off
+        y = y[:, :, b0: b0 + valid, b0: b0 + valid]
+        if a.stats:
+            planes = [x]
+            for k in (2, 4, 8, 16, 32):
+                p = x.avg_pool2d((k, k))
+                p = p.interpolate((x.shape[-2], x.shape[-1]), mode="linear", align_corners=False)
+                planes.append(p)
+            f = Tensor.cat(*planes, dim=1)[:, :, b0: b0 + valid, b0: b0 + valid]
+            f = f.permute(0, 2, 3, 1).reshape(nb * valid * valid, 18)
+            q = (f @ P["sw1.weight"].T + P["sw1.bias"]).relu()
+            q = q @ P["sw2.weight"].T + P["sw2.bias"]
+            y = y + q.reshape(nb, valid, valid, 3).permute(0, 3, 1, 2)
+        if a.desc:
+            q = (descf @ P["dw1.weight"].T + P["dw1.bias"]).relu()
+            q = (q @ P["dw2.weight"].T + P["dw2.bias"]).relu()
+            q = q @ P["dw3.weight"].T + P["dw3.bias"]
+            y = y + q.reshape(nb, valid, valid, 3).permute(0, 3, 1, 2)
+        return y, stats
 
-    def net_any(x, P):
-        return net_valid(x, P) if a.valid else net(x, P)
+    def net_any(x, P, descf):
+        return net_valid(x, P, descf) if a.valid else net(x, P)
 
     r0 = Tensor(run0).realize()
 
-    def train_step(x, y, step, wf, mf, vf, rf):
+    def train_step(x, y, descf, step, wf, mf, vf, rf):
         P = flat.unpack(wf)
         R = rflat.unpack(rf)
-        out, stats = net_any(x, P)
+        out, stats = net_any(x, P, descf)
         loss = (out - y).square().mean()
         W = [P[k] for k in train_keys]
         for w in W:
@@ -303,27 +345,34 @@ def main():
         # same weights, same input, both using batch statistics and zero conv padding
         rng = np.random.default_rng(0)
         xnp = rng.random((2, 3, S, S), dtype=np.float32)
+        off = (S - 240 - valid) // 2
+        tv = F.adaptive_avg_pool2d(torch.from_numpy(xnp), 8).reshape(xnp.shape[0], -1)
+        dnp = block_desc(torch.from_numpy(xnp), 62 + off, valid, tv)
         P = flat.unpack(Tensor(train0).realize())
-        out_tg, _ = net_any(Tensor(xnp), P)
+        out_tg, _ = net_any(Tensor(xnp), P, Tensor(dnp))
         tm.load_state_dict(sd)
         tm.pad_mode = "constant"
         tm.train()
+        tm._desc = torch.from_numpy(dnp)
         with torch.no_grad():
             out_torch = tm(torch.from_numpy(xnp))
         a_np, b_np = out_tg.numpy(), out_torch.numpy()
-        off = (S - 240 - valid) // 2
         b_np = b_np[:, :, off: off + valid, off: off + valid]
         print(f"selftest: tinygrad vs torch  max|diff| {np.abs(a_np - b_np).max():.3e}  "
               f"mean|diff| {np.abs(a_np - b_np).mean():.3e}")
         return
 
-    sampler = DT.TrainSampler(sets, crop=a.crop, seed=a.seed)
+    scrop = a.desc_ctx if (a.desc and a.desc_ctx) else a.crop
+    sampler = DT.TrainSampler(sets, crop=scrop, seed=a.seed)
     if a.overfit:
-        x, y, _ = sampler.sample(a.bs)
+        x, y, th = sampler.sample(a.bs)
         x = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
         y = y[:, :, 120: 120 + valid, 120: 120 + valid]
+        tv = F.adaptive_avg_pool2d(th, 8).reshape(th.shape[0], -1)
         xj = Tensor(x.numpy())
         yj = Tensor(y.numpy())
+        off_o = (S - 240 - valid) // 2
+        descf = Tensor(block_desc(x, 62 + off_o, valid, tv))
         wf = Tensor(train0).realize()
         mf, vf = m0, v0
         rf = r0
@@ -331,7 +380,7 @@ def main():
             for s in range(a.overfit):
                 bc1, bc2 = 1 - 0.9 ** (s + 1), 1 - 0.999 ** (s + 1)
                 lr_t = Tensor(np.array([a.lr / bc1, 1.0 / np.sqrt(bc2)], np.float32))
-                res = jit(xj, yj, lr_t, wf, mf, vf, rf)
+                res = jit(xj, yj, descf, lr_t, wf, mf, vf, rf)
                 loss, wf, mf, vf, rf = res
                 Tensor.realize(*res)
                 if s % 5 == 0 or s == a.overfit - 1:
@@ -350,7 +399,7 @@ def main():
 
     run = RUNS / a.tag
     run.mkdir(parents=True, exist_ok=True)
-    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands,
+    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx,
                bs=a.bs, pad=a.pad, budget=a.budget, lr=a.lr, lr_min=a.lr_min, warmup=a.warmup,
                clip=a.clip, loss="mse", seed=a.seed, n_params=n_params, steps=steps,
                px_per_step=px_per_step, data=str(DT.DATA), raw_head=a.raw_head)
@@ -364,45 +413,60 @@ def main():
     mf, vf = m0, v0
     rf = r0
     if a.profile_steps:
-        tt = dict(sample=0.0, prep=0.0, host=0.0, jit=0.0, realize=0.0)
+        tt = dict(sample=0.0, desc=0.0, host=0.0, jit=0.0, realize=0.0)
+        off_o = (S - 240 - valid) // 2
         with Context(TRAINING=1):
             for s in range(a.profile_steps + 2):
                 q0 = time.perf_counter()
-                x, y, _ = sampler.sample(a.bs)
-                q1 = time.perf_counter()
+                x, y, th = sampler.sample(a.bs)
                 x = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
                 y = y[:, :, 120: 120 + valid, 120: 120 + valid]
-                q2 = time.perf_counter()
+                tv = F.adaptive_avg_pool2d(th, 8).reshape(th.shape[0], -1)
+                q1 = time.perf_counter()
+                dfj = Tensor(block_desc(x, 62 + off_o, valid, tv)) if a.desc else Tensor(
+                    np.zeros((1, 1), np.float32))
                 xj = Tensor(x.numpy())
                 yj = Tensor(y.numpy())
                 lr_t = Tensor(adam.step_size(lr_at(s)))
-                q3 = time.perf_counter()
-                res = jit(xj, yj, lr_t, wf, mf, vf, rf)
+                q2 = time.perf_counter()
+                res = jit(xj, yj, dfj, lr_t, wf, mf, vf, rf)
                 q4 = time.perf_counter()
                 loss, wf, mf, vf, rf = res
                 Tensor.realize(*res)
                 q5 = time.perf_counter()
                 if s >= 2:
                     tt["sample"] += q1 - q0
-                    tt["prep"] += q2 - q1
-                    tt["host"] += q3 - q2
-                    tt["jit"] += q4 - q3
+                    tt["desc"] += q2 - q1
+                    tt["host"] += q2 - q2
+                    tt["jit"] += q4 - q2
                     tt["realize"] += q5 - q4
         print("per step ms:", {k: round(v / a.profile_steps * 1000, 1) for k, v in tt.items()})
         return
     best = (1e9, None, 0)
     curve = []
-    tm_eval = M.build(model_name, bands=a.bands) if a.valid else M.build(model_name, raw_head=a.raw_head)
+    tm_eval = M.build(model_name, bands=a.bands, stats=a.stats, desc=a.desc,
+                      desc_ctx=a.desc_ctx) if a.valid else M.build(model_name, raw_head=a.raw_head)
     t0 = time.perf_counter()
     with Context(TRAINING=1):
         for s in range(steps):
             ts = time.perf_counter()
-            x, y, _ = sampler.sample(a.bs)
-            x = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
-            y = y[:, :, 120: 120 + valid, 120: 120 + valid]
-            xj = Tensor(x.numpy())
-            yj = Tensor(y.numpy())
-            res = jit(xj, yj, Tensor(adam.step_size(lr_at(s))), wf, mf, vf, rf)
+            x, y, th = sampler.sample(a.bs)
+            tv = F.adaptive_avg_pool2d(th, 8).reshape(th.shape[0], -1)
+            if a.desc and a.desc_ctx:
+                c0 = (a.desc_ctx - a.crop) // 2
+                t0c = c0 + 120
+                xin = x[..., c0: c0 + a.crop, c0: c0 + a.crop]
+                yt = y[..., t0c: t0c + valid, t0c: t0c + valid]
+                dnp = block_desc(x, t0c, valid, tv)
+            else:
+                xin = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
+                yt = y[:, :, 120: 120 + valid, 120: 120 + valid]
+                off_o = (S - 240 - valid) // 2
+                dnp = block_desc(x, 62 + off_o, valid, tv) if a.desc else None
+            xj = Tensor(xin.numpy())
+            yj = Tensor(yt.numpy())
+            dfj = Tensor(dnp) if a.desc else Tensor(np.zeros((1, 1), np.float32))
+            res = jit(xj, yj, dfj, Tensor(adam.step_size(lr_at(s))), wf, mf, vf, rf)
             loss, wf, mf, vf, rf = res
             Tensor.realize(*res)
             if mon_every and ((s + 1) % mon_every == 0 or s == steps - 1):
@@ -441,6 +505,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
 
 
 

@@ -66,6 +66,26 @@ def predict_region(model, img, y0, x0, size, mode="circular"):
     r = model.radius
     sy, sx = size if isinstance(size, (tuple, list)) else (size, size)
     canvas = extract(img, y0, x0, (sy, sx), r, mode)[None]
+    if getattr(model, "desc_dim", 0):
+        # the 672-d multi-octave descriptor + the 192 thumbnail values at the output pixels
+        from . import descriptor as D
+        ctx = getattr(model, "desc_ctx", 0)
+        if ctx:
+            r2 = ctx // 2
+            canvas2 = extract(img, y0, x0, (sy, sx), r2, mode)[None]
+            cy, cx = canvas2.shape[-2:]
+            ys = torch.arange(r2, r2 + sy).repeat_interleave(sx)
+            xs = torch.arange(r2, r2 + sx).repeat(sy)
+        else:
+            canvas2 = canvas
+            cy, cx = canvas.shape[-2:]
+            bh, bw = cy - 240, cx - 240
+            ys = torch.arange(r, r + bh).repeat_interleave(bw)
+            xs = torch.arange(r, r + bw).repeat(bh)
+        pyr = D.build_pyramid(canvas2, mode)
+        desc = D.sample_exact(pyr, ys, xs, cy, cx, mode, torch.full((len(ys),), 0.5))
+        tv = _thumb(img, 8).reshape(1, -1).expand(desc.shape[0], -1)
+        model._desc = torch.cat([desc, tv], 1)
     out = model.predict(canvas)[0]
     if getattr(model, "valid_out", 0):
         return out[:, :sy, :sx]
@@ -262,5 +282,6 @@ def full_map(model, img, mode="circular", tile=512, rows=16, reset_global=True,
     if getattr(model, "descriptor_model", False):
         return _full_descriptor(model, img, mode, rows, hint=hint)
     return predict_full(model, img, mode, tile, reset_global)
+
 
 
