@@ -1,0 +1,20 @@
+{
+ "tag": "block_valid25m",
+ "model": "blockunet_valid",
+ "backend": "tinygrad-CL",
+ "crop": 320,
+ "bs": 4,
+ "pad": 16,
+ "budget": 25000000.0,
+ "lr": 0.003,
+ "lr_min": 0.0001,
+ "warmup": 0.05,
+ "clip": 1.0,
+ "loss": "mse",
+ "seed": 0,
+ "n_params": 189715,
+ "steps": 976,
+ "px_per_step": 25600,
+ "data": "C:\\Users\\wareya\\dev\\pbrnet4\\data",
+ "raw_head": false
+}

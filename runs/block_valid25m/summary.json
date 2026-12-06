@@ -1,0 +1,12 @@
+{
+ "tag": "block_valid25m",
+ "model": "blockunet",
+ "n_params": 189715,
+ "steps": 976,
+ "px_per_step": 25600,
+ "budget": 25000000.0,
+ "wall": 365.66549459984526,
+ "best_macro_mse": 0.03165587376780523,
+ "best_step": 976,
+ "backend": "tinygrad-CL"
+}

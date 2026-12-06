@@ -150,6 +150,8 @@ def main():
     ap.add_argument("--n_monitors", type=int, default=10)
     ap.add_argument("--raw_head", action="store_true",
                     help="feed the raw padded input to the 1x1 head (keeps per-image colour)")
+    ap.add_argument("--valid", action="store_true",
+                    help="train BlockUNetValid: valid convs, cropped skips, depthwise-separable")
     ap.add_argument("--limit_sets", type=int, default=0)
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--overfit", type=int, default=0,
@@ -166,7 +168,9 @@ def main():
     sets = splits["train"][: a.limit_sets] if a.limit_sets else splits["train"]
 
     # torch model: parameter shapes, initialisation and evaluation
-    tm = M.build("blockunet", raw_head=a.raw_head)
+    model_name = "blockunet_valid" if a.valid else "blockunet"
+    SKIPCROP = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
+    tm = M.build(model_name, raw_head=a.raw_head) if not a.valid else M.build(model_name)
     tm.train()
     sd, train_keys, run_keys, train0, run0 = make_sd(tm)
     SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
@@ -216,12 +220,56 @@ def main():
         off = (S - 240 - valid) // 2
         return y[:, :, 136 + off: 136 + off + valid, 136 + off: 136 + off + valid], stats
 
+    def net_valid(x, P):
+        stats = {}
+
+        def bn(y, key):
+            mu = y.mean(axis=(0, 2, 3), keepdim=True)
+            vb = y.var(axis=(0, 2, 3), keepdim=True, correction=0)
+            vu = y.var(axis=(0, 2, 3), keepdim=True, correction=1)
+            stats[key + ".running_mean"] = mu.reshape(-1)
+            stats[key + ".running_var"] = vu.reshape(-1)
+            return (y - mu) / (vb + 1e-5).sqrt() * P[key + ".weight"].reshape(1, -1, 1, 1) \
+                + P[key + ".bias"].reshape(1, -1, 1, 1)
+
+        def cv(x, name, stride=1):
+            y = x.conv2d(P[name + ".conv.weight"], stride=stride, padding=0)
+            return bn(y, name + ".bn").relu()
+
+        def dst(x, name, stride=1):
+            dw = P[name + ".dw.weight"]
+            y = x.conv2d(dw, stride=stride, padding=0, groups=dw.shape[0])
+            y = bn(y, name + ".bn1").relu()
+            y = bn(y.conv2d(P[name + ".pw.weight"], padding=0), name + ".bn2").relu()
+            return y
+
+        h0 = cv(x, "stem")
+        h1 = dst(dst(h0, "down1", 2), "e1")
+        h2 = dst(dst(h1, "down2", 2), "e2")
+        h3 = dst(dst(h2, "down3", 2), "e3")
+        h4 = dst(dst(h3, "down4", 2), "e4")
+        u = dst(h4, "down5", 2)
+        for lvl, skip in ((4, h4), (3, h3), (2, h2), (1, h1), (0, h0)):
+            n = 2 * u.shape[-1]
+            u = u.interpolate((n, n), mode="linear", align_corners=False)
+            d = SKIPCROP[lvl]
+            u = u.cat(skip[:, :, d: d + u.shape[-2], d: d + u.shape[-1]], dim=1)
+            u = cv(u, f"f{lvl}")
+            if lvl != 2:
+                u = dst(u, f"d{lvl}")
+        y = u.conv2d(P["head.weight"], padding=0) + P["head.bias"].reshape(1, -1, 1, 1)
+        off = (S - 240 - valid) // 2
+        return y[:, :, 62 + off: 62 + off + valid, 62 + off: 62 + off + valid], stats
+
+    def net_any(x, P):
+        return net_valid(x, P) if a.valid else net(x, P)
+
     r0 = Tensor(run0).realize()
 
     def train_step(x, y, step, wf, mf, vf, rf):
         P = flat.unpack(wf)
         R = rflat.unpack(rf)
-        out, stats = net(x, P)
+        out, stats = net_any(x, P)
         loss = (out - y).square().mean()
         W = [P[k] for k in train_keys]
         for w in W:
@@ -242,7 +290,7 @@ def main():
         rng = np.random.default_rng(0)
         xnp = rng.random((2, 3, S, S), dtype=np.float32)
         P = flat.unpack(Tensor(train0).realize())
-        out_tg, _ = net(Tensor(xnp), P)
+        out_tg, _ = net_any(Tensor(xnp), P)
         tm.load_state_dict(sd)
         tm.pad_mode = "constant"
         tm.train()
@@ -288,7 +336,7 @@ def main():
 
     run = RUNS / a.tag
     run.mkdir(parents=True, exist_ok=True)
-    cfg = dict(tag=a.tag, model="blockunet", backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop,
+    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop,
                bs=a.bs, pad=a.pad, budget=a.budget, lr=a.lr, lr_min=a.lr_min, warmup=a.warmup,
                clip=a.clip, loss="mse", seed=a.seed, n_params=n_params, steps=steps,
                px_per_step=px_per_step, data=str(DT.DATA), raw_head=a.raw_head)
@@ -303,7 +351,7 @@ def main():
     rf = r0
     best = (1e9, None, 0)
     curve = []
-    tm_eval = M.build("blockunet", raw_head=a.raw_head)
+    tm_eval = M.build(model_name) if a.valid else M.build(model_name, raw_head=a.raw_head)
     t0 = time.perf_counter()
     with Context(TRAINING=1):
         for s in range(steps):
@@ -352,3 +400,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

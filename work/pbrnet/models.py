@@ -1494,6 +1494,133 @@ class PixelCtx(Base):
 
 
 # --------------------------------------------------------------------------- E: block unet
+class ConvV(nn.Module):
+    """Valid (unpadded) k x k conv + BatchNorm (+ ReLU).  Every conv shrinks the map."""
+
+    def __init__(self, cin, cout, k=3, act=True, stride=1):
+        super().__init__()
+        self.conv = nn.Conv2d(cin, cout, k, stride=stride, bias=False)
+        self.bn = nn.BatchNorm2d(cout)
+        self.act = act
+
+    def forward(self, x):
+        y = self.bn(self.conv(x))
+        return F.relu(y, inplace=True) if self.act else y
+
+
+class DSV(nn.Module):
+    """Valid depthwise 3x3 + pointwise 1x1, each with BatchNorm + ReLU.
+
+    A dense conv2d over (H,W,C) is a 3-dimensional operation; factoring it into a per-channel
+    spatial gather (depthwise) and a channel gather (pointwise) is what lets a deep U-Net fit in
+    200k weights.  Both parts are valid, so the map shrinks by 2 in each 3x3.
+    """
+
+    def __init__(self, cin, cout, stride=1, act=True):
+        super().__init__()
+        self.dw = nn.Conv2d(cin, cin, 3, stride=stride, groups=cin, bias=False)
+        self.bn1 = nn.BatchNorm2d(cin)
+        self.pw = nn.Conv2d(cin, cout, 1, bias=False)
+        self.bn2 = nn.BatchNorm2d(cout)
+        self.act = act
+
+    def forward(self, x):
+        x = self.bn1(self.dw(x))
+        x = F.relu(x, inplace=True) if self.act else x
+        x = self.bn2(self.pw(x))
+        return F.relu(x, inplace=True) if self.act else x
+
+
+class BlockUNetValid(Base):
+    """A valid-conv U-Net with cropped skips, sized so a block of k pixels needs k + 240 input px.
+
+    Every conv is valid, so every map shrinks; each decoder level upsamples by 2, crops the
+    matching encoder skip to the decoder's size and offset, concatenates, and runs a 1x1 fuse plus
+    a depthwise-separable 3x3 block.  The skip crop starts are fixed by the op sequence and do not
+    depend on the input size: level 4 (1/16) 0, level 3 (1/8) 4, level 2 (1/4) 12, level 1 (1/2)
+    26, level 0 (1/1) 56.
+
+    With channels (40, 56, 72, 88, 104, 104) the nominal support is 241 px.  A 16-pixel block
+    therefore needs 16 + 240 = 256 input pixels; the block is cells 62..77 of the 1:1 valid output
+    map.  For an arbitrary block k the input is k + 240 and the crop is [62 : 62 + k].
+    """
+
+    radius = 120
+    valid_out = 240
+    mul = 32
+    start = 62
+    skip_crop = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
+    pad_mode = "circular"
+
+    def __init__(self, ch=(48, 64, 80, 96, 112, 112)):
+        super().__init__()
+        self.ch = tuple(ch)
+        c0, c1, c2, c3, c4, c5 = ch
+        self.stem = ConvV(3, c0)
+        self.down1 = DSV(c0, c1, stride=2)
+        self.e1 = DSV(c1, c1)
+        self.down2 = DSV(c1, c2, stride=2)
+        self.e2 = DSV(c2, c2)
+        self.down3 = DSV(c2, c3, stride=2)
+        self.e3 = DSV(c3, c3)
+        self.down4 = DSV(c3, c4, stride=2)
+        self.e4 = DSV(c4, c4)
+        self.down5 = DSV(c4, c5, stride=2)
+        self.f4 = ConvV(c5 + c4, c4, k=1)
+        self.d4 = DSV(c4, c4)
+        self.f3 = ConvV(c4 + c3, c3, k=1)
+        self.d3 = DSV(c3, c3)
+        self.f2 = ConvV(c3 + c2, c2, k=1)
+        self.f1 = ConvV(c2 + c1, c1, k=1)
+        self.d1 = DSV(c1, c1)
+        self.f0 = ConvV(c1 + c0, c0, k=1)
+        self.d0 = DSV(c0, c0)
+        self.head = nn.Conv2d(c0, 3, 1)
+
+    @staticmethod
+    def _pad_to(x, mul, mode):
+        ph = (-x.shape[-2]) % mul
+        pw = (-x.shape[-1]) % mul
+        if ph or pw:
+            x = F.pad(x, (0, pw, 0, ph), mode=mode)
+        return x
+
+    @staticmethod
+    def _up(u):
+        return F.interpolate(u, scale_factor=2, mode="bilinear", align_corners=False)
+
+    def forward(self, x, thumb=None):
+        mode = self.pad_mode
+        H, W = x.shape[-2:]
+        if H < 2 * self.radius + 1 or W < 2 * self.radius + 1:
+            raise ValueError(f"{type(self).__name__} needs at least 241x241 input, got {H}x{W}")
+        x = self._pad_to(x, self.mul, mode)
+        h0 = self.stem(x)
+        h1 = self.e1(self.down1(h0))
+        h2 = self.e2(self.down2(h1))
+        h3 = self.e3(self.down3(h2))
+        h4 = self.e4(self.down4(h3))
+        u = self.down5(h4)
+        u = self._up(u)
+        d = self.skip_crop[4]
+        u = self.d4(self.f4(torch.cat([u, h4[..., d : d + u.shape[-2], d : d + u.shape[-1]]], 1)))
+        u = self._up(u)
+        d = self.skip_crop[3]
+        u = self.d3(self.f3(torch.cat([u, h3[..., d : d + u.shape[-2], d : d + u.shape[-1]]], 1)))
+        u = self._up(u)
+        d = self.skip_crop[2]
+        u = self.f2(torch.cat([u, h2[..., d : d + u.shape[-2], d : d + u.shape[-1]]], 1))
+        u = self._up(u)
+        d = self.skip_crop[1]
+        u = self.d1(self.f1(torch.cat([u, h1[..., d : d + u.shape[-2], d : d + u.shape[-1]]], 1)))
+        u = self._up(u)
+        d = self.skip_crop[0]
+        u = self.d0(self.f0(torch.cat([u, h0[..., d : d + u.shape[-2], d : d + u.shape[-1]]], 1)))
+        y = self.head(u)
+        s = self.start
+        return y[..., s : s + H - 240, s : s + W - 240]
+
+
 class BlockUNet(Base):
     """Fully convolutional U-Net whose every output pixel sees a 241x241 window.
 
@@ -1652,6 +1779,7 @@ REGISTRY = {
     "descrconvgategate": DescrConvGateStatClass,
     "descrconvgatemetal": DescrConvGateStatMetal,
     "blockunet": BlockUNet,
+    "blockunet_valid": BlockUNetValid,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,
@@ -1661,6 +1789,9 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
+
+
 
 
 
