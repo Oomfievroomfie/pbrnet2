@@ -3340,3 +3340,45 @@ work/canary_background.py            # predicted background level against the ca
 Raw logs: `runs/<tag>/{config,log,curve,summary}.json`, `runs/final_results.json`,
 `runs/boundary_r7_*.json`, `runs/inference_cost.json`, `runs/reference_points.json`,
 `runs/qual_metrics.txt`, `outputs_r7/*.png`, `look/*.png` (GT-vs-prediction and per-pixel error sheets).
+
+## 8.36 The descriptor block - the best under-200k model is still the descriptor+gate one
+
+The block U-Net's ceiling (§8.35) is the feature set, not the spatial operator.  The
+next version drops the image backbone entirely: `DescrBlock` takes the fixed,
+per-pixel 891-d feature set (672-d multi-octave descriptor + 27 chroma + 192-d
+thumbnail) for a 16x16 output block, computed on the fly for randomly sampled
+regions (no pre-extracted pool), runs it through a 891+48 -> 128 -> 64 trunk (the
+48 are the 9x9 local operator's c1/c2/tex/gavg, §8.27), and then two 3x3 convs on
+the 16x16 grid plus a thumbnail-driven metalness gate.  185 296 params, no
+downsampling bottleneck anywhere.
+
+The descriptor sampling position was wrong in every earlier descriptor arm of the
+block trainer: the features came from the model's output-map index (crop index
+62 + off) instead of the output pixels themselves (crop index 120 + off), a 58-px
+shift.  Correcting it moved the 5 M-px conv-mid arm from 0.02844 to 0.02826.
+
+25 M supervised px, 6 103 steps, dev/hold mean MSE:
+
+| model | params | dev | hold | monitor |
+|---|---:|---:|---:|---:|
+| `descrblock_gate25m` (local + gate) | 185 296 | 0.03689 | 0.03657 | 0.02944 |
+| `descrblock25m` (no local, no gate) | 171 251 | 0.03758 | 0.03747 | 0.02541 |
+| **block U-Net** (§8.35) | 189 715 | **0.03209** | **0.03161** | **0.02557** |
+| `msunet` (previous conv baseline) | 198 011 | 0.03438 | 0.03398 | 0.02895 |
+| `descrnet` (descriptor model, same budget) | 166 531 | 0.01723 | 0.01673 | 0.01065 |
+| `r51_1b` (descriptor+gate, 960 M px) | 196 808 | 0.00518 | 0.00504 | - |
+
+The best *new* architecture at the same budget is therefore still the block U-Net
+(0.0321/0.0316), which also beats the previous conv baseline `msunet`; the
+descriptor block does not beat it on dev/hold even though its monitor was close.
+The metalness channel is what sinks it (MSE 0.062-0.065 against 0.051 for the block
+U-Net and 0.023 for the descriptor models); the thumbnail gate helps a little
+(0.0652 -> 0.0621 on dev) but not enough.
+
+The best under-200k model overall remains the descriptor+gate family: `r51_1b`
+196 808 params at dev/hold 0.00518/0.00504, which is the 960 M-px shipping model and
+predates this work.  At the same 25 M-px budget the descriptor model (`descrnet`,
+166 531) reaches 0.0172/0.0167, 1.87x better than the best new block model.  Neither
+the block U-Net nor the descriptor block closes that gap, with or without the
+on-the-fly regions, the local operator, the gate, the mid-level descriptor, the
+input bands or the extra updates.

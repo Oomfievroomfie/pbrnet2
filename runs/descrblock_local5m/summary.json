@@ -1,0 +1,12 @@
+{
+ "tag": "descrblock_local5m",
+ "model": "blockunet",
+ "n_params": 179087,
+ "steps": 1220,
+ "px_per_step": 4096,
+ "budget": 5000000.0,
+ "wall": 512.5790049000643,
+ "best_macro_mse": 0.027715895101677133,
+ "best_step": 915,
+ "backend": "tinygrad-CL"
+}
