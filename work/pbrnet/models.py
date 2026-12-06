@@ -1540,7 +1540,7 @@ class BlockUNetValid(Base):
     depend on the input size: level 4 (1/16) 0, level 3 (1/8) 4, level 2 (1/4) 12, level 1 (1/2)
     26, level 0 (1/1) 56.
 
-    With channels (40, 56, 72, 88, 104, 104) the nominal support is 241 px.  A 16-pixel block
+    With channels (48, 64, 80, 96, 112, 112) the nominal support is 241 px.  A 16-pixel block
     therefore needs 16 + 240 = 256 input pixels; the block is cells 62..77 of the 1:1 valid output
     map.  For an arbitrary block k the input is k + 240 and the crop is [62 : 62 + k].
     """
@@ -1789,6 +1789,7 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
 
 
 
