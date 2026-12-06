@@ -3117,6 +3117,10 @@ The first four block runs were starved of *updates*, not data: 25 M supervised p
 
 Giving the block U-Net the descriptor's multi-scale family explicitly - five box-pooled copies of the block as extra input channels, 194 899 params - was worse at the same 5 M px (monitor 0.03003 at 2.5 M against 0.02881 without), so the bands were not kept and the default input is raw RGB.
 
+The on-the-fly descriptor branch was the next attempt: the 672-d descriptor for the block's own output pixels, computed per crop with no pre-extracted pool, plus the 192 thumbnail values, through a 96-unit MLP added to the conv output (`--desc`, 183 942 params). At 5 M px it reached monitor 0.02926 with the block as the descriptor context and 0.02938 with a 512-px context, against 0.02845 for the conv path alone at the same step count. A 25 M-px run was behind on every monitor (0.03275 at 4.17 M against 0.03089) and was stopped. Computing the descriptor per crop costs ~9.5 ms a crop and does not slow the step materially; the descriptor itself is not the missing piece at this budget.
+
+For reference, the best working model under the same 200k budget is the descriptor+gate family at 196 808 params (`r51_1b`, dev/hold 0.00518/0.00504); the block U-Net's 0.032 is not in that class, and neither the extra updates, the bands, the statistics head, nor the on-the-fly descriptor closed the gap.
+
 The maps are no longer flat at low frequency only: on `Wood060` the valid/6 103-step model now traces the wood grain (faintly) and its roughness/AO/metalness MAE is 0.074/0.036/0.009, against the descriptor's 0.115/0.025/0.117; its within-image roughness std is 0.012 against the target's 0.100, so it is still much too smooth. `DiamondPlate009` is still a flat field with no diamond pattern and metalness MAE 0.040 against the descriptor's 0.024. The model is trainable and useful at this budget, but it is not yet at the descriptor's level.
 
 **Side by side with a descriptor model**, 256-px centre crops, `runs/compare_Wood060_1K.png` and
