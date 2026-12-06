@@ -3064,6 +3064,12 @@ because the best monitor was the final step.
 
 ### 8.35 A block U-Net with a 241-pixel receptive field
 
+
+The block-U-Net and descriptor-block runs are archived under experiments/block_unet/
+(they are not the shipping model); 
+uns/ holds the shipping runs, the best being
+
+uns/r51_1b.  The experiment README lists every arm and its numbers.
 `BlockUNetValid` (`work/pbrnet/models.py`) is the submitted U-Net: five levels, every convolution
 valid (no padding), downsamplings 3x3 stride-2, upsamplings bilinear 2x, and at each decoder level
 the matching encoder skip is cropped to the decoder feature's size and offset, concatenated, and
@@ -3363,7 +3369,7 @@ shift.  Correcting it moved the 5 M-px conv-mid arm from 0.02844 to 0.02826.
 |---|---:|---:|---:|---:|
 | `descrblock_gate25m` (local + gate) | 185 296 | 0.03695 | 0.03663 | 0.02944 |
 | `descrblock25m` (no local, no gate) | 171 251 | 0.03762 | 0.03751 | 0.02541 |
-| **block U-Net** (§8.35) | 189 715 | **0.03209** | **0.03161** | **0.02557** |
+| **block U-Net** (§8.35) | 189 715 | **0.03213** | **0.03166** | **0.02557** |
 | `msunet` (previous conv baseline) | 198 011 | 0.03438 | 0.03398 | 0.02895 |
 | `descrnet` (descriptor model, same budget) | 166 531 | 0.01723 | 0.01673 | 0.01065 |
 | `r51_1b` (descriptor+gate, 960 M px) | 196 808 | 0.00518 | 0.00504 | - |
