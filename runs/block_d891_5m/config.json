@@ -20,5 +20,13 @@
  "steps": 1220,
  "px_per_step": 4096,
  "data": "C:\\Users\\wareya\\dev\\pbrnet4\\data",
- "raw_head": false
+ "raw_head": false,
+ "ch": [
+  32,
+  44,
+  56,
+  68,
+  80,
+  80
+ ]
 }
