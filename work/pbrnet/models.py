@@ -1805,28 +1805,63 @@ class DescrBlock(Base):
     desc_ctx = 0
     pad_mode = "circular"
 
-    def __init__(self, h1=128, h2=64, hc=48):
+    gate_shift = -0.5
+
+    def __init__(self, h1=128, h2=64, hc=48, local=True, lhid=12, gate=True):
         super().__init__()
-        self.t1 = nn.Linear(891, h1)
+        self.local = local
+        self.lhid = lhid
+        if local:
+            self.l1 = nn.Conv2d(3, lhid, 3)
+            self.lb1 = nn.BatchNorm2d(lhid)
+            self.l2 = nn.Conv2d(lhid, lhid, 3)
+            self.lb2 = nn.BatchNorm2d(lhid)
+            self.t1 = nn.Linear(891 + 4 * lhid, h1)
+        else:
+            self.t1 = nn.Linear(891, h1)
         self.t2 = nn.Linear(h1, h2)
         self.c1 = nn.Conv2d(h2, hc, 3, padding=1)
         self.b1 = nn.BatchNorm2d(hc)
         self.c2 = nn.Conv2d(hc, hc, 3, padding=1)
         self.b2 = nn.BatchNorm2d(hc)
         self.head = nn.Conv2d(hc, 3, 1)
+        self.gate = gate
+        if gate:
+            self.g1 = nn.Linear(192, 32)
+            self.g2 = nn.Linear(32, 1)
+            nn.init.zeros_(self.g2.weight)
+            nn.init.constant_(self.g2.bias, 2.0)
 
     def forward(self, x, thumb=None):
         d = getattr(self, "_desc", None)
         if d is None:
             raise RuntimeError("DescrBlock needs _desc")
+        d0 = d
         bh, bw = x.shape[-2] - 240, x.shape[-1] - 240
         B = x.shape[0]
+        if self.local:
+            g = d[:, 3:246].reshape(-1, 81, 3).permute(0, 2, 1).reshape(-1, 3, 9, 9)
+            h1 = F.relu(self.lb1(self.l1(g)))
+            c1 = h1[:, :, 3, 3]
+            if self.training:
+                c2 = F.relu(self.lb2(self.l2(h1)))[:, :, 2, 2]
+            else:
+                center = h1[:, :, 2:5, 2:5].reshape(len(h1), -1)
+                c2 = F.linear(center, self.l2.weight.flatten(1))
+                c2 = F.relu(self.lb2(c2[:, :, None, None]))[:, :, 0, 0]
+            tex = (h1 - c1[:, :, None, None]).abs().mean((2, 3))
+            gavg = h1.mean((2, 3))
+            d = torch.cat([d, c1, c2, tex, gavg], 1)
         z = F.relu(self.t1(d))
         z = F.relu(self.t2(z))
         z = z.reshape(B, bh, bw, -1).permute(0, 3, 1, 2)
         z = F.relu(self.b1(self.c1(z)))
         z = F.relu(self.b2(self.c2(z)))
-        return self.head(z)
+        y = self.head(z)
+        if self.gate:
+            g = torch.sigmoid(self.g2(F.relu(self.g1(d0[:, 699:]))) + self.gate_shift)
+            y = torch.cat([y[:, :2], y[:, 2:3] * g.reshape(B, 1, bh, bw)], 1)
+        return y
 
 
 REGISTRY = {
@@ -1888,6 +1923,11 @@ REGISTRY = {
 
 def build(name, **kw):
     return REGISTRY[name](**kw)
+
+
+
+
+
 
 
 

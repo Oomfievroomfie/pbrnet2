@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 def build(cfg, state=None):
     kw = {}
-    if cfg.get("ch"):
+    if cfg.get("ch") and cfg.get("model") == "blockunet_valid":
         kw["ch"] = tuple(cfg["ch"])
     if cfg.get("gdim") is not None:
         kw["gdim"] = cfg["gdim"]
@@ -21,6 +21,9 @@ def build(cfg, state=None):
         kw["bands"] = cfg["bands"]
     if cfg.get("model") == "blockunet_valid" and cfg.get("stats"):
         kw["stats"] = True
+    if cfg.get("model") == "descrblock":
+        kw["local"] = cfg.get("local", True)
+        kw["gate"] = cfg.get("gate", True)
     if cfg.get("model") == "blockunet_valid" and cfg.get("desc"):
         kw["desc"] = True
     cls = M.REGISTRY[cfg["model"]]
@@ -37,6 +40,8 @@ def load_run(tag, which="best"):
     model.load_state_dict(state)
     model.eval()
     return model, cfg
+
+
 
 
 

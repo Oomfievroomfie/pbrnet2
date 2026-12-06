@@ -187,6 +187,10 @@ def main():
                     help="672-d multi-octave descriptor MLP beside the conv path")
     ap.add_argument("--ch", default="48,64,80,96,112,112",
                     help="encoder/decoder channel tuple")
+    ap.add_argument("--no_gate", action="store_true",
+                    help="DescrBlock without the thumbnail metalness gate")
+    ap.add_argument("--no_local", action="store_true",
+                    help="DescrBlock without the 9x9 local operator")
     ap.add_argument("--descblock", action="store_true",
                     help="train DescrBlock: descriptor features + shallow conv on the 16x16 grid")
     ap.add_argument("--desc_mid", action="store_true",
@@ -216,7 +220,7 @@ def main():
     model_name = "descrblock" if a.descblock else ("blockunet_valid" if a.valid else "blockunet")
     SKIPCROP = {4: 0, 3: 4, 2: 12, 1: 26, 0: 56}
     ch = tuple(int(x) for x in a.ch.split(","))
-    tm = M.build("descrblock") if a.descblock else (M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head))
+    tm = M.build("descrblock", local=not a.no_local, gate=not a.no_gate) if a.descblock else (M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head))
     tm.train()
     sd, train_keys, run_keys, train0, run0 = make_sd(tm)
     SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
@@ -345,12 +349,27 @@ def main():
 
         nb = x.shape[0]
         bh, bw = x.shape[-2] - 240, x.shape[-1] - 240
+        d0 = descf
+        if not a.no_local:
+            npix = descf.shape[0]
+            g = descf[:, 3:246].reshape(npix, 81, 3).permute(0, 2, 1).reshape(npix, 3, 9, 9)
+            h1 = bn(g.conv2d(P["l1.weight"]), "lb1").relu()
+            c1v = h1[:, :, 3, 3]
+            h2 = bn(h1.conv2d(P["l2.weight"]), "lb2").relu()
+            c2v = h2[:, :, 2, 2]
+            tex = (h1 - c1v.reshape(npix, -1, 1, 1)).abs().mean(axis=(2, 3))
+            gavg = h1.mean(axis=(2, 3))
+            descf = Tensor.cat(descf, c1v, c2v, tex, gavg, dim=1)
         z = (descf @ P["t1.weight"].T + P["t1.bias"]).relu()
         z = (z @ P["t2.weight"].T + P["t2.bias"]).relu()
         z = z.reshape(nb, bh, bw, 64).permute(0, 3, 1, 2)
         z = bn(z.conv2d(P["c1.weight"], padding=1) + P["c1.bias"].reshape(1, -1, 1, 1), "b1").relu()
         z = bn(z.conv2d(P["c2.weight"], padding=1) + P["c2.bias"].reshape(1, -1, 1, 1), "b2").relu()
         y = z.conv2d(P["head.weight"], padding=0) + P["head.bias"].reshape(1, -1, 1, 1)
+        if not a.no_gate:
+            g = (d0[:, 699:] @ P["g1.weight"].T + P["g1.bias"]).relu()
+            g = (g @ P["g2.weight"].T + P["g2.bias"] - 0.5).sigmoid()
+            y = Tensor.cat(y[:, :2], y[:, 2:3] * g.reshape(nb, 1, bh, bw), dim=1)
         return y, stats
 
     def net_any(x, P, descf):
@@ -437,7 +456,7 @@ def main():
 
     run = RUNS / a.tag
     run.mkdir(parents=True, exist_ok=True)
-    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid, ch=list(ch),
+    cfg = dict(tag=a.tag, model=model_name, backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop, bands=a.bands, stats=a.stats, desc=a.desc, desc_ctx=a.desc_ctx, desc_mid=a.desc_mid, ch=list(ch), local=(not a.no_local), gate=(not a.no_gate),
                bs=a.bs, pad=a.pad, budget=a.budget, lr=a.lr, lr_min=a.lr_min, warmup=a.warmup,
                clip=a.clip, loss="mse", seed=a.seed, n_params=n_params, steps=steps,
                px_per_step=px_per_step, data=str(DT.DATA), raw_head=a.raw_head)
@@ -482,7 +501,7 @@ def main():
         return
     best = (1e9, None, 0)
     curve = []
-    tm_eval = M.build("descrblock") if a.descblock else (M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc,
+    tm_eval = M.build("descrblock", local=not a.no_local, gate=not a.no_gate) if a.descblock else (M.build(model_name, ch=ch, bands=a.bands, stats=a.stats, desc=a.desc,
                       desc_ctx=a.desc_ctx, desc_mid=a.desc_mid) if a.valid else M.build(model_name, raw_head=a.raw_head))
     t0 = time.perf_counter()
     with Context(TRAINING=1):
@@ -543,6 +562,12 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
 
 
 
