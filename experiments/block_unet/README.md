@@ -50,3 +50,17 @@ they are not part of the shipping model. The training and inspection scripts are
 `work/`: `tg_block.py` (trainer), `check_validunet.py` / `check_blockunet.py`
 (geometry checks), `compare_block.py` (side-by-side renders), `canary_block.py`
 (memorisation canary), `final_table.py` (this table's numbers).
+
+`runs.load_run("<tag>")` only searches `runs/`, so the moved tags need the explicit
+path:
+
+```python
+import json, torch, sys
+from pathlib import Path
+sys.path.insert(0, "work")
+from pbrnet import runs as R
+
+d = Path("experiments/block_unet/runs/block_steps25m")
+m = R.build(json.loads((d / "config.json").read_text()))
+m.load_state_dict(torch.load(d / "best.pt", map_location="cpu"))
+```
