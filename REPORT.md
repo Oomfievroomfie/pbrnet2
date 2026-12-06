@@ -3122,6 +3122,24 @@ plus blob edges. 100 M supervised px improved the same-padded monitor by 0.0005 
 the maps. Four times the steps, sixteen times the input compute, and no better than `msunet` at the
 same supervised budget is the result.
 
+**Side by side with a descriptor model**, 256-px centre crops, `runs/compare_Wood060_1K.png` and
+`runs/compare_DiamondPlate009_1K.png` (albedo | GT | block pred | block 4x error | `th8_ship` pred |
+`th8_ship` 4x error). The per-channel MAE and the images say the same thing: the block model's maps
+are plausible at low frequency and empty at the texture's own scale, and it does not find metalness.
+
+| crop | model | MAE r / a / m | within-image std r (target) |
+|---|---|---|---|
+| `Wood060` | block | 0.088 / 0.052 / 0.054 | 0.026 (0.100) |
+| `Wood060` | `th8_ship` | 0.115 / **0.025** / 0.117 | 0.071 (0.100) |
+| `DiamondPlate009` | block | 0.109 / 0.039 / 0.106 | 0.019 (0.094) |
+| `DiamondPlate009` | `th8_ship` | 0.103 / 0.043 / **0.024** | 0.050 (0.094) |
+
+The block's roughness is a little better on the wood and its metalness is wrong on both (the diamond
+plate is metal and it predicts a dielectric level). The crop comparison is generous to the block
+model: the descriptor model is given the *crop's* thumbnail here, while its normal path uses the
+whole image's; on the full protocol (whole-set thumbnail) `th8_ship` is at dev/hold 0.0072/0.0069
+against the block's 0.0367/0.0360. So: not plausible, and not close.
+
 **Canary.** `work/canary_block.py`, background level in the shared black-albedo region:
 
 | model | pred BP1 rough / AO | pred BP3 rough / AO | gap, against target -0.390 / +0.417 |
