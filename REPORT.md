@@ -3361,8 +3361,8 @@ shift.  Correcting it moved the 5 M-px conv-mid arm from 0.02844 to 0.02826.
 
 | model | params | dev | hold | monitor |
 |---|---:|---:|---:|---:|
-| `descrblock_gate25m` (local + gate) | 185 296 | 0.03689 | 0.03657 | 0.02944 |
-| `descrblock25m` (no local, no gate) | 171 251 | 0.03758 | 0.03747 | 0.02541 |
+| `descrblock_gate25m` (local + gate) | 185 296 | 0.03695 | 0.03663 | 0.02944 |
+| `descrblock25m` (no local, no gate) | 171 251 | 0.03762 | 0.03751 | 0.02541 |
 | **block U-Net** (§8.35) | 189 715 | **0.03209** | **0.03161** | **0.02557** |
 | `msunet` (previous conv baseline) | 198 011 | 0.03438 | 0.03398 | 0.02895 |
 | `descrnet` (descriptor model, same budget) | 166 531 | 0.01723 | 0.01673 | 0.01065 |
@@ -3382,3 +3382,4 @@ predates this work.  At the same 25 M-px budget the descriptor model (`descrnet`
 the block U-Net nor the descriptor block closes that gap, with or without the
 on-the-fly regions, the local operator, the gate, the mid-level descriptor, the
 input bands or the extra updates.
+
