@@ -3106,44 +3106,39 @@ costs 16 input pixels, so 25 M supervised px is 400 M input px, 16x the input co
 |---|---:|---:|---:|---:|---:|---:|
 | `msunet` (8.2/3) | 25 M | 6 103 | 173 s | 0.02895 | 0.03438 | 0.03398 |
 | `descrnet` (8.2/3) | 25 M | 24 414 | 296 s | 0.01065 | 0.01723 | 0.01673 |
-| **`block_valid25m`** (valid convs, cropped skips, depthwise-separable) | 25 M | 976 | 366 s | 0.03166 | **0.03665** | **0.03604** |
+| `block_valid25m` (80x80 out per 320 crop, 976 updates) | 25 M | 976 | 366 s | 0.03166 | 0.03665 | 0.03604 |
+| `block_valid_steps` (16x16 out per 256 crop, 1 220 updates) | 5 M | 1 220 | 605 s | 0.02845 | 0.03381 | 0.03316 |
+| **`block_steps25m`** (16x16 out per 256 crop, 6 103 updates) | 25 M | 6 103 | 2 305 s | **0.02557** | **0.03209** | **0.03161** |
 | `block_tg25m` (same-padded first implementation) | 25 M | 976 | 243 s | 0.03134 | 0.03684 | 0.03615 |
 | `block_tg100m` (same-padded) | 100 M | 3 906 | 823 s | 0.03085 | 0.03723 | 0.03658 |
 | `block_raw25m` (same-padded, raw-colour head) | 25 M | 976 | 305 s | 0.03138 | 0.03717 | 0.03632 |
 
-The submitted model is trainable - it overfits one batch from 0.60 to 0.0013 in 40 steps, and the
-tinygrad trainer reproduces that - but at this budget it lands at the conv family's level, behind
-`msunet` and far behind the descriptor models. The same-padded runs produced nearly flat maps (on
-`Wood060` the predicted roughness/AO/metalness within-image standard deviation was
-0.0056/0.0030/0.0030 against target 0.1001/0.0620/0.0, and the model learned the global channel means
-rather than the per-image ones). The valid depthwise-separable run is not flat but wrong at the wrong
-scale: on `Wood060` it hallucinates 50-100 px blobs instead of the grain; the 4x error panel is grain
-plus blob edges. 100 M supervised px improved the same-padded monitor by 0.0005 and did not change
-the maps. Four times the steps, sixteen times the input compute, and no better than `msunet` at the
-same supervised budget is the result.
+The first four block runs were starved of *updates*, not data: 25 M supervised px at 80x80 outputs per 320 crop is 976 steps, and the 100 M run is still only 3 906. The 16x16 output per 256 crop is the recipe that works - the same 25 M px is 6 103 steps - and it moves the monitor from 0.0313 to 0.0256 and dev/hold from 0.0367/0.0361 to 0.0321/0.0316, better than `msunet` at the same supervised budget. The 5 M-px run reached 0.0284 in 1 220 updates, so the improvement is the update count, not the extra pixels.
+
+The maps are no longer flat at low frequency only: on `Wood060` the valid/6 103-step model now traces the wood grain (faintly) and its roughness/AO/metalness MAE is 0.074/0.036/0.009, against the descriptor's 0.115/0.025/0.117; its within-image roughness std is 0.012 against the target's 0.100, so it is still much too smooth. `DiamondPlate009` is still a flat field with no diamond pattern and metalness MAE 0.040 against the descriptor's 0.024. The model is trainable and useful at this budget, but it is not yet at the descriptor's level.
 
 **Side by side with a descriptor model**, 256-px centre crops, `runs/compare_Wood060_1K.png` and
 `runs/compare_DiamondPlate009_1K.png` (albedo | GT | block pred | block 4x error | `th8_ship` pred |
-`th8_ship` 4x error). The per-channel MAE and the images say the same thing: the block model's maps
-are plausible at low frequency and empty at the texture's own scale, and it does not find metalness.
+`th8_ship` 4x error), both from the 6 103-step valid model:
 
 | crop | model | MAE r / a / m | within-image std r (target) |
 |---|---|---|---|
-| `Wood060` | block | 0.088 / 0.052 / 0.054 | 0.026 (0.100) |
-| `Wood060` | `th8_ship` | 0.115 / **0.025** / 0.117 | 0.071 (0.100) |
-| `DiamondPlate009` | block | 0.109 / 0.039 / 0.106 | 0.019 (0.094) |
-| `DiamondPlate009` | `th8_ship` | 0.103 / 0.043 / **0.024** | 0.050 (0.094) |
+| `Wood060` | block | **0.074** / 0.036 / **0.009** | 0.012 (0.100) |
+| `Wood060` | `th8_ship` | 0.115 / **0.025** / 0.117 | **0.071** (0.100) |
+| `DiamondPlate009` | block | 0.119 / 0.041 / 0.040 | 0.016 (0.094) |
+| `DiamondPlate009` | `th8_ship` | 0.103 / 0.043 / **0.024** | **0.050** (0.094) |
 
-The block's roughness is a little better on the wood and its metalness is wrong on both (the diamond
-plate is metal and it predicts a dielectric level). The crop comparison is generous to the block
-model: the descriptor model is given the *crop's* thumbnail here, while its normal path uses the
-whole image's; on the full protocol (whole-set thumbnail) `th8_ship` is at dev/hold 0.0072/0.0069
-against the block's 0.0367/0.0360. So: not plausible, and not close.
+The block model finds the wood grain and the non-metal level, but it is smoother than the target and
+it does not find the diamond plate's relief. The descriptor model has the larger within-image spread
+on both and the right metalness level on the plate. The crop comparison is generous to the block
+model (the descriptor is given the crop's thumbnail here; its normal path uses the whole image's); on
+the full protocol `th8_ship` is at dev/hold 0.0072/0.0069 against the block's 0.0321/0.0316.
 
 **Canary.** `work/canary_block.py`, background level in the shared black-albedo region:
 
 | model | pred BP1 rough / AO | pred BP3 rough / AO | gap, against target -0.390 / +0.417 |
 |---|---|---|---|
+| **`block_steps25m`** | 0.707 / 0.883 | 0.708 / 0.884 | -0.001 / -0.001 |
 | `block_valid25m` | 0.697 / 0.867 | 0.698 / 0.863 | -0.002 / +0.004 |
 | `block_tg25m` | 0.658 / 0.915 | 0.659 / 0.915 | -0.001 / +0.000 |
 
@@ -3160,7 +3155,7 @@ gap is three orders of magnitude below the target crossing.
 | `descrglobal` (descriptor + 54-number whole-texture octave fingerprint) | consistently a little worse than `descrnet` (monitor 0.01086 vs 0.01065; holdout mean MSE 0.01727 vs 0.01674) | the fingerprint lets the model key on texture identity and memorise per-texture means. A non-leaky feature can still be a shortcut |
 | `pixctx` (5x5 patch + box blur + GlobalView) | dev mean MSE 0.0312 at 8 M px vs `pyrconv` 0.0288 and `descrnet` 0.0249; dropped | a 5x5 patch plus blur is not enough local evidence and a pointwise MLP cannot couple neighbours |
 | `msunet` with batch 1 (to step-match 24 414 steps) | diverged to NaN within 10 k steps | BatchNorm over 2x2 feature maps sees 4 elements per channel. Batch 4 with 32x32 crops was the smallest stable setting |
-| `BlockUNet` / `BlockUNetValid` (5-stage valid U-Net, 241-px RF) at 25 M and 100 M supervised px | same-padded: dev/hold mean MSE 0.0368/0.0362, within-image roughness std 0.004-0.006 against 0.10; valid, depthwise-separable: 0.0367/0.0360 with 50-100 px blobs on `Wood060`; 100 M px: 0.0372/0.0366; metalness MAE 0.12-0.14 in every arm | the block contract costs 16 input pixels per supervised pixel, so 25 M supervised px is 976 steps; neither more steps (100 M px = 3 906) nor a valid-conv/depthwise architecture moved the result, and feeding raw colour to the head did not either |
+| `BlockUNet` / `BlockUNetValid` (5-stage valid U-Net, 241-px RF) at 25 M supervised px | same-padded 0.0368/0.0362; valid at 80x80 out per 320 crop 0.0367/0.0360 (976 steps); valid at 16x16 out per 256 crop **0.0321/0.0316** (6 103 steps, monitor 0.0256); still smoother than the target and flat on the diamond plate | the early arms were update-starved: the block contract spends 16 input px per supervised px, so 25 M supervised px is 976 steps at 80x80 outputs; concentrating the supervision into a 16x16 output gives 6 103 updates at the same px and a real gain, but the remaining gap is the fine detail the descriptor models get from their multi-octave input |
 | classification by statistic instead of by eye | a flatness heuristic called `AHM_horse_head` an object render, and 159/305 training sets "object renders" | `AHM_horse_head` is a UV atlas; an atlas is a sheet of flat patches. The coverage question had to be settled by rendering `outputs/sheets/trainmetal_*.png` and looking |
 | evaluation throughput | a cold `final_eval` took tens of seconds per model and looked hung | measured, then fixed: (a) the descriptor cache was rebuilt per split - both are now built in one pass over the sets (52 s once instead of 82 s); (b) `sample_exact` copied every pyramid level per call (`permute(...).reshape`) - now indexes in 2-D; (c) `_points` was recomputed for every model - now memoised; (d) the stats-using model forced a full descriptor rebuild - it now reads a 384-entry per-set stats table. Warm evaluation is 2 s per descriptor model |
 | two training batches accidentally running at once | wall clocks came out 40 % high (baseline 406 s instead of 298 s) | a killed job killed its python child but not its PowerShell loop, which moved on to the next config. All reported timings come from one sequential `runs.ps1` on an idle machine |

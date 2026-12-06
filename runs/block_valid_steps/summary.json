@@ -1,0 +1,12 @@
+{
+ "tag": "block_valid_steps",
+ "model": "blockunet",
+ "n_params": 189715,
+ "steps": 1220,
+ "px_per_step": 4096,
+ "budget": 5000000.0,
+ "wall": 604.6786593999714,
+ "best_macro_mse": 0.028445171885525467,
+ "best_step": 1220,
+ "backend": "tinygrad-CL"
+}
