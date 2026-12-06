@@ -3398,41 +3398,42 @@ added after this work.  Each `<set>_Color` is paired with whichever of
 crop is used because the descriptor pyramid needs that, and each channel is scored
 only where the set provides it.  The two models: the shipping descriptor+gate
 `r51_1b` (196 808) and the block U-Net `block_steps25m` (189 715, now under
-`experiments/block_unet/`).  The shipping model is given its normal input,
-including the hint set from the set's mean metalness where a metalness map exists
-(a target-derived advantage), the block model uses no hint.
+`experiments/block_unet/`).  The shipping model runs at its normal operating point
+with the metalness hint fixed at 0.5 for every set (neutral, target-independent);
+the block model uses no hint.
 
 | set | ship | block | channels |
 |---|---:|---:|---|
-| axe | 0.0600 | 0.0658 | rough, metal |
-| badbrick | 0.0110 | 0.0121 | rough, ao |
+| axe | 0.0564 | 0.0658 | rough, metal |
+| badbrick | 0.0130 | 0.0121 | rough, ao |
 | Fabric083 | 0.0332 | **0.0180** | rough |
-| Ground110 | 0.0280 | 0.0295 | rough, ao |
-| Metal064 | **0.0791** | 0.1121 | rough, metal |
-| PavingStones152 | **0.0058** | 0.0089 | rough, ao |
-| PavingStones153 | 0.0099 | **0.0043** | rough, ao |
-| Planks040 | **0.0190** | 0.0339 | rough, ao, metal |
-| radio | **0.0275** | 0.0281 | rough, ao |
-| shingle | **0.0128** | 0.0220 | rough, ao |
-| Wood098 | 0.1314 | **0.0324** | rough |
-| **mean over sets** | 0.0380 | **0.0334** | |
+| Ground110 | 0.0279 | 0.0295 | rough, ao |
+| Metal064 | **0.0700** | 0.1121 | rough, metal |
+| PavingStones152 | **0.0064** | 0.0089 | rough, ao |
+| PavingStones153 | 0.0097 | **0.0043** | rough, ao |
+| Planks040 | 0.0481 | **0.0339** | rough, ao, metal |
+| radio | 0.0303 | **0.0281** | rough, ao |
+| shingle | **0.0126** | 0.0220 | rough, ao |
+| Wood098 | 0.1185 | **0.0324** | rough |
+| **mean over sets** | 0.0387 | **0.0334** | |
 
 Per-channel, over the sets that provide the channel:
 
 | channel | sets | ship MSE | block MSE |
 |---|---:|---:|---:|
-| roughness | 11 | 0.0335 | **0.0237** |
-| ambient occlusion | 7 | **0.0200** | 0.0211 |
-| metalness | 3 | **0.0604** | 0.1029 |
+| roughness | 11 | 0.0330 | **0.0237** |
+| ambient occlusion | 7 | **0.0201** | 0.0211 |
+| metalness | 3 | **0.0814** | 0.1029 |
 
-On unseen textures the block U-Net is *better on average* (0.0334 against 0.0380),
-wins roughness clearly, ties AO and loses metalness to the gate.  This is the
-opposite of the dev/hold ordering (ship 0.0052, block 0.0321): the shipping model's
-large dev advantage does not transfer to unseen sets — `Wood098` is the clearest
-case, where the shipping model predicts a near-flat low roughness and scores 0.131
-while the block model gets the level and the grain (0.032).  The remaining
-descriptor advantage is metalness, exactly the channel the thumbnail gate controls
-(`Metal064`: 0.079 against 0.112).
+On unseen textures the block U-Net is better on average (0.0334 against 0.0387),
+wins roughness, ties AO and loses metalness to the gate (0.081 against 0.103 at the
+neutral hint; the gate gains more when a correct hint is supplied, 0.060 against
+0.103).  This reverses the dev/hold ordering (ship 0.0052, block 0.0321): the
+shipping model's large dev advantage does not transfer to unseen sets — `Wood098` is
+the clearest case, where the shipping model predicts a near-flat low roughness and
+scores 0.118 while the block model gets the level and the grain (0.032).  The
+remaining descriptor advantage is metalness, exactly the channel the thumbnail gate
+controls (`Metal064`: 0.070 against 0.112).
 
 Renders (albedo | GT | ship | block) are in `look/holdout_compare/`; the per-set
 numbers are `runs/holdout_compare/metrics.json`, produced by

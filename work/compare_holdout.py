@@ -82,6 +82,7 @@ def predict(model, img, hint):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sets", default="")
+    ap.add_argument("--hint", type=float, default=0.5, help="metalness hint given to the shipping model")
     ap.add_argument("--models", default="ship,block")
     a = ap.parse_args()
     which = a.models.split(",")
@@ -117,7 +118,7 @@ def main():
         alb = alb[..., y0:y0 + S, x0:x0 + S]
         gt = gt[..., y0:y0 + S, x0:x0 + S]
         H = W = S
-        hint = float(gt[2].mean()) if 2 in has else 0.0
+        hint = float(a.hint)
         preds = {}
         for tag, m in models.items():
             try:
@@ -162,6 +163,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
