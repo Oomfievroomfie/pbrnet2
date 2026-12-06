@@ -1,0 +1,354 @@
+"""Train BlockUNet on the GPU: tinygrad + TinyJit, host augmentation from the torch sampler.
+
+    work\\.venv\\Scripts\\python.exe work\\tg_block.py --tag block_tg --budget 25e6
+
+The forward/backward/Adam/BatchNorm-running-statistic update is one TinyJit graph.  Weights are
+carried through the graph as flat tensors (in place stores do not replay), and checkpoints are
+written as ordinary torch state dicts so `runs.load_run`, `final_eval.py` and `qualitative.py`
+work unchanged.
+
+Conventions:
+  * crop is the input block; the emitted block is crop - 240 (the valid interior).
+  * the crop is circularly padded by `--pad` px before it reaches the network, so the zero padding
+    of the conv stack at the crop edge cannot reach the supervised window.  The sampler's crops
+    already wrap on the texture, so the circular pad is the true continuation.
+  * the jit's BN uses batch statistics; the running mean/variance (unbiased, momentum 0.1, as
+    torch's BatchNorm2d) are updated through the graph and written to the checkpoint.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "work"))
+
+# the device env has to exist before tinygrad is imported
+os.environ.setdefault("DEV", "CL")
+os.environ.setdefault("PARALLEL", "0")
+os.environ.setdefault("XDG_CACHE_HOME", str(ROOT / ".tgc"))
+from tinygrad import Context, Device, Tensor, TinyJit  # noqa: E402
+
+from pbrnet import data as DT  # noqa: E402
+from pbrnet import evaluate as EV  # noqa: E402
+from pbrnet import models as M  # noqa: E402
+
+RUNS = ROOT / "runs"
+
+# ------------------------------------------------------------------ flat parameter transport
+class Flat:
+    def __init__(self, keys, shapes):
+        self.keys = keys
+        self.shapes = shapes
+        self.lens = [int(np.prod(s)) for s in shapes]
+        self.offs = [0]
+        for n in self.lens:
+            self.offs.append(self.offs[-1] + n)
+        self.n = self.offs[-1]
+
+    def unpack(self, flat):
+        return {k: flat[self.offs[i]: self.offs[i + 1]].reshape(*self.shapes[i])
+                for i, k in enumerate(self.keys)}
+
+    def pack(self, d):
+        return Tensor.cat(*[d[k].flatten() for k in self.keys])
+
+    def numpy(self, flat):
+        return flat.numpy()
+
+
+class ManualAdam:
+    def __init__(self, params, b1=0.9, b2=0.999, eps=1e-8):
+        self.b1, self.b2, self.eps = b1, b2, eps
+        self.m = [np.zeros_like(p) for p in params]
+        self.v = [np.zeros_like(p) for p in params]
+        self.t = 0
+
+    def flat_moments(self):
+        return (Tensor(np.concatenate([m.ravel() for m in self.m])).realize(),
+                Tensor(np.concatenate([v.ravel() for v in self.v])).realize())
+
+    def step_size(self, lr):
+        self.t += 1
+        bc1, bc2 = 1 - self.b1 ** self.t, 1 - self.b2 ** self.t
+        return np.array([lr / bc1, 1.0 / np.sqrt(bc2)], dtype=np.float32)
+
+    def update(self, W, M, V, step, clip=1.0):
+        lr_t, inv_sqrt_bc2 = step[0], step[1]
+        gs = [w.grad for w in W]
+        if clip and any(g is not None for g in gs):
+            tot = None
+            for g in gs:
+                if g is None:
+                    continue
+                sq = (g * g).sum()
+                tot = sq if tot is None else tot + sq
+            scale = (tot.sqrt() / clip).maximum(1.0)
+        W2, M2, V2 = [], [], []
+        for w, m, v, g in zip(W, M, V, gs):
+            g = w * 0 if g is None else g
+            g = g if not clip else g / scale
+            m = m * self.b1 + g * (1 - self.b1)
+            v = v * self.b2 + (g * g) * (1 - self.b2)
+            W2.append(w - lr_t * m / (v.sqrt() * inv_sqrt_bc2 + self.eps))
+            M2.append(m)
+            V2.append(v)
+        return W2, M2, V2
+
+
+def make_sd(tm):
+    sd = tm.state_dict()
+    train_keys = [k for k in sd if not k.endswith(("running_mean", "running_var", "num_batches_tracked"))]
+    run_keys = [k for k in sd if k.endswith(("running_mean", "running_var"))]
+    train0 = np.concatenate([sd[k].detach().cpu().numpy().ravel() for k in train_keys]).astype(np.float32)
+    run0 = np.concatenate([sd[k].detach().cpu().numpy().ravel() for k in run_keys]).astype(np.float32)
+    return sd, train_keys, run_keys, train0, run0
+
+
+def assemble_sd(train_keys, run_keys, w_flat, r_flat, nbt):
+    sd = {}
+    off = 0
+    for k in train_keys:
+        shape = SD_SHAPES[k]
+        n = int(np.prod(shape))
+        sd[k] = torch.from_numpy(np.array(w_flat[off: off + n], dtype=np.float32).reshape(shape))
+        off += n
+    off = 0
+    for k in run_keys:
+        shape = SD_SHAPES[k]
+        n = int(np.prod(shape))
+        sd[k] = torch.from_numpy(np.array(r_flat[off: off + n], dtype=np.float32).reshape(shape))
+        off += n
+    return sd
+
+
+SD_SHAPES = {}
+
+
+def main():
+    global SD_SHAPES
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default="block_tg")
+    ap.add_argument("--crop", type=int, default=320)
+    ap.add_argument("--bs", type=int, default=4)
+    ap.add_argument("--pad", type=int, default=16)
+    ap.add_argument("--budget", type=float, default=25e6)
+    ap.add_argument("--lr", type=float, default=3e-3)
+    ap.add_argument("--lr_min", type=float, default=1e-4)
+    ap.add_argument("--warmup", type=float, default=0.05)
+    ap.add_argument("--clip", type=float, default=1.0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--n_monitors", type=int, default=10)
+    ap.add_argument("--raw_head", action="store_true",
+                    help="feed the raw padded input to the 1x1 head (keeps per-image colour)")
+    ap.add_argument("--limit_sets", type=int, default=0)
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--overfit", type=int, default=0,
+                    help="train this many steps on one fixed batch and print the loss")
+    a = ap.parse_args()
+    assert a.crop > 240, "crop must exceed the 240-px receptive-field margin"
+    valid = a.crop - 240
+    assert a.crop % 32 == 0, "crop must be a multiple of 32"
+    S = a.crop + 2 * a.pad
+
+    np.random.seed(a.seed)
+    torch.manual_seed(a.seed)
+    splits = DT.make_splits()
+    sets = splits["train"][: a.limit_sets] if a.limit_sets else splits["train"]
+
+    # torch model: parameter shapes, initialisation and evaluation
+    tm = M.build("blockunet", raw_head=a.raw_head)
+    tm.train()
+    sd, train_keys, run_keys, train0, run0 = make_sd(tm)
+    SD_SHAPES = {k: tuple(v.shape) for k, v in sd.items()}
+    flat = Flat(train_keys, [SD_SHAPES[k] for k in train_keys])
+    rflat = Flat(run_keys, [SD_SHAPES[k] for k in run_keys])
+    n_params = flat.n
+    adam = ManualAdam([np.zeros(n, np.float32) for n in flat.lens])
+    m0, v0 = adam.flat_moments()
+
+    def net(x, P):
+        stats = {}
+
+        def bn(y, key):
+            mu = y.mean(axis=(0, 2, 3), keepdim=True)
+            vb = y.var(axis=(0, 2, 3), keepdim=True, correction=0)
+            vu = y.var(axis=(0, 2, 3), keepdim=True, correction=1)
+            stats[key + ".running_mean"] = mu.reshape(-1)
+            stats[key + ".running_var"] = vu.reshape(-1)
+            return (y - mu) / (vb + 1e-5).sqrt() * P[key + ".weight"].reshape(1, -1, 1, 1) \
+                + P[key + ".bias"].reshape(1, -1, 1, 1)
+
+        def cv(x, name, stride=1, pad=1):
+            return bn(x.conv2d(P[name + ".conv.weight"], stride=stride, padding=pad),
+                      name + ".bn").relu()
+
+        h0 = cv(x, "stem")
+        h1 = cv(cv(h0, "down1", stride=2), "e1")
+        h2 = cv(cv(h1, "down2", stride=2), "e2")
+        h3 = cv(cv(h2, "down3", stride=2), "e3")
+        h4 = cv(cv(h3, "down4", stride=2), "e4")
+        u = cv(h4, "down5", stride=2)
+        u = u.interpolate((S // 16, S // 16), mode="linear", align_corners=False)
+        u = cv(cv(u.cat(h4, dim=1), "f4", pad=0), "d4")
+        u = u.interpolate((S // 8, S // 8), mode="linear", align_corners=False)
+        u = cv(cv(u.cat(h3, dim=1), "f3", pad=0), "d3")
+        u = u.interpolate((S // 4, S // 4), mode="linear", align_corners=False)
+        u = cv(u.cat(h2, dim=1), "f2", pad=0)
+        u = u.interpolate((S // 2, S // 2), mode="linear", align_corners=False)
+        u = cv(cv(u.cat(h1, dim=1), "f1", pad=0), "d1")
+        u = u.conv_transpose2d(P["up0.weight"], stride=2, padding=1)
+        u = bn(u, "bn0").relu()
+        u = cv(cv(u.cat(h0, dim=1), "f0", pad=0), "d0")
+        if a.raw_head:
+            u = u.cat(x, dim=1)
+        y = u.conv2d(P["head.weight"], padding=0) + P["head.bias"].reshape(1, -1, 1, 1)
+        # valid interior is [136, S-104); the requested block is the centre `valid` rows/cols
+        off = (S - 240 - valid) // 2
+        return y[:, :, 136 + off: 136 + off + valid, 136 + off: 136 + off + valid], stats
+
+    r0 = Tensor(run0).realize()
+
+    def train_step(x, y, step, wf, mf, vf, rf):
+        P = flat.unpack(wf)
+        R = rflat.unpack(rf)
+        out, stats = net(x, P)
+        loss = (out - y).square().mean()
+        W = [P[k] for k in train_keys]
+        for w in W:
+            w.grad = None
+        loss.backward()
+        M = [flat.unpack(mf)[k] for k in train_keys]
+        V = [flat.unpack(vf)[k] for k in train_keys]
+        W2, M2, V2 = adam.update(W, M, V, step, clip=a.clip)
+        mom = 0.1
+        R2 = [(1 - mom) * R[k] + mom * stats[k] for k in run_keys]
+        return loss, flat.pack(dict(zip(train_keys, W2))), flat.pack(dict(zip(train_keys, M2))), \
+            flat.pack(dict(zip(train_keys, V2))), rflat.pack(dict(zip(run_keys, R2)))
+
+    jit = TinyJit(train_step)
+
+    if a.selftest:
+        # same weights, same input, both using batch statistics and zero conv padding
+        rng = np.random.default_rng(0)
+        xnp = rng.random((2, 3, S, S), dtype=np.float32)
+        P = flat.unpack(Tensor(train0).realize())
+        out_tg, _ = net(Tensor(xnp), P)
+        tm.load_state_dict(sd)
+        tm.pad_mode = "constant"
+        tm.train()
+        with torch.no_grad():
+            out_torch = tm(torch.from_numpy(xnp))
+        a_np, b_np = out_tg.numpy(), out_torch.numpy()
+        off = (S - 240 - valid) // 2
+        b_np = b_np[:, :, off: off + valid, off: off + valid]
+        print(f"selftest: tinygrad vs torch  max|diff| {np.abs(a_np - b_np).max():.3e}  "
+              f"mean|diff| {np.abs(a_np - b_np).mean():.3e}")
+        return
+
+    sampler = DT.TrainSampler(sets, crop=a.crop, seed=a.seed)
+    if a.overfit:
+        x, y, _ = sampler.sample(a.bs)
+        x = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
+        y = y[:, :, 120: 120 + valid, 120: 120 + valid]
+        xj = Tensor(x.numpy())
+        yj = Tensor(y.numpy())
+        wf = Tensor(train0).realize()
+        mf, vf = m0, v0
+        rf = r0
+        with Context(TRAINING=1):
+            for s in range(a.overfit):
+                bc1, bc2 = 1 - 0.9 ** (s + 1), 1 - 0.999 ** (s + 1)
+                lr_t = Tensor(np.array([a.lr / bc1, 1.0 / np.sqrt(bc2)], np.float32))
+                res = jit(xj, yj, lr_t, wf, mf, vf, rf)
+                loss, wf, mf, vf, rf = res
+                Tensor.realize(*res)
+                if s % 5 == 0 or s == a.overfit - 1:
+                    print(f"  overfit step {s:3d} loss {float(loss.numpy()):.5f}", flush=True)
+        return
+    px_per_step = a.bs * valid * valid
+    steps = int(a.budget / px_per_step)
+    mon_every = max(1, steps // a.n_monitors) if a.n_monitors else 0
+    warm = max(1, int(a.warmup * steps))
+
+    def lr_at(s):
+        if s < warm:
+            return a.lr * (s + 1) / warm
+        t = (s - warm) / max(1, steps - warm)
+        return a.lr_min + 0.5 * (a.lr - a.lr_min) * (1 + math.cos(math.pi * t))
+
+    run = RUNS / a.tag
+    run.mkdir(parents=True, exist_ok=True)
+    cfg = dict(tag=a.tag, model="blockunet", backend=f"tinygrad-{Device.DEFAULT}", crop=a.crop,
+               bs=a.bs, pad=a.pad, budget=a.budget, lr=a.lr, lr_min=a.lr_min, warmup=a.warmup,
+               clip=a.clip, loss="mse", seed=a.seed, n_params=n_params, steps=steps,
+               px_per_step=px_per_step, data=str(DT.DATA), raw_head=a.raw_head)
+    (run / "config.json").write_text(json.dumps(cfg, indent=1))
+    log = (run / "log.jsonl").open("w", encoding="utf-8")
+    print(f"{a.tag}: BlockUNet on tinygrad/{Device.DEFAULT}, {n_params:,} params, "
+          f"{steps} steps x {px_per_step} sup px ({a.crop} in -> {valid} out), "
+          f"mon every {mon_every}, lr {a.lr} -> {a.lr_min}", flush=True)
+
+    wf = Tensor(train0).realize()
+    mf, vf = m0, v0
+    rf = r0
+    best = (1e9, None, 0)
+    curve = []
+    tm_eval = M.build("blockunet", raw_head=a.raw_head)
+    t0 = time.perf_counter()
+    with Context(TRAINING=1):
+        for s in range(steps):
+            ts = time.perf_counter()
+            x, y, _ = sampler.sample(a.bs)
+            x = F.pad(x, (a.pad, a.pad, a.pad, a.pad), mode="circular")
+            y = y[:, :, 120: 120 + valid, 120: 120 + valid]
+            xj = Tensor(x.numpy())
+            yj = Tensor(y.numpy())
+            res = jit(xj, yj, Tensor(adam.step_size(lr_at(s))), wf, mf, vf, rf)
+            loss, wf, mf, vf, rf = res
+            Tensor.realize(*res)
+            if mon_every and ((s + 1) % mon_every == 0 or s == steps - 1):
+                w_np = wf.numpy()
+                r_np = rf.numpy()
+                tm_eval.load_state_dict(assemble_sd(train_keys, run_keys, w_np, r_np, s + 1), strict=False)
+                tm_eval.eval()
+                ev = EV.evaluate(tm_eval, "mon", splits)
+                el = time.perf_counter() - t0
+                rec = dict(step=s + 1, px=(s + 1) * px_per_step, t=el, loss=float(loss.numpy()),
+                           **ev)
+                curve.append(rec)
+                log.write(json.dumps(rec) + "\n")
+                log.flush()
+                print(f"  step {s+1:6d} px={(s+1)*px_per_step/1e6:6.2f}M t={el:6.1f}s "
+                      f"loss={rec['loss']:.4f} monMAE={ev['mae_all']:.4f} monMSE={ev['mse_all']:.5f} "
+                      f"macMSE={ev['macro_mse_all']:.5f} stepms={(time.perf_counter()-ts)*1000:.1f}",
+                      flush=True)
+                if ev["macro_mse_all"] < best[0]:
+                    best = (ev["macro_mse_all"], {k: v.clone() for k, v in
+                                                   assemble_sd(train_keys, run_keys, w_np, r_np, s + 1).items()},
+                            s + 1)
+    wall = time.perf_counter() - t0
+    sd_last = assemble_sd(train_keys, run_keys, wf.numpy(), rf.numpy(), steps)
+    torch.save(sd_last, run / "last.pt")
+    if best[1] is not None:
+        torch.save(best[1], run / "best.pt")
+    (run / "curve.json").write_text(json.dumps(curve))
+    summary = dict(tag=a.tag, model="blockunet", n_params=n_params, steps=steps,
+                   px_per_step=px_per_step, budget=a.budget, wall=wall,
+                   best_macro_mse=best[0], best_step=best[2], backend=cfg["backend"])
+    (run / "summary.json").write_text(json.dumps(summary, indent=1))
+    print(f"done {a.tag} wall={wall:.1f}s best_mon_mse={best[0]:.5f}@{best[2]}")
+    log.close()
+
+
+if __name__ == "__main__":
+    main()

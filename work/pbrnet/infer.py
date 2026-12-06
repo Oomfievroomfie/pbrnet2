@@ -55,13 +55,21 @@ def set_global(model, img):
 
 @torch.no_grad()
 def predict_region(model, img, y0, x0, size, mode="circular"):
-    """Predict the [y0,x0,y0+size,x0+size] region of `img` ([3,H,W] in [0,1])."""
+    """Predict the [y0,x0,y0+size,x0+size] region of `img` ([3,H,W] in [0,1]).
+
+    Models that emit only their valid interior (`valid_out`, e.g. `BlockUNet`) already return one
+    output per requested pixel when the canvas is `size + 2*radius`; the leading `size` block of
+    their output is exactly the requested region, because the canvas starts `radius` before it.
+    """
     model.eval()
     model.pad_mode = mode
     r = model.radius
     sy, sx = size if isinstance(size, (tuple, list)) else (size, size)
     canvas = extract(img, y0, x0, (sy, sx), r, mode)[None]
-    return model.predict(canvas)[0, :, r : r + sy, r : r + sx]
+    out = model.predict(canvas)[0]
+    if getattr(model, "valid_out", 0):
+        return out[:, :sy, :sx]
+    return out[:, r : r + sy, r : r + sx]
 
 
 @torch.no_grad()

@@ -567,6 +567,15 @@ def train(args):
             sampler.pset = w / w.sum()
             print(f"  weighted sampling: weights {w.min():.2f}..{w.max():.2f}")
         px_per_step = args.bs * args.crop * args.crop
+        valid = getattr(model, "valid_out", 0)
+        if valid:
+            # Models such as BlockUNet emit only the interior the receptive field covers.  Their
+            # budget is counted in *supervised* pixels, which is what "pixel presentations" means
+            # for the pool models too; the input cost per supervised pixel is much higher.
+            if args.crop <= valid:
+                raise SystemExit(f"--crop {args.crop} is too small for {args.model}: "
+                                 f"it emits crop - {valid}")
+            px_per_step = args.bs * (args.crop - valid) ** 2
         steps = int(args.budget / px_per_step)
         mon_every = max(1, steps // args.n_monitors)
 
@@ -602,6 +611,13 @@ def train(args):
             model._global = None
         opt.zero_grad(set_to_none=True)
         out = model(x) if getattr(model, "descriptor_model", False) else model(x, th)
+        if out.shape[-2:] != y.shape[-2:]:
+            # BlockUNet emits its valid interior, which is the centre of the crop and is what its
+            # output has always been anchored to (see models.BlockUNet.forward).
+            oh, ow = out.shape[-2:]
+            y0 = (y.shape[-2] - oh) // 2
+            x0 = (y.shape[-1] - ow) // 2
+            y = y[:, :, y0 : y0 + oh, x0 : x0 + ow]
         l = lossf(out, y)
         if args.stat_lambda and getattr(batcher, "last_stat_pred", None) is not None:
             l = l + args.stat_lambda * F.mse_loss(batcher.last_stat_pred, batcher.last_stat_tgt)

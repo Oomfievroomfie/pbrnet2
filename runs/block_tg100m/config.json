@@ -1,0 +1,19 @@
+{
+ "tag": "block_tg100m",
+ "model": "blockunet",
+ "backend": "tinygrad-CL",
+ "crop": 320,
+ "bs": 4,
+ "pad": 16,
+ "budget": 100000000.0,
+ "lr": 0.003,
+ "lr_min": 0.0001,
+ "warmup": 0.05,
+ "clip": 1.0,
+ "loss": "mse",
+ "seed": 0,
+ "n_params": 191739,
+ "steps": 3906,
+ "px_per_step": 25600,
+ "data": "C:\\Users\\wareya\\dev\\pbrnet4\\data"
+}

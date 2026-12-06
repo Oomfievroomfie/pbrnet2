@@ -26,12 +26,16 @@ def padxy(x, p, mode):
 
 
 class ConvB(nn.Module):
-    """k x k conv with explicit boundary padding + BatchNorm (+ ReLU)."""
+    """k x k conv with explicit boundary padding + BatchNorm (+ ReLU).
 
-    def __init__(self, cin, cout, k=3, act=True):
+    `stride` defaults to 1, which is what every pre-existing model uses.  With k=3 and padding 1 a
+    stride of 2 halves an even input exactly, so it is the downsampler of the block U-Net below.
+    """
+
+    def __init__(self, cin, cout, k=3, act=True, stride=1):
         super().__init__()
         self.p = k // 2
-        self.conv = nn.Conv2d(cin, cout, k, bias=False)
+        self.conv = nn.Conv2d(cin, cout, k, stride=stride, bias=False)
         self.bn = nn.BatchNorm2d(cout)
         self.act = act
 
@@ -1489,6 +1493,117 @@ class PixelCtx(Base):
         return torch.sigmoid(self.head(self.trunk(feat)).transpose(1, 2).view(B, 3, H, W))
 
 
+# --------------------------------------------------------------------------- E: block unet
+class BlockUNet(Base):
+    """Fully convolutional U-Net whose every output pixel sees a 241x241 window.
+
+    Shape contract: `forward` maps [B,3,H,W] to [B,3,H-240,W-240], so a 256x256 block gives a
+    16x16 block.  Only the interior whose whole 241x241 support lies inside the input is emitted;
+    the 120-pixel margin is the halo, not padding the model invents.
+
+    Receptive field: 241x241 nominal, by the usual kernel/stride accounting where each stride-2
+    down- or up-sampling contributes one coarse cell (2*j) and each 3x3 conv contributes 2*j.
+    The first downsampling is a 3x3 stride-2 conv (a 2x2 pool would contribute an odd 1 px and
+    make the total width even), the last upsampling is a 4x4 stride-2 transposed conv, and four
+    intermediate stages use bilinear 2x upsampling, which costs no parameters and has the same
+    support as a transposed conv.  `shift` fixes the output grid so that output (i,j) is the
+    prediction for input (120+i, 120+j); `work/check_blockunet.py` measures that with a delta.
+
+    As with every strided U-Net (and with the repo's other conv candidates), the *measured*
+    support of a single output pixel wobbles by one coarse step (up to +-16 px at this depth)
+    with the 16-pixel phase of the grid; the network is exactly equivariant to shifts that are
+    multiples of 16 and only approximately below that.  The nominal 241 is the design target and
+    the radius used for halo extraction.
+
+    Depth: 5 downsampling stages (1/32 bottom), 5 upsampling stages back to 1/1.  Every encoder
+    level is concatenated into the decoder at the same resolution, so no information has to pass
+    through the bottom of the U.  The bottom itself is one 3x3 stride-2 conv, so there is no
+    bottleneck block to pass through at all.
+
+    Parameter balance: the concat joints are 1x1 fusions, so the largest single tensor is ~11 % of
+    the model rather than an (in+skip) x out x 9 joint.
+    """
+
+    radius = 120          # (241 - 1) / 2
+    valid_out = 240       # output side = input side - valid_out
+    # Sum of the upsampling grid offsets, in input pixels: four bilinear stages contribute
+    # -8, -4, -2, -1 (a bilinear 2x up shifts its grid by -j/4 where j is the coarse stride) and the
+    # final 4x4 stride-2 transposed conv contributes -1.  The network's full-resolution output
+    # therefore sits 16 px up-left of the input grid, and the emitted valid window starts at
+    # radius + shift.
+    shift = 16
+    start = radius + shift
+    mul = 32               # all five downsamplings need even sizes
+    pad_mode = "circular"
+
+    def __init__(self, ch=(18, 26, 34, 42, 50, 50), raw_head=False):
+        super().__init__()
+        self.ch = tuple(ch)
+        self.raw_head = raw_head
+        c0, c1, c2, c3, c4, c5 = ch
+        # encoder: 5 downs, one 3x3 at every level except the 1/32 bottom
+        self.stem = ConvB(3, c0)
+        self.down1 = ConvB(c0, c1, stride=2)
+        self.e1 = ConvB(c1, c1)
+        self.down2 = ConvB(c1, c2, stride=2)
+        self.e2 = ConvB(c2, c2)
+        self.down3 = ConvB(c2, c3, stride=2)
+        self.e3 = ConvB(c3, c3)
+        self.down4 = ConvB(c3, c4, stride=2)
+        self.e4 = ConvB(c4, c4)
+        self.down5 = ConvB(c4, c5, stride=2)
+        # decoder: upsample, 1x1 fuse with the skip, then one 3x3 (none at 1/4)
+        self.f4 = ConvB(c5 + c4, c4, k=1)
+        self.d4 = ConvB(c4, c4)
+        self.f3 = ConvB(c4 + c3, c3, k=1)
+        self.d3 = ConvB(c3, c3)
+        self.f2 = ConvB(c3 + c2, c2, k=1)
+        self.f1 = ConvB(c2 + c1, c1, k=1)
+        self.d1 = ConvB(c1, c1)
+        self.up0 = nn.ConvTranspose2d(c1, c0, 4, stride=2, padding=1, bias=False)
+        self.bn0 = nn.BatchNorm2d(c0)
+        self.f0 = ConvB(2 * c0, c0, k=1)
+        self.d0 = ConvB(c0, c0)
+        self.head = nn.Conv2d(c0 + (3 if raw_head else 0), 3, 1)
+
+    @staticmethod
+    def _pad_to(x, mul, mode):
+        ph = (-x.shape[-2]) % mul
+        pw = (-x.shape[-1]) % mul
+        if ph or pw:
+            x = F.pad(x, (0, pw, 0, ph), mode=mode)
+        return x
+
+    def forward(self, x, thumb=None):
+        mode = self.pad_mode
+        H, W = x.shape[-2:]
+        if H < 2 * self.radius + 1 or W < 2 * self.radius + 1:
+            raise ValueError(f"{type(self).__name__} needs at least 241x241 input, got {H}x{W}")
+        xp = self._pad_to(x, self.mul, mode)
+        h0 = self.stem(xp, mode)
+        h1 = self.e1(self.down1(h0, mode), mode)
+        h2 = self.e2(self.down2(h1, mode), mode)
+        h3 = self.e3(self.down3(h2, mode), mode)
+        h4 = self.e4(self.down4(h3, mode), mode)
+        u = self.down5(h4, mode)
+        u = F.interpolate(u, size=h4.shape[-2:], mode="bilinear", align_corners=False)
+        u = self.d4(self.f4(torch.cat([u, h4], 1), mode), mode)
+        u = F.interpolate(u, size=h3.shape[-2:], mode="bilinear", align_corners=False)
+        u = self.d3(self.f3(torch.cat([u, h3], 1), mode), mode)
+        u = F.interpolate(u, size=h2.shape[-2:], mode="bilinear", align_corners=False)
+        u = self.f2(torch.cat([u, h2], 1), mode)
+        u = F.interpolate(u, size=h1.shape[-2:], mode="bilinear", align_corners=False)
+        u = self.d1(self.f1(torch.cat([u, h1], 1), mode), mode)
+        u = F.conv_transpose2d(u, self.up0.weight, stride=2, padding=1)
+        u = F.relu(self.bn0(u), inplace=True)
+        u = self.d0(self.f0(torch.cat([u, h0], 1), mode), mode)
+        if self.raw_head:
+            u = torch.cat([u, xp], 1)
+        y = self.head(u)
+        s = self.start
+        return y[:, :, s : H - self.radius + self.shift, s : W - self.radius + self.shift]
+
+
 REGISTRY = {
     "baseline": DescriptorMLP,
     "descrnet": DescrNet,
@@ -1536,6 +1651,7 @@ REGISTRY = {
     "descrconvgs": DescrConvGateStat,
     "descrconvgategate": DescrConvGateStatClass,
     "descrconvgatemetal": DescrConvGateStatMetal,
+    "blockunet": BlockUNet,
     "msunet": MSUNet,
     "dilated": DilatedNet,
     "pyrconv": PyrConv,

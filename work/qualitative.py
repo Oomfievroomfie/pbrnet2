@@ -24,6 +24,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tags", nargs="+", required=True)
     ap.add_argument("--size", type=int, default=512)
+    ap.add_argument("--sets", nargs="*", default=None,
+                    help="restrict to these set names (default: every set in splits['qual'])")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     splits = DT.make_splits()
@@ -33,6 +35,8 @@ def main():
         models[tag] = m
 
     for e in splits["qual"]:
+        if a.sets and e["set"] not in a.sets:
+            continue
         alb, rough, ao, metal = DT.load_arrays(e)
         H, W = rough.shape
         S = min(a.size, H, W)
@@ -51,10 +55,10 @@ def main():
             rows.append(to_img(p))
             rows.append(to_img(np.abs(p - gt) * 4.0))
             errs[tag] = [float(np.abs(p[..., i] - gt[..., i]).mean()) for i in range(3)]
-        sep = np.ones((6, S, 3), np.float32) * 0.5
+        sep = np.full((6, S, 3), 128, np.uint8)
         mont = np.concatenate([x for r in rows for x in (r, sep)][:-1], 0)
         name = e["set"].replace("#", "_").replace(" ", "_")
-        Image.fromarray(to_img(mont)).save(OUT / f"{name}.png")
+        Image.fromarray(mont).save(OUT / f"{name}.png")
         print(name, json.dumps({k: [round(v, 4) for v in vv] for k, vv in errs.items()}))
     print("order: albedo | GT(r,a,m) | then per tag: pred, 4x|err|")
     print("wrote", OUT)

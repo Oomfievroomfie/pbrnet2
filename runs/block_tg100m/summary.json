@@ -1,0 +1,12 @@
+{
+ "tag": "block_tg100m",
+ "model": "blockunet",
+ "n_params": 191739,
+ "steps": 3906,
+ "px_per_step": 25600,
+ "budget": 100000000.0,
+ "wall": 823.3802672000602,
+ "best_macro_mse": 0.030852997462514197,
+ "best_step": 2440,
+ "backend": "tinygrad-CL"
+}

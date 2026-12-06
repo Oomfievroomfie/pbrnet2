@@ -3062,6 +3062,70 @@ on automatic metal structure, and weaker on the manual-hint overlap. Browser bui
 5e-6 worst over both boundary modes at hints 0, 0.5 and 1. `best` and `last` are the same weights here,
 because the best monitor was the final step.
 
+### 8.35 A block U-Net with a 241-pixel receptive field
+
+`BlockUNet` (`work/pbrnet/models.py`) is a fully convolutional U-Net whose every output pixel has a
+241x241 nominal receptive field, so `forward` on a 256x256 block emits the 16x16 valid interior and
+the model can be run on larger blocks without changing anything. 191 739 parameters, five stride-2
+downsamplings to 1/32 and five upsamplings back, a skip concat at every level and a 1x1 fuse before
+each decoder 3x3. The concat joints are 1x1, so the largest single tensor is 22 500 weights (11.7 %)
+rather than an (in+skip)xoutx9 joint. The last upsampling is a 4x4 stride-2 transposed conv, the
+other four are bilinear; the downsamplings are 3x3 stride-2 convs. A 2x2 pool as the first down would
+contribute an odd pixel and make the total width even, which is why the first stage is a conv.
+
+`work/check_blockunet.py` measures it: 241->1, 256->16, 300->60, 320->80, 512->272, rectangular
+256x260->16x20; a delta response centroid at input 200/256/300 lands at output 63.9/119.9/163.9, i.e.
+output (i,j) is the prediction for input (120+i,120+j); whole-image and tile=96 predictions differ by
+8.9e-8 in both boundary modes; the network's translation period is 16 (shift 16 differs by 1.2e-6,
+shift 1 by 4.7e-3), the same 16-pixel phase every strided candidate has. The measured support of one
+output pixel is 221 px at one grid phase and 253 at another: a stride-2 U-Net cannot have one exact
+window for every pixel, and the 241 is the nominal figure. On CPU a 256x256 block costs 18 ms and a
+512x512 full map 0.20 s.
+
+**Backends.** The training step (320 in, batch 4, forward + backward + Adam) on this machine:
+CPU 6 threads 528 ms; torchvulkan eager fp32 66 ms, with `torch.autocast("vulkan")` fp16 42 ms, with
+`torch.compile(backend="aot_eager")` 307 ms (aot_eager is a graph-capture backend, not an optimising
+one, and Inductor is unsupported); tinygrad 0.14 with `TinyJit` **7.1 ms**. CPU seconds / wall
+seconds during the torchvulkan step is 0.05-0.08, so it is GPU-bound, not a synchronisation
+bottleneck; the task-manager CPU spikes are shader compilation. tinygrad is 9x the best torchvulkan
+number and 74x the CPU one, and it is what trained the runs below (`work/tg_block.py`).
+
+**Runs.** Host augmentation from `TrainSampler`, one TinyJit graph per step (forward, MSE, Adam and
+the BatchNorm running-statistic update through the graph), 320x320 in -> 80x80 supervised, batch 4,
+25 600 supervised px/step, lr 3e-3 cosine to 1e-4, 5 % warmup, MSE, clip 1.0. Each supervised pixel
+costs 16 input pixels, so 25 M supervised px is 400 M input px, 16x the input compute of the 25 M-px
+`msunet` arm.
+
+| run | supervised px | steps | wall | best monitor macro-MSE | dev mean MSE | hold mean MSE |
+|---|---:|---:|---:|---:|---:|---:|
+| `msunet` (8.2/3) | 25 M | 6 103 | 173 s | 0.02895 | 0.03438 | 0.03398 |
+| `descrnet` (8.2/3) | 25 M | 24 414 | 296 s | 0.01065 | 0.01723 | 0.01673 |
+| `block_tg25m` | 25 M | 976 | 243 s | 0.03134 | 0.03684 | 0.03615 |
+| `block_tg100m` | 100 M | 3 906 | 823 s | 0.03085 | 0.03723 | 0.03658 |
+| `block_raw25m` (raw-colour head) | 25 M | 976 | 305 s | 0.03138 | 0.03717 | 0.03632 |
+
+The architecture is trainable - it overfits one batch from 0.41 to 0.0034 in 40 steps, and the
+tinygrad trainer reproduces that (0.37 to 0.0034), so the flat maps are not a broken graph - but at
+these budgets it lands at the conv family's level, behind `msunet` and far behind the descriptor
+models. The maps are nearly flat: on `Wood060` the predicted roughness/AO/metalness within-image
+standard deviation is 0.0056/0.0030/0.0030 against target 0.1001/0.0620/0.0; on `DiamondPlate009`
+0.0040/0.0031/0.0034 against 0.0976/0.0480/0.0886. `Fabric056` is the exception (0.0438/0.0183/0.0328
+against 0.0441/0.0182/0.0). The model learned the global channel means, not the per-image ones.
+Adding the raw padded input to the 1x1 head (so BatchNorm cannot discard the per-image colour
+statistics) did not change that. 100 M supervised px improved the monitor by 0.0005 and did not
+change the maps. Four times the steps, sixteen times the input compute, and no better than `msunet`
+at the same supervised budget is the result.
+
+**Canary.** `work/canary_block.py`, background level in the shared black-albedo region:
+
+| model | pred BP1 rough / AO | pred BP3 rough / AO | gap, against target -0.390 / +0.417 |
+|---|---|---|---|
+| `block_tg25m` | 0.658 / 0.915 | 0.659 / 0.915 | -0.001 / +0.000 |
+
+The two near-identical albedos get the same background, so nothing of the pair is memorised; the
+gap is three orders of magnitude below the target crossing. Whether the levels themselves are good
+is a separate question, and 0.915 AO on a 0.73/0.31 target is not.
+
 ## 9. Failure log
 
 | what was built | what the numbers said | why |
@@ -3072,6 +3136,7 @@ because the best monitor was the final step.
 | `descrglobal` (descriptor + 54-number whole-texture octave fingerprint) | consistently a little worse than `descrnet` (monitor 0.01086 vs 0.01065; holdout mean MSE 0.01727 vs 0.01674) | the fingerprint lets the model key on texture identity and memorise per-texture means. A non-leaky feature can still be a shortcut |
 | `pixctx` (5x5 patch + box blur + GlobalView) | dev mean MSE 0.0312 at 8 M px vs `pyrconv` 0.0288 and `descrnet` 0.0249; dropped | a 5x5 patch plus blur is not enough local evidence and a pointwise MLP cannot couple neighbours |
 | `msunet` with batch 1 (to step-match 24 414 steps) | diverged to NaN within 10 k steps | BatchNorm over 2x2 feature maps sees 4 elements per channel. Batch 4 with 32x32 crops was the smallest stable setting |
+| `BlockUNet` (5-stage valid U-Net, 241-px RF) at 25 M and 100 M supervised px | dev/hold mean MSE 0.0368/0.0362 and 0.0372/0.0366; within-image roughness std 0.004-0.006 against 0.10; metalness MAE 0.12-0.14 | the block contract costs 16 input pixels per supervised pixel, so 25 M supervised px is 976 steps; the conv family's flat-map behaviour is not a step-count or data-quantity problem (100 M px = 3 906 steps did not move it), and feeding raw colour to the head did not fix it |
 | classification by statistic instead of by eye | a flatness heuristic called `AHM_horse_head` an object render, and 159/305 training sets "object renders" | `AHM_horse_head` is a UV atlas; an atlas is a sheet of flat patches. The coverage question had to be settled by rendering `outputs/sheets/trainmetal_*.png` and looking |
 | evaluation throughput | a cold `final_eval` took tens of seconds per model and looked hung | measured, then fixed: (a) the descriptor cache was rebuilt per split - both are now built in one pass over the sets (52 s once instead of 82 s); (b) `sample_exact` copied every pyramid level per call (`permute(...).reshape`) - now indexes in 2-D; (c) `_points` was recomputed for every model - now memoised; (d) the stats-using model forced a full descriptor rebuild - it now reads a 384-entry per-set stats table. Warm evaluation is 2 s per descriptor model |
 | two training batches accidentally running at once | wall clocks came out 40 % high (baseline 406 s instead of 298 s) | a killed job killed its python child but not its PowerShell loop, which moved on to the next config. All reported timings come from one sequential `runs.ps1` on an idle machine |

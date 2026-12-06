@@ -13,6 +13,8 @@ def build(cfg, state=None):
     kw = {}
     if cfg.get("gdim") is not None:
         kw["gdim"] = cfg["gdim"]
+    if cfg.get("raw_head"):
+        kw["raw_head"] = True
     cls = M.REGISTRY[cfg["model"]]
     if state is not None and issubclass(cls, (M.DescrConvGateThumb8Hint2, M.DescrConvGateStat9)):
         kw["head_state"] = state
